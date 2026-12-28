@@ -1,38 +1,279 @@
-﻿<!DOCTYPE html>
-<html lang="ro">
+<!DOCTYPE html>
+<html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>LernSchatz</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LernSchatz — Grundschule App (Klasse 1–4)</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f7faf9;color:#0f172a;padding-bottom:76px}
+    header{position:sticky;top:0;z-index:30;background:linear-gradient(135deg,#0f766e,#0284c7);color:#fff;padding:10px 14px}
+    .hdr{max-width:1160px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .badge{background:rgba(255,255,255,.2);padding:4px 9px;border-radius:999px;font-size:.82rem;font-weight:700}
+    .btn{border:none;border-radius:9px;padding:7px 11px;font-weight:700;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+    .btn-p{background:#0f766e;color:#fff}.btn-a{background:#f59e0b;color:#111}.btn-s{background:#e2e8f0;color:#0f172a}.btn-o{background:#fff;color:#0f766e;border:1.5px solid #0f766e}.btn-w{background:#fff;color:#0f766e}
+    .wrap{max-width:1160px;margin:12px auto;padding:0 12px}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+    .tab{padding:8px 13px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer;color:#475569}
+    .tab.active{background:#0f766e;color:#fff;border-color:#0f766e}
+    .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+    .chip{padding:5px 11px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;font-size:.8rem;font-weight:700;cursor:pointer}
+    .chip.active{background:#0284c7;color:#fff;border-color:#0284c7}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#0369a1;font-size:.74rem;font-weight:700}
+    .panel{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:12px}
+    .nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid #e2e8f0;display:grid;grid-template-columns:repeat(5,1fr);padding:5px 2px}
+    .nav button{background:none;border:none;font-size:.7rem;font-weight:700;color:#475569;cursor:pointer}
+    .nav button.active{color:#0f766e}
+    @media(min-width:768px){.nav{display:none}body{padding-bottom:20px}}
+    .modal{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.65);display:none;align-items:center;justify-content:center;padding:10px}
+    .modal.open{display:flex}
+    .modal-box{background:#fff;border-radius:16px;width:100%;max-width:780px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+    .modal-h{padding:10px 14px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .modal-b{padding:14px;overflow-y:auto}
+    .opt{display:block;width:100%;text-align:left;padding:9px 11px;margin:5px 0;border-radius:9px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700;cursor:pointer}
+    .opt.ok{background:#dcfce7;border-color:#16a34a}
+    canvas{width:100%;max-width:560px;height:320px;border:1.5px solid #94a3b8;border-radius:10px;background:#fff;touch-action:none;display:block;margin:8px auto}
+    .toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font-size:.82rem;font-weight:700;display:none;z-index:90}
+    .toast.show{display:block}
+  </style>
 </head>
 <body>
-  <div id="app">
-    <header class="top">
-      <div>
-        <h1>LernSchatz</h1>
-        <p id="status">Lecția 1 din 3</p>
+  <header>
+    <div class="hdr">
+      <strong>⭐ LernSchatz (Kl. 1–4)</strong>
+      <div class="badges">
+        <span class="badge" id="bPts">0 Pkt</span>
+        <span class="badge" id="bEur">0,00 €</span>
+        <span class="badge" id="bFree">3 Gratis-PDF</span>
+        <button class="btn btn-w" id="btnDlApp">⬇ App laden</button>
       </div>
-      <span class="badge">DE → RO</span>
-    </header>
-
-    <div class="progress-track">
-      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="tabs">
+      <button class="tab active" data-t="sheets">📄 Blätter (80)</button>
+      <button class="tab" data-t="games">🎮 Spiele (40)</button>
+      <button class="tab" data-t="tests">✅ Check-Tests (32)</button>
+      <button class="tab" data-t="paint">🎨 Malen (10)</button>
+      <button class="tab" data-t="shop">💎 Shop</button>
     </div>
 
-    <section id="card" class="card" aria-live="polite"></section>
-
-    <div class="actions">
-      <button id="btn-flip" class="secondary" type="button">Arată traducerea</button>
-      <button id="btn-test" type="button">Următorul card</button>
+    <div id="p-sheets">
+      <div class="filters" id="fSubj"></div>
+      <div class="filters" id="fGrade"></div>
+      <div class="grid" id="gSheets"></div>
     </div>
 
-    <nav class="bottom-nav" aria-label="Navigație">
-      <button class="nav-item active" type="button">Carduri</button>
-      <button class="nav-item" type="button">Lecții</button>
-      <button class="nav-item" type="button">Progres</button>
-    </nav>
+    <div id="p-games" style="display:none">
+      <div class="filters" id="fGameSubj"></div>
+      <div class="panel" id="gameBox" style="display:none"></div>
+      <div class="grid" id="gGames"></div>
+    </div>
+
+    <div id="p-tests" style="display:none">
+      <div class="filters" id="fTestSubj"></div>
+      <div class="filters" id="fTestGrade"></div>
+      <div class="panel" id="testBox" style="display:none"></div>
+      <div class="grid" id="gTests"></div>
+    </div>
+
+    <div id="p-paint" style="display:none">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+          <strong id="paintTitle">Ausmalbild</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-s" id="btnUndo">↩ Undo</button>
+            <button class="btn btn-s" id="btnClear">🗑 Leeren</button>
+            <button class="btn btn-a" id="btnPaintPts">+15 Pkt</button>
+            <button class="btn btn-p" id="btnPaintPng">⬇ Gratis PNG</button>
+          </div>
+        </div>
+        <div id="pal" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+        <canvas id="cv" width="560" height="320"></canvas>
+      </div>
+      <div class="grid" id="gPaint"></div>
+    </div>
+
+    <div id="p-shop" style="display:none">
+      <div class="panel" id="shopBox"></div>
+    </div>
   </div>
-  <script src="./app.js"></script>
+
+  <nav class="nav">
+    <button class="active" data-t="sheets">📄 Blätter</button>
+    <button data-t="games">🎮 Spiele</button>
+    <button data-t="tests">✅ Tests</button>
+    <button data-t="paint">🎨 Malen</button>
+    <button data-t="shop">💎 Shop</button>
+  </nav>
+
+  <div class="modal" id="mdl">
+    <div class="modal-box">
+      <div class="modal-h"><strong id="mdlT">Vorschau</strong><div id="mdlA"></div></div>
+      <div class="modal-b" id="mdlB"></div>
+    </div>
+  </div>
+  <div class="toast" id="tst"></div>
+
+<script>
+(function(){
+  const THEMES = {"Mathe": {"1": ["Zahlen & Operationen: Bis 20", "Plus & Minus im ZR 20", "Raum & Form: Muster & Flächen", "Größen & Messen: Geld (Euro/Cent)", "Daten & Sachsituationen (Kl. 1)"], "2": ["Zahlen & Operationen: Bis 100", "Kleines Einmaleins & Teilen", "Größen & Messen: Uhrzeit & Zeitspannen", "Raum & Form: Symmetrie & Körper", "Sachsituationen & Rechenwege (Kl. 2)"], "3": ["Zahlenraum bis 1000 & Stellenwert", "Halbschriftlich Addieren & Subtrahieren", "Größen: Längen, Gewichte & Hohlmaße", "Geometrie: Umfang & Geodreieck", "Daten, Häufigkeiten & Sachaufgaben"], "4": ["Orientierung im ZR 1.000.000", "Schriftliche Multiplikation & Division", "Brüche & Anteile im Alltag", "Flächeninhalt, Rauminhalt & Winkel", "Sachrechnen & Überschlag (Kl. 4)"]}, "Deutsch": {"1": ["Anlaute, Silben & Lautbewusstsein", "Grundwortschatz & Druckschrift", "Erste Sätze & Geschichten", "Lesen: Wörter & Kurzsätze", "Sprechen & Zuhören: Erzählen"], "2": ["Nomen, Artikel & Pluralbildung", "Satzschlusszeichen (. ? !) & Wörtliche Rede", "Rechtschreibung: Mitlaute & Silbentrennung", "Leseverständnis & Textsorten", "ABC & Wörterbuch-Training"], "3": ["Verben, Zeitformen & Personalpronomen", "Rechtschreibung: ie, ck, tz, Auslautregel", "Satzglieder & Satzarten bestimmen", "Texte planen, schreiben & überarbeiten", "Informationen aus Sachtexten entnehmen"], "4": ["Adjektive, Steigerung & Wortfelder", "Die 4 Fälle (Kasus) im Satz", "Rechtschreibung: Fremdwörter & Zeichensetzung", "Lesekompetenz & Textbelege", "Sprachbetrachtung & Rechtschreibcheck"]}, "Englisch": {"1": ["Hello & Classroom Phrases", "Colours & Shapes (LehrplanPLUS)", "Numbers 1–20 & Counting", "My Schoolbag & Things", "Rhymes, Songs & Listening"], "2": ["Numbers up to 100 & Age", "Food, Drinks & Breakfast", "Weather, Seasons & Clothes", "Toys & Action Verbs", "Mini-Dialogues & Roleplay"], "3": ["Animals & Habitats", "Days of the Week & Months", "Hobbies, Sports & Free Time", "Questions with Do/Does & Can", "Reading Short Picture Texts"], "4": ["Family, Home & Rooms", "Daily Routines & Time", "In Town, Directions & Transport", "Countries, Culture & Traditions", "Text Comprehension & Writing"]}, "HSU": {"1": ["HSU 1/2 Demokratie & Gesellschaft: Klassenrat & Regeln", "HSU 1/2 Körper & Gesundheit: Sinne & Hygiene", "HSU 1/2 Natur & Umwelt: Frühling, Sommer, Herbst, Winter", "HSU 1/2 Raum & Mobilität: Mein Schulweg (Augsburg/Bayern)", "HSU 1/2 Zeit & Wandel: Tagesablauf, Woche & Kalender"], "2": ["HSU 1/2 Technik & Kultur: Stoffe, Werkzeuge & Bauen", "HSU 1/2 Natur & Umwelt: Heimische Tiere & Pflanzen", "HSU 1/2 Körper & Gesundheit: Zähne, Bewegung & Ernährung", "HSU 1/2 Demokratie & Gesellschaft: Gemeinsam leben & Medien", "HSU 1/2 Raum & Mobilität: Umgebung erkunden & Symbole"], "3": ["HSU 3/4 Natur & Umwelt: Lebensräume (Wald, Wiese, Gewässer)", "HSU 3/4 Technik & Kultur: Strom, Magnetismus & Brückenbau", "HSU 3/4 Raum & Mobilität: Himmelsrichtungen, Kompass & Karte", "HSU 3/4 Zeit & Wandel: Geschichte vor Ort & Zeitleiste", "HSU 3/4 Körper & Gesundheit: Erste Hilfe, Notruf 112 & Schutz"], "4": ["HSU 3/4 Demokratie & Gesellschaft: Gemeinde, Bürgermeister & Wahl", "HSU 3/4 Raum & Mobilität: Bayern (Regierungsbezirke, Flüsse, Alpen)", "HSU 3/4 Natur & Umwelt: Klima, Wasserkreislauf & Nachhaltigkeit", "HSU 3/4 Technik & Kultur: Energie, Kommunikation & Erfindungen", "HSU 3/4 Zeit & Wandel: Leben früher & heute in Bayern"]}};
+  const BASE = {"Mathe": ["Rechenweg erklären: Berechne {a} + {b} = ___ und erkläre in einem Satz, wie du vorgehst.", "Zahlen & Operationen: {c} - {d} = ___   |   {a} + {e} = ___", "Ergänzen zum Zielwert: {a} + ___ = {sumTarget}", "Vergleichen: Setze <, > oder = ein: {a} ___ {b}   |   {c} ___ {even}", "Verdoppeln & Halbieren: {a} → ___   |   {even} → ___", "Muster fortsetzen: {a}, {a2}, {a3}, ___, ___", "Nachbarzahlen: Vorgänger ___ | Zahl {b} | Nachfolger ___", "Umkehraufgabe: ___ + {d} = {c}", "Daten & Überschlag: Überschlage {c} + {d} ≈ ___", "Sachsituation (LehrplanPLUS): {topic} – Schreibe Rechnung und Antwortsatz."], "Deutsch": ["Sprachgebrauch: Bestimme Artikel & Nomen in '{topicWord}'.", "Silben & Laute: Zerlege das Wort in Silben und markiere Selbstlaute.", "Rechtschreibung: Schreibe 3 Wörter zum Thema '{topic}' mit korrekter Groß-/Kleinschreibung.", "Wortschatz: Finde ein passendes Gegenteil oder Synonym zu '{topicWord}'.", "Satzbau: Forme einen vollständigen Aussagesatz zum Thema '{topic}'.", "Satzzeichen: Setze das passende Satzzeichen (. ? !).", "Lesen: Formuliere eine Leitfrage zu einem Sachtext über '{topic}'.", "Textüberarbeitung: Kontrolliere einen eigenen Satz auf Verben und Zeitform.", "Kommunikation: Notiere 2 Stichpunkte für einen kurzen Vortrag.", "Transfer: Begründe in einem Satz, warum '{topic}' wichtig ist."], "Englisch": ["Listening/Vocabulary: Translate 3 key words for '{topic}' into German.", "Speaking ritual: Write a short greeting and answer 'How are you?'.", "Numbers & Time: Write the English words for {a} and {b}.", "Sentence pattern: Complete 'I can ___' and 'I like ___'.", "Odd one out: Circle the word that does not fit '{topic}'.", "Culture check: Name one similarity or difference (Germany / English-speaking world).", "Reading clue: Match 2 short English phrases to their meaning.", "Questions: Form a simple question using 'Where' or 'What'.", "Mini-note: Write 2 words about your classroom or home.", "Reflection: Which English word from '{topic}' do you remember best?"]};
+  const HSU_EX = {"1": [["Warum braucht unsere Klasse Regeln? ___", "Welche Regel ist fair? ___", "Was machst du bei Streit in der Pause? ___", "Wie heißt die Klassenversammlung? ___", "2 Regeln für die Garderobe: ___, ___", "Was bedeutet 'zuhören'? ___", "Wenn ich Hilfe brauche, hebe ich ___. ", "3 Zauberwörter: ___, ___, ___", "Wie fühlst du dich beim Auslachen? ___", "Wer gehört zur Klasse? ___", "Male ein Smiley in dein Heft.", "Wie hilfst du einem neuen Kind? ___", "Was heißt 'abstimmen'? ___", "Nenne ein Klassenamt: ___", "Mein Versprechen für die Klasse: ___"], ["Nenne alle 5 Sinne: ___, ___, ___, ___, ___", "Womit hörst du? Womit riechst du? ___", "2 Momente zum Händewaschen: ___, ___", "Wie viele Sekunden Seife? ___", "Wie oft putzt du Zähne? ___", "Womit schmeckst du? ___", "2 weiche & 2 raue Dinge: ___", "Warum ist Waschen wichtig? ___", "Was brauchst du zum Zähneputzen? ___", "Ergänze: Husten in die ___. ", "1 leises & 1 lautes Geräusch: ___", "Warum gutes Licht beim Lesen? ___", "Welcher Sinn warnt vor Hitze? ___", "Male deine Hand ab.", "Was hilft für guten Schlaf? ___"], ["4 Jahreszeiten in Reihenfolge: ___", "Wann blühen Schneeglöckchen? ___", "Wann fallen Blätter? ___", "2 Winter-Kleidungsstücke: ___", "2 Sommer-Kleidungsstücke: ___", "Wärmste Jahreszeit? ___", "Kürzeste Tage? ___", "Was passiert mit Pfützen bei Frost? ___", "Zugvogel im Frühling: ___", "Ernte im Herbst: ___", "Male 4 Jahreszeiten-Symbole.", "Wann ins Freibad? ___", "3 Frühlingsmonate: ___", "Wozu Regenjacke im Herbst? ___", "Lieblingsjahreszeit & Grund: ___"], ["Wie kommst du zur Schule? ___", "Wohin schaust du vor dem Queren? ___", "Rote Ampel für Fußgänger: ___", "Grüne Ampel für Fußgänger: ___", "Sicherster Ort zum Queren: ___", "Wozu Reflektoren? ___", "Wo gehst du auf dem Gehweg? ___", "Gefährliche Stelle am Schulweg: ___", "Straße deiner Schule: ___", "Warum nicht zwischen Autos rennen? ___", "Skizziere deinen Schulweg.", "Wer hilft am Zebrastreifen? ___", "Blaues Fußgängerschild: ___", "Vorteil zu Fuß gehen: ___", "Merksatz: Erst ___, dann ___."], ["7 Wochentage aufschreiben.", "Wochenende: ___, ___", "Monate im Jahr: ___", "Nach Mittwoch / vor Freitag: ___", "Erstes am Morgen: ___", "Ordne: Schule, Aufstehen, Essen, Bett", "Dein Geburtsmonat: ___", "Tage pro Woche: ___", "Erster & letzter Monat: ___", "Tag oder Nacht hell? ___", "Gestern, heute, morgen: ___", "Kürzester Monat: ___", "Nachmittag nach der Schule: ___", "Minuten pro Stunde: ___", "Heutiges Datum: ___"]], "2": [["3 Materialien nennen: ___, ___, ___", "Material Fenster / Schere: ___", "Was schwimmt im Wasser? ___", "Werkzeug für Nägel: ___", "Werkzeug für Papier: ___", "Holz vs. Plastik: ___", "Warum Stahl/Stein für Brücken? ___", "2 Dinge aus Holz: ___", "Nasses Papier: ___", "Wärmeleiter: ___", "Sicherheit mit Schere: ___", "2 magnetische Dinge: ___", "Woraus entsteht Papier? ___", "Skizziere einen Turm.", "Warum Glas/Metall recyceln? ___"], ["3 Waldtiere: ___, ___, ___", "3 Wiesentiere: ___, ___, ___", "4 Blumenteile: ___, ___, ___, ___", "3 Wachstumsfaktoren: ___", "Winterschläfer: ___", "Laubbaum vs. Nadelbaum: ___", "2 Laubbäume: ___, ___", "2 Nadelbäume: ___, ___", "Bienen für Blumen: ___", "Samen des Löwenzahns: ___", "Dammbauer am Bach: ___", "Lieblingsfutter Eichhörnchen: ___", "Kein Müll im Wald, weil: ___", "Zeichne eine Blume.", "1 Frühblüher: ___"], ["Erste Zähne heißen: ___", "Zucker & Zähne: ___", "3 gesunde Pausensnacks: ___", "2 Süßigkeiten in Maßen: ___", "Basis der Pyramide: ___", "Anzahl Milchzähne: ___", "3 Sportarten: ___, ___, ___", "Obst waschen, weil: ___", "Gesundes Zahnfleisch: ___", "Nach dem Essen: ___", "Bei Hitze trinken: ___", "Sortiere: Apfel, Cola, Karotte", "Schlaf & Lernen: ___", "Gesundes Frühstück: ___", "Wer prüft die Zähne? ___"], ["3 Medien: ___, ___, ___", "Buch vs. Video: ___", "Datenschutz im Netz: ___", "Bildschirmzeit-Tipp: ___", "2 Spiele draußen: ___", "Hilfe bei Angst im Netz: ___", "Lernen mit Büchern: ___", "Was ist Werbung? ___", "Ämter/Aufgaben teilen: ___", "Fair teilen im Alltag: ___", "Freundlicher Chat: ___", "Vertrauenswürdige Quelle: ___", "Folgen von TV-Übermaß: ___", "Fotos anderer Personen: ___", "Medienregel zu Hause: ___"], ["3 Orte im Wohnort: ___, ___, ___", "Schild 'H': ___", "Fahrrad-Verbotsschild: ___", "Zweck der Legende: ___", "Farbe für Gewässer: ___", "Farbe für Wald: ___", "2 ÖPNV-Mittel (Augsburg): ___", "Vorteil Bus/Bahn: ___", "3 Kartensymbole zeichnen.", "Links/rechts/geradeaus: ___", "Weg zum Pausenhof: ___", "Hilfe bei Feuer: ___", "Hilfe bei Krankheit: ___", "Zebrastreifen-Regel: ___", "Sehenswürdigkeit in der Nähe: ___"]], "3": [["4 Waldstockwerke: ___", "Bodentiere (2): ___, ___", "Nahrungskette Wald: ___", "3 Gewässertiere: ___, ___, ___", "Bäume & Luft: ___", "Produzent vs. Konsument: ___", "Totholz im Wald: ___", "2 Gefahren für Lebensräume: ___", "Schutz im Wasser: ___", "Was ist Artenschutz? ___", "3 Wiesenpflanzen: ___, ___, ___", "Kein Brot für Wasservögel: ___", "Was ist ein Nahrungsnetz? ___", "Eigener Schutzbeitrag: ___", "Skizziere ein Waldtier."], ["3 Teile Stromkreis: ___", "Offener Stromkreis: ___", "2 Leiter: ___, ___", "2 Isolatoren: ___, ___", "Magnetpole: ___, ___", "Gleiche Pole: ___", "Ungleiche Pole: ___", "3 Stromverbraucher: ___", "Gefahr Steckdose: ___", "2 Brückenarten: ___, ___", "Stabile Form: ___", "Schaltkreis skizzieren.", "2 Stromspartipps: ___", "Kompass & Magnetismus: ___", "Alltagsbeispiel Magnet: ___"], ["4 Haupthimmelsrichtungen: ___", "4 Nebenhimmelsrichtungen: ___", "Oben auf der Karte: ___", "Sonnenaufgang: ___", "Sonne mittags: ___", "Sonnenuntergang: ___", "Merksatz N-O-S-W: ___", "Maßstab 1:100: ___", "Kompassnadel zeigt: ___", "Legende erklärt: ___", "Höhenfarben auf Karten: ___", "Fluss durch Augsburg: ___", "Gegenüber von Westen: ___", "Windrose zeichnen.", "Orientierung ohne Kompass: ___"], ["Wozu Zeitleiste? ___", "Ordne: Steinzeit, Römer, Mittelalter, Heute", "2 Dinge früher nicht in Schulen: ___", "Steinzeit-Ernährung: ___", "Historische Spur vor Ort: ___", "Schriftquelle vs. Sachquelle: ___", "Schreiben vor dem Füller: ___", "Wert alter Fotos: ___", "2 alte Berufe: ___, ___", "Reisen vor 150 Jahren: ___", "Lebens-Zeitleiste (3 Punkte).", "Schutz im Mittelalter: ___", "Was ist eine Generation? ___", "Kinderspiel der Eltern: ___", "Denkmalschutz-Grund: ___"], ["Notruf Feuerwehr/Rettung: ___", "Polizei-Nummer: ___", "5 W-Fragen: ___", "Nicht sofort auflegen, weil: ___", "Erste Hilfe Knie: ___", "3 Dinge im Verbandskasten: ___", "Kühlen bei Verbrennung: ___", "Ruhe bewahren: ___", "Stabile Seitenlage: ___", "Hitzeschutz: ___", "Fremde ansprechen: ___", "2 Baderegeln: ___", "Trinken beim Sport: ___", "Rauchmelder-Verhalten: ___", "Eigene Adresse notieren: ___"]], "4": [["Leitung Gemeinde/Stadt Bayern: ___", "Entscheidungsgremium: ___", "3 Gemeindeaufgaben: ___", "Geheime Wahl: ___", "Wahlalter Bundestag: ___", "Demokratie vs. Diktatur: ___", "2 Kinderrechte: ___, ___", "Zweck von Steuern: ___", "Mitbestimmung Schule: ___", "Was ist ein Kompromiss? ___", "2 Rathaus-Aufgaben: ___", "Meinungsfreiheit: ___", "Heimatgemeinde/Stadtteil: ___", "Ehrenamt (z. B. FW): ___", "Verbesserungsidee Stadt: ___"], ["Landeshauptstadt Bayern: ___", "Anzahl Regierungsbezirke: ___", "Bezirk von Augsburg: ___", "3 Flüsse in Bayern: ___, ___, ___", "Höchster Berg Bayern: ___", "2 Seen in Bayern: ___, ___", "3 Nachbarn Bayerns: ___, ___, ___", "Farben Bayern-Flagge: ___", "3 Städte neben München: ___", "Mittelgebirge Ost-Bayern: ___", "Mündung der Donau: ___", "Bauwerk/Denkmal Bayern: ___", "Alpen & Tourismus: ___", "Umriss Bayern skizzieren.", "Bayerischer Brauch: ___"], ["4 Stationen Wasserkreislauf: ___", "3 Aggregatzustände: ___", "Gefrier- & Siedepunkt: ___", "Kondensation: ___", "Wetter vs. Klima: ___", "2 Klimawandel-Ursachen: ___", "3 erneuerbare Energien: ___", "Natürlicher Treibhauseffekt: ___", "Folgen Erwärmung: ___", "3 Nachhaltigkeits-Tipps: ___", "Mülltrennung Glas/Papier/Bio: ___", "Was ist Recycling? ___", "Trinkwasser-Bedeutung: ___", "Aufgabe Kläranlage: ___", "Klimaschutz-Vorsatz: ___"], ["3 Energieformen: ___", "Fossil vs. erneuerbar: ___", "2 fossile Energieträger: ___", "Energieumwandlung Kraftwerk: ___", "2 historische Erfindungen: ___", "Nachrichten vor Telefon: ___", "Buchdruck Europa: ___", "2 Vor- & 1 Nachteil Handy: ___", "Heiz-/Stromsparen Zimmer: ___", "Digitalisierung kurz: ___", "Kunststoff an Kabeln: ___", "Erfindung aus Bayern/DE: ___", "Schattenentstehung: ___", "Energie-Skizze: ___", "Zukunftserfindung: ___"], ["2 Veränderungen seit 1900: ___", "Licht vor Strom: ___", "Haltbarmachen ohne Kühlschrank: ___", "Schule früher vs. heute: ___", "Landwirtschaft Wandel: ___", "Freizeit Kinder früher: ___", "2 alte Berufe Bayern: ___", "Verkehrsmittel-Wandel: ___", "Aufgabe Museum: ___", "Wäsche vor Maschine: ___", "Geschichte Augsburgs: ___", "Fabrik vs. Handwerk: ___", "1 Vor- & 1 Nachteil heute: ___", "Tabelle 1920 vs. 2026.", "Spannendstes aus alter Zeit: ___"]]};
+  const TESTS = {"Mathe": {"1": [{"id": "ct-mathe-1-1", "title": "Mathe Check-Test 1A (Kl. 1)", "questions": [{"q": "7 + 6 = ?", "opts": ["12", "13", "14"], "ans": 1}, {"q": "Zwischen 15 und 17:", "opts": ["14", "16", "18"], "ans": 1}, {"q": "Hälfte von 14:", "opts": ["6", "7", "8"], "ans": 1}]}, {"id": "ct-mathe-1-2", "title": "Mathe Check-Test 1B (Kl. 1)", "questions": [{"q": "Ecken Dreieck:", "opts": ["2", "3", "4"], "ans": 1}, {"q": "5 € + 3 € =", "opts": ["7 €", "8 €", "9 €"], "ans": 1}, {"q": "18 - 9 =", "opts": ["8", "9", "10"], "ans": 1}]}], "2": [{"id": "ct-mathe-2-1", "title": "Mathe Check-Test 2A (Kl. 2)", "questions": [{"q": "46 + 28 =", "opts": ["64", "74", "84"], "ans": 1}, {"q": "65 + ___ = 100", "opts": ["25", "35", "45"], "ans": 1}, {"q": "70 - 24 =", "opts": ["44", "46", "56"], "ans": 1}]}, {"id": "ct-mathe-2-2", "title": "Mathe Check-Test 2B (Kl. 2)", "questions": [{"q": "6 × 7 =", "opts": ["36", "42", "48"], "ans": 1}, {"q": "Halbe Stunde:", "opts": ["20 Min", "30 Min", "45 Min"], "ans": 1}, {"q": "36 : 6 =", "opts": ["5", "6", "7"], "ans": 1}]}], "3": [{"id": "ct-mathe-3-1", "title": "Mathe Check-Test 3A (Kl. 3)", "questions": [{"q": "Hunderter in 640:", "opts": ["4", "6", "10"], "ans": 1}, {"q": "450 + 370 =", "opts": ["720", "820", "920"], "ans": 1}, {"q": "1 km =", "opts": ["100 m", "1000 m", "10000 m"], "ans": 1}]}, {"id": "ct-mathe-3-2", "title": "Mathe Check-Test 3B (Kl. 3)", "questions": [{"q": "56 : 8 =", "opts": ["6", "7", "8"], "ans": 1}, {"q": "Umfang Quadrat (5 cm):", "opts": ["15 cm", "20 cm", "25 cm"], "ans": 1}, {"q": "9 × 8 =", "opts": ["64", "72", "81"], "ans": 1}]}], "4": [{"id": "ct-mathe-4-1", "title": "Mathe Check-Test 4A (Kl. 4)", "questions": [{"q": "Größte Zahl:", "opts": ["45.900", "54.090", "45.099"], "ans": 1}, {"q": "498 + 304 ≈", "opts": ["700", "800", "900"], "ans": 1}, {"q": "1/4 von 100:", "opts": ["20", "25", "50"], "ans": 1}]}, {"id": "ct-mathe-4-2", "title": "Mathe Check-Test 4B (Kl. 4)", "questions": [{"q": "Fläche 6×4 cm:", "opts": ["20 cm²", "24 cm²", "28 cm²"], "ans": 1}, {"q": "Rechter Winkel:", "opts": ["45°", "90°", "180°"], "ans": 1}, {"q": "125 × 4 =", "opts": ["400", "500", "600"], "ans": 1}]}]}, "Deutsch": {"1": [{"id": "ct-deutsch-1-1", "title": "Deutsch Check-Test 1A (Kl. 1)", "questions": [{"q": "Silben 'Ba-na-ne':", "opts": ["2", "3", "4"], "ans": 1}, {"q": "Vokal:", "opts": ["T", "E", "S"], "ans": 1}, {"q": "Reim auf 'Maus':", "opts": ["Tisch", "Haus", "Ball"], "ans": 1}]}, {"id": "ct-deutsch-1-2", "title": "Deutsch Check-Test 1B (Kl. 1)", "questions": [{"q": "Großgeschrieben:", "opts": ["laufen", "Schule", "schnell"], "ans": 1}, {"q": "Fragezeichen:", "opts": [".", "?", "!"], "ans": 1}, {"q": "Passt nicht:", "opts": ["Apfel", "Stuhl", "Birne"], "ans": 1}]}], "2": [{"id": "ct-deutsch-2-1", "title": "Deutsch Check-Test 2A (Kl. 2)", "questions": [{"q": "Artikel 'Buch':", "opts": ["der", "das", "die"], "ans": 1}, {"q": "Plural 'Kind':", "opts": ["Kinds", "Kinder", "Kinde"], "ans": 1}, {"q": "Im ABC zuerst:", "opts": ["Maus", "Apfel", "Zebra"], "ans": 1}]}, {"id": "ct-deutsch-2-2", "title": "Deutsch Check-Test 2B (Kl. 2)", "questions": [{"q": "'Komm her___'", "opts": [".", "!", ","], "ans": 1}, {"q": "Nomen:", "opts": ["rennen", "Blume", "bunt"], "ans": 1}, {"q": "Richtig:", "opts": ["fahrad", "Fahrrad", "farad"], "ans": 1}]}], "3": [{"id": "ct-deutsch-3-1", "title": "Deutsch Check-Test 3A (Kl. 3)", "questions": [{"q": "Präteritum 'gehen':", "opts": ["gegangen", "ging", "geht"], "ans": 1}, {"q": "Verb:", "opts": ["leise", "springen", "Tisch"], "ans": 1}, {"q": "Mit 'ie':", "opts": ["Tger", "Biene", "Fsch"], "ans": 1}]}, {"id": "ct-deutsch-3-2", "title": "Deutsch Check-Test 3B (Kl. 3)", "questions": [{"q": "'ck' steht:", "opts": ["nach langem Vokal", "nach kurzem Vokal", "am Wortanfang"], "ans": 1}, {"q": "Pronomen:", "opts": ["Hund", "sie", "rot"], "ans": 1}, {"q": "Fragesatz:", "opts": ["Ich lese.", "Wie spät ist es?", "Komm mit!"], "ans": 1}]}], "4": [{"id": "ct-deutsch-4-1", "title": "Deutsch Check-Test 4A (Kl. 4)", "questions": [{"q": "Steigerung 'gut':", "opts": ["güter", "besser", "guter"], "ans": 1}, {"q": "Fall 'Wessen?':", "opts": ["Dativ", "Genitiv", "Akkusativ"], "ans": 1}, {"q": "Gegenteil 'mutig':", "opts": ["stark", "ängstlich", "klug"], "ans": 1}]}, {"id": "ct-deutsch-4-2", "title": "Deutsch Check-Test 4B (Kl. 4)", "questions": [{"q": "Wortfamilie 'fahren':", "opts": ["Fahne", "Fahrer", "Feder"], "ans": 1}, {"q": "Sachtext enthält:", "opts": ["Märchen", "Fakten", "Reime"], "ans": 1}, {"q": "'Äpfel, Birnen ___ Trauben'", "opts": [".", "und", "?"], "ans": 1}]}]}, "Englisch": {"1": [{"id": "ct-englisch-1-1", "title": "English Check-Test 1A (Kl. 1)", "questions": [{"q": "'green' =", "opts": ["rot", "grün", "blau"], "ans": 1}, {"q": "'Hallo' =", "opts": ["Goodbye", "Hello", "Night"], "ans": 1}, {"q": "'red' =", "opts": ["gelb", "rot", "weiß"], "ans": 1}]}, {"id": "ct-englisch-1-2", "title": "English Check-Test 1B (Kl. 1)", "questions": [{"q": "'five' =", "opts": ["3", "5", "8"], "ans": 1}, {"q": "'book' =", "opts": ["Lineal", "Buch", "Schere"], "ans": 1}, {"q": "'blue' =", "opts": ["schwarz", "blau", "braun"], "ans": 1}]}], "2": [{"id": "ct-englisch-2-1", "title": "English Check-Test 2A (Kl. 2)", "questions": [{"q": "'twelve' =", "opts": ["10", "12", "20"], "ans": 1}, {"q": "'apple' =", "opts": ["Banane", "Apfel", "Brot"], "ans": 1}, {"q": "'water' =", "opts": ["Brot", "Wasser", "Käse"], "ans": 1}]}, {"id": "ct-englisch-2-2", "title": "English Check-Test 2B (Kl. 2)", "questions": [{"q": "'sunny' =", "opts": ["regnerisch", "sonnig", "Schnee"], "ans": 1}, {"q": "'ball' =", "opts": ["Puppe", "Ball", "Auto"], "ans": 1}, {"q": "'twenty' =", "opts": ["12", "20", "30"], "ans": 1}]}], "3": [{"id": "ct-englisch-3-1", "title": "English Check-Test 3A (Kl. 3)", "questions": [{"q": "'dog' =", "opts": ["Katze", "Hund", "Vogel"], "ans": 1}, {"q": "After Monday:", "opts": ["Sunday", "Tuesday", "Friday"], "ans": 1}, {"q": "A fish can ___.", "opts": ["fly", "swim", "read"], "ans": 1}]}, {"id": "ct-englisch-3-2", "title": "English Check-Test 3B (Kl. 3)", "questions": [{"q": "After June:", "opts": ["May", "July", "March"], "ans": 1}, {"q": "'sing' =", "opts": ["laufen", "singen", "schlafen"], "ans": 1}, {"q": "Odd one out:", "opts": ["cat", "table", "bird"], "ans": 1}]}], "4": [{"id": "ct-englisch-4-1", "title": "English Check-Test 4A (Kl. 4)", "questions": [{"q": "'mother' =", "opts": ["Vater", "Mutter", "Bruder"], "ans": 1}, {"q": "Sleep in:", "opts": ["kitchen", "bedroom", "garden"], "ans": 1}, {"q": "'sister' =", "opts": ["Cousin", "Schwester", "Onkel"], "ans": 1}]}, {"id": "ct-englisch-4-2", "title": "English Check-Test 4B (Kl. 4)", "questions": [{"q": "Penguin ___ fly.", "opts": ["can", "can't", "is"], "ans": 1}, {"q": "'schoolbag' =", "opts": ["Tafel", "Schulranzen", "Fenster"], "ans": 1}, {"q": "I ___ football.", "opts": ["am", "play", "have"], "ans": 1}]}]}, "HSU": {"1": [{"id": "ct-hsu-1-1", "title": "HSU Check-Test 1A (Kl. 1)", "questions": [{"q": "Riechen:", "opts": ["Ohren", "Nase", "Füße"], "ans": 1}, {"q": "Rote Ampel:", "opts": ["gehen", "stehen bleiben", "rennen"], "ans": 1}, {"q": "Sinne:", "opts": ["3", "5", "7"], "ans": 1}]}, {"id": "ct-hsu-1-2", "title": "HSU Check-Test 1B (Kl. 1)", "questions": [{"q": "Blätter fallen im:", "opts": ["Sommer", "Herbst", "Frühling"], "ans": 1}, {"q": "Tage/Woche:", "opts": ["5", "7", "10"], "ans": 1}, {"q": "Kälteste Zeit:", "opts": ["Sommer", "Winter", "Herbst"], "ans": 1}]}], "2": [{"id": "ct-hsu-2-1", "title": "HSU Check-Test 2A (Kl. 2)", "questions": [{"q": "Winterschlaf:", "opts": ["Fuchs", "Igel", "Taube"], "ans": 1}, {"q": "Pflanzen brauchen:", "opts": ["Steine", "Licht & Wasser", "Salz"], "ans": 1}, {"q": "Glas aus:", "opts": ["Holz", "Sand/Quarz", "Wolle"], "ans": 1}]}, {"id": "ct-hsu-2-2", "title": "HSU Check-Test 2B (Kl. 2)", "questions": [{"q": "Schlecht für Zähne:", "opts": ["Wasser", "viel Zucker", "Karotten"], "ans": 1}, {"q": "Legende:", "opts": ["Rechnen", "Zeichenerklärung", "Malen"], "ans": 1}, {"q": "Wald auf Karte:", "opts": ["blau", "grün", "rot"], "ans": 1}]}], "3": [{"id": "ct-hsu-3-1", "title": "HSU Check-Test 3A (Kl. 3)", "questions": [{"q": "Notruf:", "opts": ["110", "112", "115"], "ans": 1}, {"q": "Leitet Strom:", "opts": ["Gummi", "Kupfer", "Plastik"], "ans": 1}, {"q": "Zieht an:", "opts": ["Nord+Nord", "Nord+Süd", "Süd+Süd"], "ans": 1}]}, {"id": "ct-hsu-3-2", "title": "HSU Check-Test 3B (Kl. 3)", "questions": [{"q": "Sonnenaufgang:", "opts": ["Westen", "Osten", "Norden"], "ans": 1}, {"q": "Fluss Augsburg:", "opts": ["Rhein", "Lech", "Elbe"], "ans": 1}, {"q": "Kompassnadel:", "opts": ["Süden", "Norden", "Westen"], "ans": 1}]}], "4": [{"id": "ct-hsu-4-1", "title": "HSU Check-Test 4A (Kl. 4)", "questions": [{"q": "Hauptstadt Bayern:", "opts": ["Augsburg", "München", "Nürnberg"], "ans": 1}, {"q": "Bezirke Bayern:", "opts": ["5", "7", "9"], "ans": 1}, {"q": "Bezirk Augsburg:", "opts": ["Oberbayern", "Schwaben", "Franken"], "ans": 1}]}, {"id": "ct-hsu-4-2", "title": "HSU Check-Test 4B (Kl. 4)", "questions": [{"q": "Wasser gefriert bei:", "opts": ["-10 °C", "0 °C", "10 °C"], "ans": 1}, {"q": "Erneuerbar:", "opts": ["Kohle", "Windkraft", "Erdöl"], "ans": 1}, {"q": "Höchster Berg:", "opts": ["Feldberg", "Zugspitze", "Brocken"], "ans": 1}]}]}};
+  const PAINT = [{"id": "col-1", "title": "Frühlingswiese", "tag": "Jahreszeit", "svg": "<circle cx=\"465\" cy=\"70\" r=\"30\"/><path d=\"M0,255 Q140,185 280,245 T560,235 L560,360 L0,360 Z\"/><circle cx=\"120\" cy=\"250\" r=\"16\"/><circle cx=\"280\" cy=\"265\" r=\"16\"/><circle cx=\"420\" cy=\"255\" r=\"16\"/>"}, {"id": "col-2", "title": "Sommerstrand", "tag": "Jahreszeit", "svg": "<circle cx=\"95\" cy=\"78\" r=\"32\"/><path d=\"M0,220 Q140,205 280,220 T560,220\"/><polygon points=\"350,200 440,200 420,220 370,220\"/><line x1=\"395\" y1=\"200\" x2=\"395\" y2=\"125\"/><polygon points=\"395,128 395,190 438,190\"/>"}, {"id": "col-3", "title": "Herbstwald", "tag": "Jahreszeit", "svg": "<rect x=\"255\" y=\"205\" width=\"48\" height=\"95\"/><circle cx=\"280\" cy=\"150\" r=\"72\"/><rect x=\"120\" y=\"285\" width=\"18\" height=\"28\"/><path d=\"M98,286 C98,260 160,260 160,286 Z\"/>"}, {"id": "col-4", "title": "Winter-Schneemann", "tag": "Jahreszeit", "svg": "<circle cx=\"280\" cy=\"265\" r=\"54\"/><circle cx=\"280\" cy=\"180\" r=\"38\"/><circle cx=\"280\" cy=\"116\" r=\"26\"/><rect x=\"245\" y=\"88\" width=\"70\" height=\"8\"/><rect x=\"258\" y=\"48\" width=\"44\" height=\"40\"/>"}, {"id": "col-5", "title": "Kleiner Löwe", "tag": "Tier", "svg": "<ellipse cx=\"290\" cy=\"255\" rx=\"68\" ry=\"50\"/><circle cx=\"250\" cy=\"168\" r=\"68\" stroke-dasharray=\"10 6\"/><circle cx=\"250\" cy=\"168\" r=\"46\"/><circle cx=\"234\" cy=\"158\" r=\"5\"/><circle cx=\"266\" cy=\"158\" r=\"5\"/>"}, {"id": "col-6", "title": "Blauer Elefant", "tag": "Tier", "svg": "<ellipse cx=\"305\" cy=\"215\" rx=\"98\" ry=\"68\"/><circle cx=\"205\" cy=\"175\" r=\"54\"/><path d=\"M156,188 C115,205 102,250 128,282 C142,298 164,286 156,268\"/>"}, {"id": "col-7", "title": "Mäuse-Duo", "tag": "Tier", "svg": "<circle cx=\"185\" cy=\"185\" r=\"50\"/><circle cx=\"145\" cy=\"130\" r=\"26\"/><circle cx=\"225\" cy=\"130\" r=\"26\"/><circle cx=\"375\" cy=\"185\" r=\"50\"/><circle cx=\"335\" cy=\"130\" r=\"26\"/><circle cx=\"415\" cy=\"130\" r=\"26\"/>"}, {"id": "col-8", "title": "Waldprinzessin", "tag": "Märchen-Figur", "svg": "<polygon points=\"242,88 250,55 268,76 280,45 292,76 310,55 318,88\"/><circle cx=\"280\" cy=\"126\" r=\"40\"/><polygon points=\"244,218 185,335 375,335 316,218\"/>"}, {"id": "col-9", "title": "Eiskönigin", "tag": "Märchen-Figur", "svg": "<polygon points=\"248,84 260,55 272,72 280,44 288,72 300,55 312,84\"/><circle cx=\"280\" cy=\"122\" r=\"38\"/><polygon points=\"240,218 195,335 365,335 320,218\"/>"}, {"id": "col-10", "title": "Meerjungfrau-Freundin", "tag": "Märchen-Figur", "svg": "<circle cx=\"280\" cy=\"118\" r=\"38\"/><path d=\"M248,205 C235,260 250,300 285,318 C255,328 242,345 275,346 C305,346 320,330 326,312 C320,275 322,238 312,205 Z\"/>"}];
+  const SUBJS = ["Mathe","Deutsch","Englisch","HSU"];
+
+  let st = {pts:60,eur:0,free:3,sub:false,unlocked:[],solved:[]};
+  try { const r = localStorage.getItem("ls_v15"); if(r) st = Object.assign(st, JSON.parse(r)); }catch(_){}
+  function save(){try{localStorage.setItem("ls_v15",JSON.stringify(st));}catch(_){} hdr();}
+  function toast(m){const e=document.getElementById("tst");e.textContent=m;e.classList.add("show");clearTimeout(window.__tt);window.__tt=setTimeout(()=>e.classList.remove("show"),2200);}
+  function hdr(){document.getElementById("bPts").textContent=st.pts+" Pkt";document.getElementById("bEur").textContent=st.eur.toFixed(2).replace(".",",")+" €";document.getElementById("bFree").textContent=st.sub?"Abo aktiv":st.free+" Gratis-PDF";}
+
+  const SHEETS = [];
+  let wid = 1;
+  SUBJS.forEach(s => {
+    [1,2,3,4].forEach(g => {
+      THEMES[s][String(g)].forEach((topic, idx) => {
+        const price = (s==="Deutsch" && g===1 && idx===2) ? 2.50 : Number((1.5+((idx+g)%3)*0.5).toFixed(2));
+        const raw = (s==="HSU") ? HSU_EX[String(g)][idx] : BASE[s];
+        const word = topic.split(" ")[0].replace(/[().,]/g,"");
+        const tasks = raw.map((t, ti) => {
+          const a=g*3+idx+ti+2, b=a+4, c=a+b, d=(ti%4)+2, e=a+2, ev=(a+b)%2===0?a+b:a+b+1, tgt=g===1?20:g===2?50:g===3?100:1000;
+          return t.split("{a}").join(a).split("{a2}").join(a+g+1).split("{a3}").join(a+2*(g+1)).split("{b}").join(b).split("{c}").join(c).split("{d}").join(d).split("{e}").join(e).split("{even}").join(ev).split("{sumTarget}").join(tgt).split("{topic}").join(topic).split("{topicWord}").join(word);
+        });
+        SHEETS.push({id:"ws-"+(wid++),s,g,topic,price,tasks});
+      });
+    });
+  });
+
+  let fSub="Alle", fGr=0, gSub="Alle", tSub="Mathe", tGr=1;
+
+  function showTab(t){
+    ["sheets","games","tests","paint","shop"].forEach(k=>document.getElementById("p-"+k).style.display=k===t?"block":"none");
+    document.querySelectorAll(".tab,.nav button").forEach(b=>b.classList.toggle("active",b.dataset.t===t));
+    if(t==="shop") renderShop();
+  }
+  document.addEventListener("click",e=>{ const b=e.target.closest("[data-t]"); if(b) showTab(b.dataset.t); });
+
+  function renderSheets(){
+    const fs=document.getElementById("fSubj");
+    fs.innerHTML=["Alle",...SUBJS].map(s=>`<button class="chip ${fSub===s?"active":""}" data-fs="${s}">${s}</button>`).join("")+`<button class="chip" style="background:#fef3c7" data-t="paint">🎨 Malen (10)</button>`;
+    fs.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{fSub=b.dataset.fs;renderSheets();});
+    const fg=document.getElementById("fGrade");
+    fg.innerHTML=[0,1,2,3,4].map(g=>`<button class="chip ${fGr===g?"active":""}" data-fg="${g}">${g===0?"Alle Klassen":"Klasse "+g}</button>`).join("");
+    fg.querySelectorAll("[data-fg]").forEach(b=>b.onclick=()=>{fGr=Number(b.dataset.fg);renderSheets();});
+    const list=SHEETS.filter(w=>(fSub==="Alle"||w.s===fSub)&&(fGr===0||w.g===fGr));
+    document.getElementById("gSheets").innerHTML=list.map(w=>{
+      const ok=st.sub||st.unlocked.includes(w.id);
+      return `<div class="card"><span class="pill">${w.s} • Kl.${w.g}</span><strong>${w.topic}</strong><div>${ok?"Freigeschaltet":w.price.toFixed(2).replace(".",",")+" €"}</div><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn btn-s" data-pv="${w.id}">👁 Vorschau</button><button class="btn btn-o" data-sv="${w.id}">✏ Lösen (0,50 €)</button><button class="btn btn-p" data-pdf="${w.id}">📄 PDF</button></div></div>`;
+    }).join("");
+  }
+
+  document.getElementById("gSheets").addEventListener("click",e=>{
+    const pv=e.target.closest("[data-pv]"); if(pv) return openSheet(pv.dataset.pv);
+    const sv=e.target.closest("[data-sv]"); if(sv) return solveSheet(sv.dataset.sv);
+    const pdf=e.target.closest("[data-pdf]"); if(pdf) return dlPdf(pdf.dataset.pdf);
+  });
+
+  function openSheet(id){
+    const w=SHEETS.find(x=>x.id===id); if(!w) return;
+    document.getElementById("mdlT").textContent=`${w.s} Kl.${w.g} — ${w.topic}`;
+    document.getElementById("mdlA").innerHTML=`<button class="btn btn-s" id="mdlX">✕</button>`;
+    document.getElementById("mdlB").innerHTML=`<p>Name: ____________ Datum: ________</p><ol>${w.tasks.map(t=>`<li style="margin:8px 0">${t}</li>`).join("")}</ol>`;
+    document.getElementById("mdl").classList.add("open");
+    document.getElementById("mdlX").onclick=()=>document.getElementById("mdl").classList.remove("open");
+  }
+
+  function solveSheet(id){
+    const w=SHEETS.find(x=>x.id===id); if(!w) return;
+    if(!st.sub && !st.solved.includes(id)){
+      if(st.eur<0.5){ showTab("shop"); toast("0,50 € Guthaben nötig"); return; }
+      st.eur=Number((st.eur-0.5).toFixed(2)); st.solved.push(id); save(); toast("-0,50 € Guthaben");
+    }
+    openSheet(id);
+  }
+
+  function dlPdf(id){
+    const w=SHEETS.find(x=>x.id===id); if(!w) return;
+    if(!st.sub && !st.unlocked.includes(id)){
+      if(st.free>0){st.free--;st.unlocked.push(id);save();toast("Gratis-PDF genutzt");}
+      else if(st.eur>=w.price){st.eur=Number((st.eur-w.price).toFixed(2));st.unlocked.push(id);save();toast("Bezahlt");}
+      else{showTab("shop");toast("Guthaben oder Abo nötig");return;}
+    }
+    const txt="LernSchatz - "+w.s+" Kl."+w.g+" - "+w.topic+"\n\n"+w.tasks.map((t,i)=>(i+1)+". "+t).join("\n");
+    const b=new Blob([txt],{type:"text/plain;charset=utf-8"}); const u=URL.createObjectURL(b);
+    const a=document.createElement("a"); a.href=u; a.download=w.id+".txt"; a.click(); URL.revokeObjectURL(u);
+  }
+
+  function renderGames(){
+    const fg=document.getElementById("fGameSubj");
+    fg.innerHTML=["Alle",...SUBJS].map(s=>`<button class="chip ${gSub===s?"active":""}" data-gs="${s}">${s}</button>`).join("");
+    fg.querySelectorAll("[data-gs]").forEach(b=>b.onclick=()=>{gSub=b.dataset.gs;renderGames();});
+    const list=[]; SUBJS.filter(s=>gSub==="Alle"||s===gSub).forEach(s=>{for(let i=1;i<=10;i++)list.push({s,i,pts:15+(i%3)*5});});
+    document.getElementById("gGames").innerHTML=list.map(g=>`<div class="card"><span class="pill">${g.s}</span><strong>${g.s}-Spiel #${g.i} (+${g.pts} Pkt)</strong><button class="btn btn-p" data-gp="${g.s}|${g.pts}">▶ Spielen</button></div>`).join("");
+  }
+  document.getElementById("gGames").addEventListener("click",e=>{
+    const b=e.target.closest("[data-gp]"); if(!b) return;
+    const [s,pts]=b.dataset.gp.split("|"); const a=Math.floor(Math.random()*9)+2, c=a+5;
+    const box=document.getElementById("gameBox"); box.style.display="block";
+    box.innerHTML=`<strong>${s} (+${pts} Pkt): ${a} + 5 = ?</strong> <button class="btn btn-o" id="ga1">${c}</button> <button class="btn btn-o" id="ga2">${c+2}</button>`;
+    document.getElementById("ga1").onclick=()=>{st.pts+=Number(pts);save();toast("+"+pts+" Pkt");box.style.display="none";};
+    document.getElementById("ga2").onclick=()=>toast("Noch einmal!");
+  });
+
+  function renderTests(){
+    const fs=document.getElementById("fTestSubj"), fg=document.getElementById("fTestGrade");
+    fs.innerHTML=SUBJS.map(s=>`<button class="chip ${tSub===s?"active":""}" data-ts="${s}">${s}</button>`).join("");
+    fg.innerHTML=[1,2,3,4].map(g=>`<button class="chip ${tGr===g?"active":""}" data-tg="${g}">Klasse ${g}</button>`).join("");
+    fs.querySelectorAll("[data-ts]").forEach(b=>b.onclick=()=>{tSub=b.dataset.ts;renderTests();});
+    fg.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{tGr=Number(b.dataset.tg);renderTests();});
+    const list=TESTS[tSub][String(tGr)]||[];
+    document.getElementById("gTests").innerHTML=list.map(t=>`<div class="card"><span class="pill">${tSub} • Kl.${tGr}</span><strong>${t.title}</strong><button class="btn btn-p" data-tid="${t.id}">▶ Starten</button></div>`).join("");
+  }
+  document.getElementById("gTests").addEventListener("click",e=>{
+    const b=e.target.closest("[data-tid]"); if(!b) return;
+    const t=(TESTS[tSub][String(tGr)]||[]).find(x=>x.id===b.dataset.tid); if(!t) return;
+    const box=document.getElementById("testBox"); box.style.display="block";
+    const pick={};
+    box.innerHTML=`<strong>${t.title}</strong>`+t.questions.map((q,i)=>`<div style="margin-top:8px"><div>${i+1}. ${q.q}</div>${q.opts.map((o,oi)=>`<button class="opt" data-q="${i}" data-o="${oi}">${o}</button>`).join("")}</div>`).join("")+`<button class="btn btn-a" id="chkT">Auswerten</button>`;
+    box.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{pick[o.dataset.q]=Number(o.dataset.o);o.classList.add("ok");});
+    document.getElementById("chkT").onclick=()=>{let ok=0;t.questions.forEach((q,i)=>{if(pick[i]===q.ans)ok++;});st.pts+=ok*10;save();toast(ok+"/"+t.questions.length+" richtig +"+(ok*10)+" Pkt");};
+  });
+
+  const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+  let col="#0f766e", draw=false, hist=[], curP=PAINT[0];
+  const COLS=["#0f766e","#0284c7","#ef4444","#f59e0b","#22c55e","#a855f7","#111827","#ffffff"];
+  document.getElementById("pal").innerHTML=COLS.map(c=>`<button style="width:26px;height:26px;border-radius:50%;border:1px solid #94a3b8;background:${c}" data-c="${c}"></button>`).join("");
+  document.getElementById("pal").onclick=e=>{if(e.target.dataset.c)col=e.target.dataset.c;};
+  function loadP(p){curP=p;document.getElementById("paintTitle").textContent="Ausmalbild: "+p.title;ctx.fillStyle="#fff";ctx.fillRect(0,0,560,320);const img=new Image();img.onload=()=>{ctx.drawImage(img,0,0);hist=[ctx.getImageData(0,0,560,320)];};img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="560" height="320" viewBox="0 0 560 320"><g stroke="#1e293b" stroke-width="2.5" fill="none">${p.svg}</g></svg>`);}
+  function pt(e){const r=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)/r.width*560,y:(t.clientY-r.top)/r.height*320};}
+  cv.onmousedown=cv.ontouchstart=e=>{e.preventDefault();draw=true;const p=pt(e);ctx.beginPath();ctx.moveTo(p.x,p.y);};
+  cv.onmousemove=cv.ontouchmove=e=>{if(!draw)return;e.preventDefault();const p=pt(e);ctx.strokeStyle=col;ctx.lineWidth=col==="#ffffff"?20:8;ctx.lineCap="round";ctx.lineTo(p.x,p.y);ctx.stroke();};
+  window.onmouseup=window.ontouchend=()=>{if(!draw)return;draw=false;hist.push(ctx.getImageData(0,0,560,320));};
+  document.getElementById("btnUndo").onclick=()=>{if(hist.length>1){hist.pop();ctx.putImageData(hist[hist.length-1],0,0);}};
+  document.getElementById("btnClear").onclick=()=>loadP(curP);
+  document.getElementById("btnPaintPts").onclick=()=>{st.pts+=15;save();toast("+15 Pkt");};
+  document.getElementById("btnPaintPng").onclick=()=>{const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download=curP.id+".png";a.click();};
+  document.getElementById("gPaint").innerHTML=PAINT.map(p=>`<div class="card"><span class="pill">${p.tag}</span><strong>${p.title}</strong><div style="display:flex;gap:5px"><button class="btn btn-s" data-pl="${p.id}">🎨 Malen</button><button class="btn btn-p" data-ps="${p.id}">⬇ Gratis</button></div></div>`).join("");
+  document.getElementById("gPaint").onclick=e=>{
+    const pl=e.target.closest("[data-pl]"); if(pl){const p=PAINT.find(x=>x.id===pl.dataset.pl);if(p)loadP(p);}
+    const ps=e.target.closest("[data-ps]"); if(ps){const p=PAINT.find(x=>x.id===ps.dataset.ps);if(p){const b=new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="560" height="320" viewBox="0 0 560 320"><rect width="560" height="320" fill="#fff"/><g stroke="#1e293b" stroke-width="2.5" fill="none">${p.svg}</g></svg>`],{type:"image/svg+xml"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=p.id+".svg";a.click();URL.revokeObjectURL(u);}}
+  };
+
+  function renderShop(){
+    document.getElementById("shopBox").innerHTML=`<h3>💎 Guthaben & Abo</h3><p>Punkte: <strong>${st.pts}</strong> • Guthaben: <strong>${st.eur.toFixed(2).replace(".",",")} €</strong></p><button class="btn btn-a" id="conv">100 Pkt → 2,00 €</button> <button class="btn btn-p" id="sub">${st.sub?"Abo aktiv (15 €/Mo)":"Abo aktivieren (15 €/Mo)"}</button>`;
+    document.getElementById("conv").onclick=()=>{if(st.pts<100)return toast("100 Pkt nötig");st.pts-=100;st.eur=Number((st.eur+2).toFixed(2));save();renderShop();};
+    document.getElementById("sub").onclick=()=>{st.sub=!st.sub;save();renderShop();};
+  }
+
+  document.getElementById("btnDlApp").onclick=()=>{const b=new Blob(["<!DOCTYPE html>\n"+document.documentElement.outerHTML],{type:"text/html;charset=utf-8"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="LernSchatz-App-v15.html";a.click();URL.revokeObjectURL(u);};
+
+  hdr(); renderSheets(); renderGames(); renderTests(); loadP(PAINT[0]);
+})();
+</script>
 </body>
 </html>
