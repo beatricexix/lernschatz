@@ -2,16 +2,37 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>LernSchatz</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <main id="app">
-    <h1>LernSchatz</h1>
-    <p id="status">Pregătit de învățare</p>
-    <button id="btn-test" type="button">Test lecție</button>
-  </main>
+  <div id="app">
+    <header class="top">
+      <div>
+        <h1>LernSchatz</h1>
+        <p id="status">Lecția 1 din 3</p>
+      </div>
+      <span class="badge">DE → RO</span>
+    </header>
+
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+
+    <section id="card" class="card" aria-live="polite"></section>
+
+    <div class="actions">
+      <button id="btn-flip" class="secondary" type="button">Arată traducerea</button>
+      <button id="btn-test" type="button">Următorul card</button>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Navigație">
+      <button class="nav-item active" type="button">Carduri</button>
+      <button class="nav-item" type="button">Lecții</button>
+      <button class="nav-item" type="button">Progres</button>
+    </nav>
+  </div>
   <script src="./app.js"></script>
 </body>
 </html>
