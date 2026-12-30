@@ -1,0 +1,980 @@
+{
+ "version": "v2",
+ "canvas": 512,
+ "icons": {
+  "nav-home": {
+   "happy": "nav-home_happy.png",
+   "surprise": "The windows light up warm gold, a tiny puff of smoke rises from the chimney and a happy little face appears on the wall.",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 600,
+    "max_scale": 1.0
+   },
+   "particles": "sparkles"
+  },
+  "nav-worksheets": {
+   "happy": "nav-worksheets_happy.png",
+   "surprise": "The notepad winks cheekily and the pencil leaves a small colorful scribble.",
+   "animation": {
+    "name": "wiggle",
+    "duration_ms": 650,
+    "max_scale": 1.0
+   },
+   "particles": "stars"
+  },
+  "nav-games": {
+   "happy": "nav-games_happy.png",
+   "surprise": "The game controller gets big excited eyes and an open happy grin.",
+   "animation": {
+    "name": "bounce",
+    "duration_ms": 700,
+    "max_scale": 1.0
+   },
+   "particles": "sparkles"
+  },
+  "nav-tests": {
+   "happy": "nav-tests_happy.png",
+   "surprise": "The green checkmark winks and smiles while tiny golden stars twinkle around the clipboard.",
+   "animation": {
+    "name": "squash",
+    "duration_ms": 750,
+    "max_scale": 1.0
+   },
+   "particles": "stars"
+  },
+  "nav-wissen": {
+   "happy": "nav-wissen_happy.png",
+   "surprise": "The light bulb switches on, glowing warm yellow, and smiles with rosy cheeks.",
+   "animation": {
+    "name": "pulse",
+    "duration_ms": 600,
+    "max_scale": 1.0
+   },
+   "particles": "sparkles"
+  },
+  "home-free": {
+   "layers": [
+    "gift_body.png",
+    "gift_lid.png"
+   ],
+   "canvas": 512,
+   "surprise": "The lid with the bow pops up off the gift box.",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 800,
+    "max_scale": 1.0
+   },
+   "particles": "confetti",
+   "notes": "Stacked bottom-to-top gift_body + gift_lid reproduces home-free."
+  },
+  "home-abo": {
+   "happy": "home-abo_happy.png",
+   "surprise": "The golden crown smiles proudly with rosy cheeks.",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 650,
+    "max_scale": 1.0
+   },
+   "particles": "stars"
+  },
+  "home-reminder": {
+   "layers": [
+    "clock_body.png"
+   ],
+   "canvas": 512,
+   "surprise": "The clock smiles and its hands tick.",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 700,
+    "max_scale": 1.0
+   },
+   "particles": "sparkles",
+   "notes": "Live clock: clock_body with SVG hour, minute and second hands at the same pivot.",
+   "pivot": {
+    "x": 0.4947,
+    "y": 0.545
+   },
+   "hands_point_to": "12",
+   "rotation": "clockwise",
+   "hands": "svg"
+  },
+  "home-parents": {
+   "layers": [
+    "book_closed.png",
+    "book_open.png"
+   ],
+   "canvas": 512,
+   "surprise": "The heart bounces on the book.",
+   "animation": {
+    "name": "pulse",
+    "duration_ms": 700,
+    "max_scale": 1.0
+   },
+   "particles": "hearts",
+   "notes": "The heart is already included in both book images.",
+   "closed": "book_closed.png",
+   "open": "book_open.png",
+   "heart_open_position": {
+    "x": 0.499,
+    "y": 0.4346
+   }
+  },
+  "home-account": {
+   "happy": "home-account_happy.png",
+   "surprise": "The cute blue character winks and sticks out its tongue.",
+   "animation": {
+    "name": "jiggle",
+    "duration_ms": 700,
+    "max_scale": 1.0
+   },
+   "particles": "hearts"
+  },
+  "subj-mathe": {
+   "happy": "subj-mathe_happy.png",
+   "surprise": "The orange math tile winks and grins.",
+   "animation": {
+    "name": "shake",
+    "duration_ms": 750,
+    "max_scale": 1.0
+   },
+   "particles": "sparkles"
+  },
+  "subj-deutsch": {
+   "happy": "subj-deutsch_happy.png",
+   "surprise": "The ABC book laughs and little hearts float above it.",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 600,
+    "max_scale": 1.0
+   },
+   "particles": "hearts"
+  },
+  "subj-hsu": {
+   "happy": "subj-hsu_happy.png",
+   "surprise": "The little tree and the yellow fruit smile and giggle.",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 650,
+    "max_scale": 1.0
+   },
+   "particles": "sparkles"
+  },
+  "subj-englisch": {
+   "happy": "subj-englisch_happy.png",
+   "surprise": "The purple ABC speech bubble laughs and a small music note appears.",
+   "animation": {
+    "name": "jiggle",
+    "duration_ms": 700,
+    "max_scale": 1.0
+   },
+   "particles": "notes"
+  },
+  "trophy": {
+   "happy": "trophy_happy.png",
+   "surprise": "The golden trophy laughs with joy amid colorful confetti.",
+   "animation": {
+    "name": "bounce",
+    "duration_ms": 750,
+    "max_scale": 1.0
+   },
+   "particles": "confetti"
+  },
+  "game-plus": {
+   "happy": "game-plus_happy.png",
+   "surprise": "The red plus sign gets two round eyes and a small happy smile.",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 700,
+    "max_scale": 1.03,
+    "duration": "700ms",
+    "keyframes": "@keyframes happy-plus-hop { 0% { transform: translate(0,0) rotate(0deg) scale(1,1); } 25% { transform: translateY(-4px) scale(1) rotate(0deg); } 50% { transform: translateY(0) scale(.98) rotate(0deg); } 75% { transform: translateY(-2px) scale(1) rotate(0deg); } 100% { transform: translate(0,0) rotate(0deg) scale(1,1); } }"
+   },
+   "particles": "red and coral plus signs"
+  },
+  "game-minus": {
+   "happy": "game-minus_happy.png",
+   "surprise": "The blue minus bar gets googly eyes looking sideways and a cheeky toothy grin.",
+   "animation": {
+    "name": "shake",
+    "duration_ms": 650,
+    "max_scale": 1.03,
+    "duration": "650ms",
+    "keyframes": "@keyframes happy-minus-shake { 0% { transform: translate(0,0) rotate(0deg) scale(1,1); } 20% { transform: translateX(-4px) rotate(-2deg); } 40% { transform: translateX(4px) rotate(2deg); } 60% { transform: translateX(-3px) rotate(-1deg); } 80% { transform: translateX(2px) rotate(0deg); } 100% { transform: translate(0,0) rotate(0deg) scale(1,1); } }"
+   },
+   "particles": "blue bubbles"
+  },
+  "game-vergleichen": {
+   "happy": "game-vergleichen_happy.png",
+   "surprise": "The green less-than sign turns into a laughing crocodile that winks and opens a mouth full of white teeth.",
+   "animation": {
+    "name": "wiggle",
+    "duration_ms": 750,
+    "max_scale": 1.03,
+    "duration": "750ms",
+    "keyframes": "@keyframes happy-vergleichen-wiggle { 0% { transform: translate(0,0) rotate(0deg) scale(1,1); } 20% { transform: rotate(-4deg); } 40% { transform: rotate(4deg); } 60% { transform: rotate(-3deg); } 80% { transform: rotate(2deg); } 100% { transform: translate(0,0) rotate(0deg) scale(1,1); } }"
+   },
+   "particles": "green sparkles"
+  },
+  "game-ergaenzen": {
+   "happy": "game-ergaenzen_happy.png",
+   "surprise": "The question mark disappears and the turquoise cube shows a surprised, smiling face with raised eyebrows.",
+   "animation": {
+    "name": "squash",
+    "duration_ms": 700,
+    "max_scale": 1.03,
+    "duration": "700ms",
+    "keyframes": "@keyframes happy-ergaenzen-squash { 0% { transform: translate(0,0) rotate(0deg) scale(1,1); } 20% { transform: scale(1.03,.95); } 45% { transform: scale(.97,1.03); } 70% { transform: scale(1.01,.98); } 85% { transform: scale(1,1.01); } 100% { transform: translate(0,0) rotate(0deg) scale(1,1); } }"
+   },
+   "particles": "turquoise question marks and sparkles"
+  },
+  "game-einmaleins": {
+   "happy": "game-einmaleins_happy.png",
+   "surprise": "The orange multiplication sign laughs with closed, happy eyes and a wide-open mouth.",
+   "animation": {
+    "name": "spin",
+    "duration_ms": 800,
+    "max_scale": 1.03,
+    "duration": "800ms",
+    "keyframes": "@keyframes happy-einmaleins-spin { 0% { transform: translate(0,0) rotate(0deg) scale(1,1); } 50% { transform: rotate(180deg) scale(.92); } 100% { transform: rotate(360deg) scale(1); } }"
+   },
+   "particles": "orange stars and confetti"
+  },
+  "game-geteilt": {
+   "happy": "game-geteilt_happy.png",
+   "surprise": "The blue division sign gets friendly googly eyes and a small smile on its bar.",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 700,
+    "max_scale": 1.0
+   },
+   "particles": "dots"
+  },
+  "game-dialog": {
+   "happy": "game-dialog_happy.png",
+   "surprise": "Both pink speech bubbles smile and giggle among several small red hearts.",
+   "animation": {
+    "name": "jiggle",
+    "duration_ms": 680,
+    "max_scale": 1.03,
+    "duration": "680ms",
+    "keyframes": "@keyframes happy-dialog-jiggle { 0% { transform: translate(0,0) rotate(0deg) scale(1,1); } 20% { transform: scale(1.02,.97) rotate(-2deg); } 40% { transform: scale(.98,1.02) rotate(2deg); } 60% { transform: scale(1.01,.98) rotate(-1deg); } 80% { transform: scale(.99,1.01) rotate(1deg); } 100% { transform: translate(0,0) rotate(0deg) scale(1,1); } }"
+   },
+   "particles": "red and pink hearts"
+  },
+  "game-anlaute": {
+   "happy": "game-anlaute_happy.png",
+   "surprise": "The three sound waves beside the ear turn into three floating musical notes.",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 820,
+    "max_scale": 1.03,
+    "duration": "820ms",
+    "keyframes": "@keyframes happy-anlaute-hop { 0% { transform: translate(0,0) rotate(0deg) scale(1,1); } 25% { transform: translateY(-3px) rotate(-3deg); } 50% { transform: translateY(0) rotate(0deg); } 75% { transform: translateY(-3px) rotate(3deg); } 100% { transform: translate(0,0) rotate(0deg) scale(1,1); } }"
+   },
+   "particles": "peach and pink music notes"
+  },
+  "game-silben": {
+   "happy": "game-silben_happy.png",
+   "surprise": "The two orange hands rise for a clap, each with a smiling face, and small clap lines appear.",
+   "animation": {
+    "name": "wiggle",
+    "duration_ms": 640,
+    "max_scale": 1.03,
+    "duration": "640ms",
+    "keyframes": "@keyframes happy-silben-wiggle { 0% { transform: translate(0,0) rotate(0deg) scale(1,1); } 25% { transform: scale(.95,1) rotate(-2deg); } 50% { transform: scale(1,1) rotate(2deg); } 75% { transform: scale(.96,1) rotate(-1deg); } 100% { transform: translate(0,0) rotate(0deg) scale(1,1); } }"
+   },
+   "particles": "orange stars and confetti"
+  },
+  "game-reime": {
+   "happy": "game-reime_happy.png",
+   "surprise": "The two music notes sing a duet, the right note winks, and a pink felt heart appears between them.",
+   "animation": {
+    "name": "happy-reime-sing",
+    "duration": "600ms",
+    "keyframes": "@keyframes happy-reime-sing { 0%,100% { transform: rotate(0deg) scale(1); } 25% { transform: rotate(-5deg) scale(1.02); } 50% { transform: rotate(5deg) scale(1.03); } 75% { transform: rotate(-2deg) scale(1.01); } }"
+   },
+   "particles": "pink music notes and hearts"
+  },
+  "game-buchstabe": {
+   "happy": "game-buchstabe_happy.png",
+   "surprise": "The letter A winks and sticks out its tongue while the little plus sign giggles.",
+   "animation": {
+    "name": "wiggle",
+    "duration_ms": 700,
+    "max_scale": 1.0
+   },
+   "particles": "stars"
+  },
+  "game-artikel": {
+   "happy": "game-artikel_happy.png",
+   "surprise": "Three blue tags make funny faces: one gasps with googly eyes, one laughs in glasses, and one winks with its tongue out.",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 750,
+    "max_scale": 1.0
+   },
+   "particles": "confetti"
+  },
+  "game-mehrzahl": {
+   "happy": "game-mehrzahl_happy.png",
+   "surprise": "The apples giggle: the one big apple on top laughs and the three smaller ones below smile.",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 600,
+    "max_scale": 1.0
+   },
+   "particles": "sparkles"
+  },
+  "game-nomen": {
+   "happy": "game-nomen_happy.png",
+   "surprise": "The purple N stares with huge googly eyes and gives a tiny surprised gasp.",
+   "animation": {
+    "name": "shake",
+    "duration_ms": 650,
+    "max_scale": 1.0
+   },
+   "particles": "sparkles"
+  },
+  "game-satzzeichen": {
+   "happy": "game-satzzeichen_happy.png",
+   "surprise": "Every punctuation mark gets a funny face: the period winks, the exclamation mark laughs, the question mark looks amazed, and two little felt stars appear.",
+   "animation": {
+    "name": "happy-satzzeichen-surprise",
+    "duration": "600ms",
+    "keyframes": "@keyframes happy-satzzeichen-surprise { 0%,100% { transform: translateY(0) rotate(0deg) scale(1); } 30% { transform: translateY(-4px) rotate(3deg) scale(1.03); } 60% { transform: translateY(0) rotate(-3deg) scale(1.01); } 80% { transform: translateY(-1px) rotate(1deg) scale(1); } }"
+   },
+   "particles": "red and yellow stars"
+  },
+  "game-rechtschreibung": {
+   "happy": "game-rechtschreibung_happy.png",
+   "surprise": "The umlaut letters ä, ö and ü come alive: ä beams, ö sticks out its tiny tongue, and ü laughs.",
+   "animation": {
+    "name": "happy-rechtschreibung-giggle",
+    "duration": "600ms",
+    "keyframes": "@keyframes happy-rechtschreibung-giggle { 0%,100% { transform: translateY(0) rotate(0deg) scale(1); } 25% { transform: translateY(-3px) rotate(-3deg) scale(1.02); } 50% { transform: translateY(0) rotate(3deg) scale(1.03); } 75% { transform: translateY(-2px) rotate(-1deg) scale(1.01); } }"
+   },
+   "particles": "mint and golden sparkles"
+  },
+  "game-wortarten": {
+   "happy": "game-wortarten_happy.png",
+   "surprise": "The word blocks laugh together: the top one smiles, the middle one sticks out its tongue, and the bottom one giggles.",
+   "animation": {
+    "name": "happy-wortarten-wobble",
+    "duration": "600ms",
+    "keyframes": "@keyframes happy-wortarten-wobble { 0%,100% { transform: rotate(0deg) scale(1,1); } 25% { transform: rotate(-3deg) scale(1.02,0.98); } 50% { transform: rotate(3deg) scale(0.99,1.03); } 75% { transform: rotate(-1deg) scale(1.01,0.99); } }"
+   },
+   "particles": "yellow sparkles"
+  },
+  "game-vergangenheit": {
+   "happy": "game-vergangenheit_happy.png",
+   "surprise": "The rewind clock gets a cute little face and twinkling golden stars around its rim.",
+   "animation": {
+    "name": "happy-vergangenheit-rewind",
+    "duration": "600ms",
+    "keyframes": "@keyframes happy-vergangenheit-rewind { 0%,100% { transform: rotate(0deg) scale(1); } 30% { transform: rotate(-8deg) scale(1.02); } 60% { transform: rotate(4deg) scale(1.02); } 80% { transform: rotate(-2deg) scale(1.01); } }"
+   },
+   "particles": "golden sparkles"
+  },
+  "game-schreiben": {
+   "happy": "game-schreiben_happy.png",
+   "surprise": "The yellow pencil winks with a big grin and draws a yellow-and-pink felt heart.",
+   "animation": {
+    "name": "happy-schreiben-write",
+    "duration": "600ms",
+    "keyframes": "@keyframes happy-schreiben-write { 0%,100% { transform: translate(0,0) rotate(0deg) scale(1); } 25% { transform: translate(-3px,0) rotate(-4deg) scale(1.01); } 50% { transform: translate(3px,-1px) rotate(4deg) scale(1.02); } 75% { transform: translate(-2px,0) rotate(-2deg) scale(1.01); } }"
+   },
+   "particles": "yellow and pink hearts"
+  },
+  "game-faelle": {
+   "happy": "game-faelle_happy.png",
+   "surprise": "All four red blocks come alive with silly party faces and colorful confetti.",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 800,
+    "max_scale": 1.0
+   },
+   "particles": "confetti"
+  },
+  "game-steigerung": {
+   "happy": "game-steigerung_happy.png",
+   "surprise": "The three green steps smile and wink, with golden stars appearing on the stairs.",
+   "animation": {
+    "name": "happy-steigerung-steps",
+    "duration": "600ms",
+    "keyframes": "@keyframes happy-steigerung-steps { 0%,100% { transform: translateY(0) scale(1); } 25% { transform: translateY(-2px) scale(1.02); } 50% { transform: translateY(-4px) scale(1.03); } 75% { transform: translateY(-1px) scale(1.01); } }"
+   },
+   "particles": "golden stars"
+  },
+  "game-hsu-dazu": {
+   "happy": "game-hsu-dazu_happy.png",
+   "surprise": "The green puzzle pieces snap into place and laugh together under a shower of sparkles.",
+   "animation": {
+    "name": "squash",
+    "duration_ms": 700,
+    "max_scale": 1.0
+   },
+   "particles": "sparkles"
+  },
+  "game-hsu-gruppe": {
+   "happy": "game-hsu-gruppe_happy.png",
+   "surprise": "The blue ball blows a bubble, the winking cube sticks out its tongue, and the triangle looks amazed.",
+   "animation": {
+    "name": "jiggle",
+    "duration_ms": 720,
+    "max_scale": 1.0
+   },
+   "particles": "hearts"
+  },
+  "game-hsu-nicht": {
+   "happy": "game-hsu-nicht_happy.png",
+   "surprise": "The odd-one-out yellow triangle sticks out its tongue while the two red balls look surprised.",
+   "animation": {
+    "name": "wiggle",
+    "duration_ms": 650,
+    "max_scale": 1.0
+   },
+   "particles": "stars"
+  },
+  "game-uebersetzen": {
+   "happy": "game-uebersetzen_happy.png",
+   "surprise": "The two speech bubbles chat happily, one winks, and a pink heart appears between them.",
+   "animation": {
+    "name": "happy-uebersetzen-chat",
+    "duration": "600ms",
+    "keyframes": "@keyframes happy-uebersetzen-chat { 0%,100% { transform: translateX(0) rotate(0deg) scale(1); } 25% { transform: translateX(-3px) rotate(-3deg) scale(1.02); } 50% { transform: translateX(3px) rotate(3deg) scale(1.02); } 75% { transform: translateX(-1px) rotate(-1deg) scale(1.01); } }"
+   },
+   "particles": "pink hearts"
+  },
+  "game-sachaufgaben": {
+   "happy": "game-sachaufgaben_happy.png",
+   "surprise": "The worksheet smiles, its apple and coin hop, and tiny golden stars pop out",
+   "animation": {
+    "name": "bounce",
+    "duration_ms": 600
+   },
+   "particles": "stars"
+  },
+  "game-das-dass": {
+   "happy": "game-das-dass_happy.png",
+   "surprise": "Both tiles bounce cheerfully with tiny hearts",
+   "animation": {
+    "name": "squash",
+    "duration_ms": 700
+   },
+   "particles": "hearts"
+  },
+  "game-zahlenfolgen": {
+   "happy": "game-zahlenfolgen_happy.png",
+   "surprise": "The plush digits 2 4 6 and ? smile and the little question marks cheer with sparkles",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "game-natur": {
+   "happy": "game-natur_happy.png",
+   "surprise": "The four seasons laugh together as the sun beams",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 700
+   },
+   "particles": "sparkles"
+  },
+  "game-zusammengesetzt": {
+   "happy": "game-zusammengesetzt_happy.png",
+   "surprise": "\"Haus\" + \"tür\" snap together into a smiling \"Haustür\" with golden sparkles",
+   "animation": {
+    "name": "pop",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "game-ie-i": {
+   "happy": "game-ie-i_happy.png",
+   "surprise": "Cushion wiggles with twinkling stars",
+   "animation": {
+    "name": "jiggle",
+    "duration_ms": 700
+   },
+   "particles": "sparkles"
+  },
+  "game-de-en": {
+   "happy": "game-de-en_happy.png",
+   "surprise": "The \"Hallo\" and \"Hello\" speech bubbles smile with rosy cheeks, hearts and stars",
+   "animation": {
+    "name": "wiggle",
+    "duration_ms": 600
+   },
+   "particles": "hearts"
+  },
+  "game-nachbarzahlen": {
+   "happy": "game-nachbarzahlen_happy.png",
+   "surprise": "The middle digit 5 cheers and hops between its neighbours 4 and 6",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 700
+   },
+   "particles": "stars"
+  },
+  "avatar-owl": {
+   "happy": "avatar-owl_happy.png",
+   "surprise": "Owl winks and flutters its wings with sparkles",
+   "animation": {
+    "name": "flutter",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "avatar-bunny": {
+   "happy": "avatar-bunny_happy.png",
+   "surprise": "Bunny perks ears up joyfully with sparkles",
+   "animation": {
+    "name": "squash",
+    "duration_ms": 700
+   },
+   "particles": "sparkles"
+  },
+  "sp-hero-arcade": {
+   "happy": "sp-hero-arcade_happy.png",
+   "surprise": "Joystick smiles and tilts excitedly with colorful confetti",
+   "animation": {
+    "name": "tilt",
+    "duration_ms": 600
+   },
+   "particles": "confetti"
+  },
+  "ui-parent-gate": {
+   "happy": "ui-parent-gate_happy.png",
+   "surprise": "Shield gleams with golden sparkles",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 700
+   },
+   "particles": "sparkles"
+  },
+  "test-subj-deutsch": {
+   "happy": "test-subj-deutsch_happy.png",
+   "surprise": "The quill page smiles and colorful stars twinkle around \"Abc Ää ß\"",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 600
+   },
+   "particles": "stars"
+  },
+  "test-subj-hsu": {
+   "happy": "test-subj-hsu_happy.png",
+   "surprise": "The globe wobbles happily, the plant sprouts and the sun sparkles",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 700
+   },
+   "particles": "sparkles"
+  },
+  "test-grade-2": {
+   "happy": "test-grade-2_happy.png",
+   "surprise": "Number 2 smiles with rosy cheeks and bounces with confetti",
+   "animation": {
+    "name": "bounce",
+    "duration_ms": 600
+   },
+   "particles": "confetti"
+  },
+  "test-grade-4": {
+   "happy": "test-grade-4_happy.png",
+   "surprise": "Crowned number 4 laughs happily and jumps with stars",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 700
+   },
+   "particles": "sparkles"
+  },
+  "ui-back": {
+   "happy": "ui-back_happy.png",
+   "surprise": "Arrow smiles and nudges left with a sparkle",
+   "animation": {
+    "name": "nudge",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "ui-check": {
+   "happy": "ui-check_happy.png",
+   "surprise": "Checkmark pops with celebratory confetti",
+   "animation": {
+    "name": "squash",
+    "duration_ms": 700
+   },
+   "particles": "confetti"
+  },
+  "ui-play": {
+   "happy": "ui-play_happy.png",
+   "surprise": "Play button smiles and pulses with sparkles",
+   "animation": {
+    "name": "pulse",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "ui-sound-off": {
+   "happy": "ui-sound-off_happy.png",
+   "surprise": "Muted speaker gives a quiet, playful giggle",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 700
+   },
+   "particles": "sparkles"
+  },
+  "ui-vib-off": {
+   "happy": "ui-vib-off_happy.png",
+   "surprise": "Phone smiles and tilts gently with tiny stars",
+   "animation": {
+    "name": "tilt",
+    "duration_ms": 600
+   },
+   "particles": "stars"
+  },
+  "ui-monster-off": {
+   "happy": "ui-monster-off_happy.png",
+   "surprise": "Sleeping monster gently nods",
+   "animation": {
+    "name": "jiggle",
+    "duration_ms": 700
+   },
+   "particles": "sparkles"
+  },
+  "ui-padlock": {
+   "happy": "ui-padlock_happy.png",
+   "surprise": "Padlock smiles and jingles with a small wobble and sparkles",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "ui-sparkle": {
+   "happy": "ui-sparkle_happy.png",
+   "surprise": "Sparkles smile and twinkle happily",
+   "animation": {
+    "name": "spin",
+    "duration_ms": 700
+   },
+   "particles": "sparkles"
+  },
+  "ui-trophy-test": {
+   "happy": "ui-trophy-test_happy.png",
+   "surprise": "Medal smiles proudly with rosy cheeks and colorful confetti",
+   "animation": {
+    "name": "swing",
+    "duration_ms": 600
+   },
+   "particles": "confetti"
+  },
+  "ui-wissen-search": {
+   "happy": "ui-wissen-search_happy.png",
+   "surprise": "A curious eye peeks through the magnifying glass lens",
+   "animation": {
+    "name": "squash",
+    "duration_ms": 700
+   },
+   "particles": "sparkles"
+  },
+  "avatar-bear": {
+   "happy": "avatar-bear_happy.png",
+   "surprise": "The bear giggles with rosy cheeks and a tiny heart on its ear.",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 600
+   },
+   "particles": "hearts"
+  },
+  "avatar-dino": {
+   "happy": "avatar-dino_happy.png",
+   "surprise": "The dinosaur beams with a big laugh and little golden stars.",
+   "animation": {
+    "name": "bounce",
+    "duration_ms": 600
+   },
+   "particles": "stars"
+  },
+  "avatar-fox": {
+   "happy": "avatar-fox_happy.png",
+   "surprise": "The fox winks playfully with a wide smile and heart-shaped blush.",
+   "animation": {
+    "name": "wiggle",
+    "duration_ms": 600
+   },
+   "particles": "hearts"
+  },
+  "game-ck-tz": {
+   "happy": "game-ck-tz_happy.png",
+   "surprise": "The fluffy \"ck\" and \"tz\" letter blocks wink and laugh with colorful confetti.",
+   "animation": {
+    "name": "squash",
+    "duration_ms": 600
+   },
+   "particles": "confetti"
+  },
+  "game-en-quiz": {
+   "happy": "game-en-quiz_happy.png",
+   "surprise": "The quiz buzzer cheers excitedly as confetti peeks out around it.",
+   "animation": {
+    "name": "pop",
+    "duration_ms": 600
+   },
+   "particles": "confetti"
+  },
+  "game-gegenteile": {
+   "happy": "game-gegenteile_happy.png",
+   "surprise": "The sun winks and the moon giggles with sparkles.",
+   "animation": {
+    "name": "swing",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "game-satzglieder": {
+   "happy": "game-satzglieder_happy.png",
+   "surprise": "The row of three word tiles cheers together beneath the sentence line, with confetti.",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 600
+   },
+   "particles": "confetti"
+  },
+  "game-synonyme": {
+   "happy": "game-synonyme_happy.png",
+   "surprise": "The two word cards joined by an equals sign wink and laugh together with sparkles.",
+   "animation": {
+    "name": "pulse",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "game-verdoppeln": {
+   "happy": "game-verdoppeln_happy.png",
+   "surprise": "The two halves of the cake laugh together beneath the ×2 symbol, with little sparkles.",
+   "animation": {
+    "name": "bounce",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "game-verkehr": {
+   "happy": "game-verkehr_happy.png",
+   "surprise": "The green light shines brightly with a laughing face, and the other lights smile.",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 600
+   },
+   "particles": "none"
+  },
+  "home-continue": {
+   "happy": "home-continue_happy.png",
+   "surprise": "A cute little pilot winks from the rocket window as starry sparks appear by the flame.",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 600
+   },
+   "particles": "stars"
+  },
+  "test-grade-1": {
+   "happy": "test-grade-1_happy.png",
+   "surprise": "The number 1 smiles proudly, and its little star winks.",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "test-grade-3": {
+   "happy": "test-grade-3_happy.png",
+   "surprise": "Number 3 winks and giggles as a pink flower blooms beside its leaf.",
+   "animation": {
+    "name": "wiggle",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "test-subj-englisch": {
+   "happy": "test-subj-englisch_happy.png",
+   "surprise": "The English speech bubble winks happily and waves its Union Jack.",
+   "animation": {
+    "name": "bounce",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "test-subj-mathe": {
+   "happy": "test-subj-mathe_happy.png",
+   "surprise": "The colorful abacus beads slide along their rods and one bead smiles.",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "ui-close": {
+   "happy": "ui-close_happy.png",
+   "surprise": "The coral X gives a playful goodbye wink.",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 600
+   },
+   "particles": "none"
+  },
+  "ui-globe": {
+   "happy": "ui-globe_happy.png",
+   "surprise": "The Earth laughs joyfully as a daisy blooms on its top.",
+   "animation": {
+    "name": "pulse",
+    "duration_ms": 600
+   },
+   "particles": "hearts"
+  },
+  "ui-monster-on": {
+   "happy": "ui-monster-on_happy.png",
+   "surprise": "The monster winks and sticks out its tongue with a giggle.",
+   "animation": {
+    "name": "wiggle",
+    "duration_ms": 600
+   },
+   "particles": "confetti"
+  },
+  "ui-next": {
+   "happy": "ui-next_happy.png",
+   "surprise": "The next arrow smiles eagerly and shows a pink heart.",
+   "animation": {
+    "name": "pop",
+    "duration_ms": 600
+   },
+   "particles": "hearts"
+  },
+  "ui-retry": {
+   "happy": "ui-retry_happy.png",
+   "surprise": "The retry arrow smiles with a golden star to encourage another try.",
+   "animation": {
+    "name": "bounce",
+    "duration_ms": 600
+   },
+   "particles": "stars"
+  },
+  "ui-settings": {
+   "happy": "ui-settings_happy.png",
+   "surprise": "The gear winks and grins, showing a tiny golden sparkle between its teeth.",
+   "animation": {
+    "name": "wiggle",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "ui-sheet": {
+   "happy": "ui-sheet_happy.png",
+   "surprise": "The worksheet flutters its corner, winks and smiles with sparkles.",
+   "animation": {
+    "name": "swing",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "ui-sound-on": {
+   "happy": "ui-sound-on_happy.png",
+   "surprise": "The speaker sings cheerfully and plays a pink musical note.",
+   "animation": {
+    "name": "pulse",
+    "duration_ms": 600
+   },
+   "particles": "sparkles"
+  },
+  "ui-star": {
+   "happy": "ui-star_happy.png",
+   "surprise": "The golden star makes heart eyes and sticks out its tongue.",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 600
+   },
+   "particles": "stars"
+  },
+  "ui-start": {
+   "happy": "ui-start_happy.png",
+   "surprise": "The start flag waves happily and wears a purple bow.",
+   "animation": {
+    "name": "swing",
+    "duration_ms": 600
+   },
+   "particles": "confetti"
+  },
+  "ui-vib-on": {
+   "happy": "ui-vib-on_happy.png",
+   "surprise": "The little phone raises its arms and laughs while buzzing.",
+   "animation": {
+    "name": "wiggle",
+    "duration_ms": 600
+   },
+   "particles": "confetti"
+  },
+  "game-vergleichen2": {
+   "happy": "game-vergleichen2_happy.png",
+   "surprise": "The numbers 3 and 5 wink and laugh while the comparison stays 3 < 5.",
+   "animation": {
+    "name": "squash",
+    "duration_ms": 600
+   },
+   "particles": "stars"
+  }
+ },
+ "parts": {
+  "gift_body": {
+   "file": "gift_body.png",
+   "id": "home-free",
+   "order": 0
+  },
+  "gift_lid": {
+   "file": "gift_lid.png",
+   "id": "home-free",
+   "order": 1
+  },
+  "book_closed": {
+   "file": "book_closed.png",
+   "id": "home-parents",
+   "order": 0,
+   "surprise": "The teal book opens and the red heart floats up above its pages.",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 700,
+    "max_scale": 1.0
+   },
+   "particles": "hearts",
+   "notes": "Exact copy of static home-parents.png, including the heart."
+  },
+  "book_open": {
+   "file": "book_open.png",
+   "id": "home-parents",
+   "order": 1,
+   "surprise": "The red heart rises from the open book and sends out little hearts.",
+   "animation": {
+    "name": "hop",
+    "duration_ms": 700,
+    "max_scale": 1.0
+   },
+   "particles": "hearts",
+   "notes": "Standalone active state with the heart included above the pages. Swap with book_closed; do not overlay them."
+  },
+  "clock_body": {
+   "file": "clock_body.png",
+   "id": "home-reminder",
+   "order": 0,
+   "pivot": {
+    "x": 0.4947,
+    "y": 0.545
+   },
+   "surprise": "The smiling clock gently rings and wobbles while showing the live time.",
+   "animation": {
+    "name": "wobble",
+    "duration_ms": 700,
+    "max_scale": 1.0
+   },
+   "particles": "sparkles"
+  }
+ }
+}

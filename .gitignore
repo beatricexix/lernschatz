@@ -6,3 +6,15 @@ android/.gradle/
 android/app/build/
 
 *.exe
+
+_backup_*/
+_backups_www/
+*.jks
+*.keystore
+keystore.properties
+_check_js.js
+_diag_dom.js
+_fix.js
+_scan_bak.js
+*.bak-*
+android/.idea/

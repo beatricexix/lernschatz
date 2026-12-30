@@ -1,5 +1,844 @@
 package com.lernschatz.app;
 
+import android.content.ContentValues;
+import android.content.Intent;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.pdf.PdfDocument;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Log;
+import android.view.View;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.FileProvider;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+import com.android.billingclient.api.AcknowledgePurchaseParams;
+import com.android.billingclient.api.BillingClient;
+import com.android.billingclient.api.BillingClientStateListener;
+import com.android.billingclient.api.BillingFlowParams;
+import com.android.billingclient.api.BillingResult;
+import com.android.billingclient.api.PendingPurchasesParams;
+import com.android.billingclient.api.ProductDetails;
+import com.android.billingclient.api.Purchase;
+import com.android.billingclient.api.PurchasesUpdatedListener;
+import com.android.billingclient.api.QueryProductDetailsParams;
+import com.android.billingclient.api.QueryProductDetailsResult;
+import com.android.billingclient.api.QueryPurchasesParams;
 import com.getcapacitor.BridgeActivity;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
-public class MainActivity extends BridgeActivity {}
+public class MainActivity extends BridgeActivity implements PurchasesUpdatedListener {
+    private BillingClient billingClient;
+    private GoogleAuthBridge authBridge;
+    private volatile boolean billingConnecting = false;
+    private static final String BILLING_TAG = "LernSchatzBilling";
+    private static final String BASE_PLAN_MONTHLY = "monatlich";
+    private static final int MAX_RECONNECT_ATTEMPTS = 6;
+    private final Handler billingHandler = new Handler(Looper.getMainLooper());
+    private int reconnectAttempts = 0;
+    private boolean reconnectScheduled = false;
+    private volatile boolean destroyed = false;
+    // purchase tapped while Billing is not connected: kept and started after reconnect
+    private String pendingPurchaseId = null;
+    private String pendingPurchaseType = null;
+
+    private static final Map<String, Integer> SUB_MAP = new HashMap<>();
+    private static final Map<String, Integer> INAPP_MAP = new HashMap<>();
+
+    static {
+        SUB_MAP.put("sub_klasse_1", 1);
+        SUB_MAP.put("sub_klasse_2", 2);
+        SUB_MAP.put("sub_klasse_3", 3);
+        SUB_MAP.put("sub_klasse_4", 4);
+
+        INAPP_MAP.put("inapp_klasse_1", 1);
+        INAPP_MAP.put("inapp_klasse_2", 2);
+        INAPP_MAP.put("inapp_klasse_3", 3);
+        INAPP_MAP.put("inapp_klasse_4", 4);
+    }
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        // Edge-to-edge safe insets for Android 15+ (API 35+) and display cutouts
+        View content = findViewById(android.R.id.content);
+        if (content != null) {
+            // Dark header colour behind the status bar, light page colour behind the gesture area
+            content.setBackground(new android.graphics.drawable.Drawable() {
+                private final Paint paint = new Paint();
+                @Override public void draw(Canvas canvas) {
+                    android.graphics.Rect b = getBounds();
+                    paint.setColor(Color.parseColor("#fefce8"));
+                    canvas.drawRect(b, paint);
+                    paint.setColor(Color.parseColor("#1e1b4b"));
+                    canvas.drawRect(b.left, b.top, b.right, b.top + b.height() / 2, paint);
+                }
+                @Override public void setAlpha(int alpha) {}
+                @Override public void setColorFilter(android.graphics.ColorFilter colorFilter) {}
+                @Override public int getOpacity() { return android.graphics.PixelFormat.OPAQUE; }
+            });
+            ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+                Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+                );
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return WindowInsetsCompat.CONSUMED;
+            });
+            ViewCompat.requestApplyInsets(content);
+        }
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (controller != null) {
+            controller.setAppearanceLightStatusBars(false);
+            controller.setAppearanceLightNavigationBars(true);
+        }
+
+        // Android Back button: close modal/test/sheet -> go to Start tab -> exit
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (getBridge() != null && getBridge().getWebView() != null) {
+                    getBridge().getWebView().evaluateJavascript(
+                        "(function(){ try { return (typeof window.LernSchatzBack==='function') ? !!window.LernSchatzBack() : false; } catch(_) { return false; } })()",
+                        val -> {
+                            if (!"true".equals(val)) {
+                                setEnabled(false);
+                                getOnBackPressedDispatcher().onBackPressed();
+                                setEnabled(true);
+                            }
+                        }
+                    );
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                    setEnabled(true);
+                }
+            }
+        });
+
+        PendingPurchasesParams pendingParams = PendingPurchasesParams.newBuilder()
+            .enableOneTimeProducts()
+            .build();
+
+        billingClient = BillingClient.newBuilder(this)
+            .setListener(this)
+            .enablePendingPurchases(pendingParams)
+            .enableAutoServiceReconnection()
+            .build();
+
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().addJavascriptInterface(new BillingBridge(), "LernSchatzBilling");
+            authBridge = new GoogleAuthBridge(this);
+            getBridge().getWebView().addJavascriptInterface(authBridge, "LernSchatzAuth");
+            // stable alias: the JS wrapper replaces window.LernSchatzAuth with its own API object
+            getBridge().getWebView().addJavascriptInterface(authBridge, "LernSchatzAuthNative");
+        }
+
+        connectAndQuery();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (billingClient != null) {
+            if (billingClient.isReady()) {
+                queryActivePurchases();
+            } else {
+                connectAndQuery();
+            }
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        destroyed = true;
+        billingHandler.removeCallbacksAndMessages(null);
+        if (authBridge != null) authBridge.cancelPending();
+        if (billingClient != null) {
+            billingClient.endConnection();
+        }
+        super.onDestroy();
+    }
+
+    private void connectAndQuery() {
+        if (billingClient == null || billingConnecting || destroyed) return;
+        if (billingClient.isReady()) {
+            onBillingReady();
+            return;
+        }
+        billingConnecting = true;
+        billingClient.startConnection(new BillingClientStateListener() {
+            @Override
+            public void onBillingSetupFinished(@NonNull BillingResult result) {
+                billingConnecting = false;
+                if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                    reconnectAttempts = 0;
+                    onBillingReady();
+                } else {
+                    Log.w(BILLING_TAG, "Billing setup failed, code=" + result.getResponseCode());
+                    scheduleReconnect();
+                }
+            }
+
+            @Override
+            public void onBillingServiceDisconnected() {
+                billingConnecting = false;
+                // Billing 8 auto-reconnects on the next API call; also retry with backoff.
+                scheduleReconnect();
+            }
+        });
+    }
+
+    private void onBillingReady() {
+        queryActivePurchases();
+        queryProductPrices();
+        String id;
+        String type;
+        synchronized (this) {
+            id = pendingPurchaseId;
+            type = pendingPurchaseType;
+            pendingPurchaseId = null;
+            pendingPurchaseType = null;
+        }
+        if (id != null) startPurchase(id, type, 0);
+    }
+
+    private void scheduleReconnect() {
+        if (destroyed || reconnectScheduled) return;
+        if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+            boolean hadPending;
+            synchronized (this) {
+                hadPending = pendingPurchaseId != null;
+                pendingPurchaseId = null;
+                pendingPurchaseType = null;
+            }
+            if (hadPending) notifyPurchaseUnavailable();
+            return;
+        }
+        long delay = Math.min(30000L, 1000L << reconnectAttempts);
+        reconnectAttempts++;
+        reconnectScheduled = true;
+        billingHandler.postDelayed(() -> {
+            reconnectScheduled = false;
+            if (destroyed || billingClient == null) return;
+            if (billingClient.isReady()) {
+                reconnectAttempts = 0;
+                onBillingReady();
+            } else {
+                connectAndQuery();
+            }
+        }, delay);
+    }
+
+    private static boolean isDisconnectedCode(int code) {
+        return code == BillingClient.BillingResponseCode.SERVICE_DISCONNECTED
+            || code == BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE;
+    }
+
+    private void queryActivePurchases() {
+        if (billingClient == null) return;
+        if (!billingClient.isReady()) {
+            connectAndQuery();
+            return;
+        }
+        Set<Integer> activeSubs = new LinkedHashSet<>();
+        Set<Integer> ownedGrades = new LinkedHashSet<>();
+
+        QueryPurchasesParams subParams = QueryPurchasesParams.newBuilder()
+            .setProductType(BillingClient.ProductType.SUBS)
+            .build();
+
+        billingClient.queryPurchasesAsync(subParams, (res, list) -> {
+            final boolean subsOk = res.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null;
+            if (subsOk) {
+                for (Purchase p : list) {
+                    if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
+                        acknowledgeIfNeeded(p);
+                        for (String sku : p.getProducts()) {
+                            if (SUB_MAP.containsKey(sku)) activeSubs.add(SUB_MAP.get(sku));
+                        }
+                    }
+                }
+            }
+
+            QueryPurchasesParams inappParams = QueryPurchasesParams.newBuilder()
+                .setProductType(BillingClient.ProductType.INAPP)
+                .build();
+
+            billingClient.queryPurchasesAsync(inappParams, (res2, list2) -> {
+                final boolean inappOk = res2.getResponseCode() == BillingClient.BillingResponseCode.OK && list2 != null;
+                if (inappOk) {
+                    for (Purchase p : list2) {
+                        if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
+                            acknowledgeIfNeeded(p);
+                            for (String sku : p.getProducts()) {
+                                if (INAPP_MAP.containsKey(sku)) ownedGrades.add(INAPP_MAP.get(sku));
+                            }
+                        }
+                    }
+                }
+                if (subsOk && inappOk) {
+                    pushEntitlementsToWeb(new ArrayList<>(activeSubs), new ArrayList<>(ownedGrades));
+                } else {
+                    // Query failed: keep the last known entitlements instead of clearing them.
+                    Log.w(BILLING_TAG, "Purchase query failed (subs ok=" + subsOk + ", inapp ok=" + inappOk
+                        + ", codes " + res.getResponseCode() + "/" + res2.getResponseCode() + "); keeping last known entitlements");
+                    if (isDisconnectedCode(res.getResponseCode()) || isDisconnectedCode(res2.getResponseCode())) {
+                        scheduleReconnect();
+                    }
+                }
+            });
+        });
+    }
+
+    private void acknowledgeIfNeeded(Purchase purchase) {
+        acknowledgeIfNeeded(purchase, 0);
+    }
+
+    private void acknowledgeIfNeeded(final Purchase purchase, final int attempt) {
+        if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) return;
+        if (!purchase.isAcknowledged()) {
+            if (billingClient == null || !billingClient.isReady()) return;
+            AcknowledgePurchaseParams params = AcknowledgePurchaseParams.newBuilder()
+                .setPurchaseToken(purchase.getPurchaseToken())
+                .build();
+            billingClient.acknowledgePurchase(params, r -> {
+                int code = r.getResponseCode();
+                if (code == BillingClient.BillingResponseCode.OK) return;
+                Log.w(BILLING_TAG, "acknowledgePurchase failed, code=" + code + ", attempt=" + attempt);
+                if (code == BillingClient.BillingResponseCode.ITEM_NOT_OWNED) return;
+                if (attempt < 2 && !destroyed) {
+                    // retry shortly; otherwise the next start re-queries and acknowledges again
+                    billingHandler.postDelayed(() -> acknowledgeIfNeeded(purchase, attempt + 1), 3000L * (attempt + 1));
+                }
+            });
+        }
+    }
+
+    // Picks the offer token of base plan "monatlich": prefer the plain base plan (no offerId),
+    // then any offer on that base plan, then the first offer.
+    private static ProductDetails.SubscriptionOfferDetails pickMonthlyOffer(ProductDetails details) {
+        List<ProductDetails.SubscriptionOfferDetails> offers = details.getSubscriptionOfferDetails();
+        if (offers == null || offers.isEmpty()) return null;
+        ProductDetails.SubscriptionOfferDetails anyMonthly = null;
+        for (ProductDetails.SubscriptionOfferDetails o : offers) {
+            if (BASE_PLAN_MONTHLY.equals(o.getBasePlanId())) {
+                if (o.getOfferId() == null) return o;
+                if (anyMonthly == null) anyMonthly = o;
+            }
+        }
+        return anyMonthly != null ? anyMonthly : offers.get(0);
+    }
+
+    private void queryProductPrices() {
+        if (billingClient == null || !billingClient.isReady()) return;
+        List<QueryProductDetailsParams.Product> subs = new ArrayList<>();
+        for (String id : SUB_MAP.keySet()) {
+            subs.add(QueryProductDetailsParams.Product.newBuilder()
+                .setProductId(id).setProductType(BillingClient.ProductType.SUBS).build());
+        }
+        QueryProductDetailsParams subParams = QueryProductDetailsParams.newBuilder().setProductList(subs).build();
+        billingClient.queryProductDetailsAsync(subParams, (result, qr) -> {
+            if (result.getResponseCode() != BillingClient.BillingResponseCode.OK || qr == null) return;
+            JSONObject prices = new JSONObject();
+            for (ProductDetails d : qr.getProductDetailsList()) {
+                ProductDetails.SubscriptionOfferDetails o = pickMonthlyOffer(d);
+                if (o == null || o.getPricingPhases() == null) continue;
+                List<ProductDetails.PricingPhase> phases = o.getPricingPhases().getPricingPhaseList();
+                if (phases == null || phases.isEmpty()) continue;
+                // recurring price = last phase (after any trial / intro phases)
+                String fp = phases.get(phases.size() - 1).getFormattedPrice();
+                if (fp != null && !fp.isEmpty()) {
+                    try { prices.put(d.getProductId(), fp); } catch (Exception ignored) {}
+                }
+            }
+            List<QueryProductDetailsParams.Product> inapps = new ArrayList<>();
+            for (String id : INAPP_MAP.keySet()) {
+                inapps.add(QueryProductDetailsParams.Product.newBuilder()
+                    .setProductId(id).setProductType(BillingClient.ProductType.INAPP).build());
+            }
+            QueryProductDetailsParams inappParams = QueryProductDetailsParams.newBuilder().setProductList(inapps).build();
+            billingClient.queryProductDetailsAsync(inappParams, (r2, qr2) -> {
+                if (r2.getResponseCode() == BillingClient.BillingResponseCode.OK && qr2 != null) {
+                    for (ProductDetails d : qr2.getProductDetailsList()) {
+                        ProductDetails.OneTimePurchaseOfferDetails ot = d.getOneTimePurchaseOfferDetails();
+                        if (ot == null && d.getOneTimePurchaseOfferDetailsList() != null
+                            && !d.getOneTimePurchaseOfferDetailsList().isEmpty()) {
+                            ot = d.getOneTimePurchaseOfferDetailsList().get(0);
+                        }
+                        if (ot != null && ot.getFormattedPrice() != null && !ot.getFormattedPrice().isEmpty()) {
+                            try { prices.put(d.getProductId(), ot.getFormattedPrice()); } catch (Exception ignored) {}
+                        }
+                    }
+                }
+                if (prices.length() > 0) pushPricesToWeb(prices.toString());
+            });
+        });
+    }
+
+    private void pushPricesToWeb(String json) {
+        String js = "window.LernSchatzBillingUI && window.LernSchatzBillingUI.setPricesFromPlay && "
+            + "window.LernSchatzBillingUI.setPricesFromPlay(" + json + ");";
+        runOnUiThread(() -> {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    @Override
+    public void onPurchasesUpdated(@NonNull BillingResult result, @Nullable List<Purchase> purchases) {
+        int code = result.getResponseCode();
+        if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+            // already owned: re-query Play so the entitlement is restored
+            queryActivePurchases();
+            return;
+        }
+        if (code != BillingClient.BillingResponseCode.OK && code != BillingClient.BillingResponseCode.USER_CANCELED) {
+            notifyPurchaseUnavailable();
+            return;
+        }
+        if (code == BillingClient.BillingResponseCode.OK && purchases != null) {
+            boolean hasPurchased = false;
+            boolean hasPending = false;
+            for (Purchase p : purchases) {
+                int state = p.getPurchaseState();
+                if (state == Purchase.PurchaseState.PURCHASED) {
+                    acknowledgeIfNeeded(p);
+                    hasPurchased = true;
+                } else if (state == Purchase.PurchaseState.PENDING) {
+                    hasPending = true;
+                }
+            }
+            if (hasPending) {
+                notifyPurchasePending();
+            }
+            if (hasPurchased) {
+                queryActivePurchases();
+            }
+        }
+    }
+
+    private void notifyPurchaseUnavailable() {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            Toast.makeText(MainActivity.this, "Kauf derzeit nicht möglich. Bitte später erneut versuchen.", Toast.LENGTH_LONG).show();
+        });
+    }
+
+    private void notifyPurchasePending() {
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            Toast.makeText(MainActivity.this, "Kauf ausstehend. Freischaltung erfolgt automatisch nach Zahlung.", Toast.LENGTH_LONG).show();
+        });
+    }
+
+    private void pushEntitlementsToWeb(List<Integer> subs, List<Integer> owned) {
+        String js = "window.LernSchatzBillingUI && window.LernSchatzBillingUI.setEntitlementsFromPlay("
+            + subs.toString() + ", " + owned.toString() + ");";
+        runOnUiThread(() -> {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                WebView wv = getBridge().getWebView();
+                wv.evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    private void startPurchase(final String productId, final String type, final int attempt) {
+            if (billingClient == null || productId == null) {
+                notifyPurchaseUnavailable();
+                return;
+            }
+            if (!billingClient.isReady()) {
+                synchronized (MainActivity.this) {
+                    pendingPurchaseId = productId;
+                    pendingPurchaseType = type;
+                }
+                billingHandler.post(() -> connectAndQuery());
+                return;
+            }
+            String productType = "sub".equals(type)
+                ? BillingClient.ProductType.SUBS
+                : BillingClient.ProductType.INAPP;
+
+            QueryProductDetailsParams.Product product = QueryProductDetailsParams.Product.newBuilder()
+                .setProductId(productId)
+                .setProductType(productType)
+                .build();
+
+            QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
+                .setProductList(Collections.singletonList(product))
+                .build();
+
+            billingClient.queryProductDetailsAsync(params, (BillingResult result, QueryProductDetailsResult queryResult) -> {
+                List<ProductDetails> detailsList = queryResult != null ? queryResult.getProductDetailsList() : null;
+                if (result.getResponseCode() != BillingClient.BillingResponseCode.OK
+                    || detailsList == null || detailsList.isEmpty()) {
+                    if (attempt < 1 && isDisconnectedCode(result.getResponseCode())) {
+                        // disconnected: retry once shortly (Billing 8 reconnects automatically)
+                        billingHandler.postDelayed(() -> startPurchase(productId, type, attempt + 1), 1500L);
+                        return;
+                    }
+                    notifyPurchaseUnavailable();
+                    return;
+                }
+
+                ProductDetails details = detailsList.get(0);
+                BillingFlowParams.ProductDetailsParams.Builder prodBuilder =
+                    BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(details);
+
+                if (BillingClient.ProductType.SUBS.equals(productType)) {
+                    ProductDetails.SubscriptionOfferDetails offer = pickMonthlyOffer(details);
+                    if (offer == null) {
+                        notifyPurchaseUnavailable();
+                        return;
+                    }
+                    prodBuilder.setOfferToken(offer.getOfferToken());
+                }
+
+                BillingFlowParams flowParams = BillingFlowParams.newBuilder()
+                    .setProductDetailsParamsList(Collections.singletonList(prodBuilder.build()))
+                    .build();
+
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    try {
+                        BillingResult launch = billingClient.launchBillingFlow(MainActivity.this, flowParams);
+                        int launchCode = launch.getResponseCode();
+                        if (launchCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+                            queryActivePurchases();
+                        } else if (launchCode != BillingClient.BillingResponseCode.OK
+                            && launchCode != BillingClient.BillingResponseCode.USER_CANCELED) {
+                            notifyPurchaseUnavailable();
+                        }
+                    } catch (Exception e) {
+                        notifyPurchaseUnavailable();
+                    }
+                });
+            });
+        }
+
+    public class BillingBridge {
+        @JavascriptInterface
+        public void openExternalUrl(final String url) {
+            if (url == null) return;
+            final String trimmed = url.trim();
+            if (!trimmed.startsWith("https://")) return;
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(trimmed));
+                    intent.addCategory(Intent.CATEGORY_BROWSABLE);
+                    startActivity(intent);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Link konnte nicht geöffnet werden.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void savePdf(final String fileName, final String title, final String subtitle, final String tasksJson) {
+            runOnUiThread(() -> {
+                String safeName = (fileName == null ? "" : fileName).replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
+                if (safeName.isEmpty()) safeName = "LernSchatz.pdf";
+                if (!safeName.toLowerCase().endsWith(".pdf")) safeName = safeName + ".pdf";
+
+                List<String> tasks = new ArrayList<>();
+                if (tasksJson != null && !tasksJson.isEmpty()) {
+                    try {
+                        JSONArray arr = new JSONArray(tasksJson);
+                        for (int i = 0; i < arr.length(); i++) {
+                            tasks.add(arr.optString(i, ""));
+                        }
+                    } catch (Exception e) {
+                        for (String line : tasksJson.split("\\r?\\n")) {
+                            if (!line.trim().isEmpty()) tasks.add(line.trim());
+                        }
+                    }
+                }
+
+                PdfDocument doc = buildWorksheetPdf(
+                    title != null ? title : "LernSchatz Arbeitsblatt",
+                    subtitle != null ? subtitle : "",
+                    tasks
+                );
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        ContentValues values = new ContentValues();
+                        values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                        values.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
+                        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/LernSchatz");
+
+                        Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                        if (uri != null) {
+                            try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                                if (os == null) throw new IOException("OutputStream null");
+                                doc.writeTo(os);
+                            }
+                            Toast.makeText(MainActivity.this, "PDF gespeichert in Downloads/LernSchatz/" + safeName, Toast.LENGTH_SHORT).show();
+                            try {
+                                Intent viewIntent = new Intent(Intent.ACTION_VIEW);
+                                viewIntent.setDataAndType(uri, "application/pdf");
+                                viewIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                startActivity(viewIntent);
+                            } catch (Exception ignored) {
+                                // No PDF viewer available; file is saved in Downloads/LernSchatz
+                            }
+                            return;
+                        }
+                    }
+                    savePdfLegacy(safeName, doc);
+                } catch (Exception e) {
+                    try {
+                        savePdfLegacy(safeName, doc);
+                    } catch (Exception e2) {
+                        Toast.makeText(MainActivity.this, "PDF speichern fehlgeschlagen: " + e2.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                } finally {
+                    doc.close();
+                }
+            });
+        }
+
+        private PdfDocument buildWorksheetPdf(String title, String subtitle, List<String> tasks) {
+            final int pageW = 595; // A4 width in pt
+            final int pageH = 842; // A4 height in pt
+            final int marginX = 42;
+            final int maxTextW = pageW - marginX * 2;
+
+            PdfDocument doc = new PdfDocument();
+
+            Paint hdrBg = new Paint();
+            hdrBg.setColor(Color.parseColor("#0f766e"));
+            hdrBg.setStyle(Paint.Style.FILL);
+
+            Paint brandPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            brandPaint.setColor(Color.WHITE);
+            brandPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+            brandPaint.setTextSize(15f);
+
+            Paint titlePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            titlePaint.setColor(Color.WHITE);
+            titlePaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL));
+            titlePaint.setTextSize(11.5f);
+
+            Paint metaPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            metaPaint.setColor(Color.parseColor("#334155"));
+            metaPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL));
+            metaPaint.setTextSize(10.5f);
+
+            Paint taskPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            taskPaint.setColor(Color.parseColor("#0f172a"));
+            taskPaint.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL));
+            taskPaint.setTextSize(11f);
+
+            Paint linePaint = new Paint();
+            linePaint.setColor(Color.parseColor("#cbd5e1"));
+            linePaint.setStrokeWidth(0.8f);
+
+            Paint footerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            footerPaint.setColor(Color.parseColor("#64748b"));
+            footerPaint.setTextSize(9f);
+
+            int pageNum = 1;
+            PdfDocument.PageInfo pageInfo = new PdfDocument.PageInfo.Builder(pageW, pageH, pageNum).create();
+            PdfDocument.Page page = doc.startPage(pageInfo);
+            Canvas canvas = page.getCanvas();
+
+            // Header banner on page 1
+            canvas.drawRect(0, 0, pageW, 68, hdrBg);
+            String headerBrand = subtitle.isEmpty() ? "LernSchatz" : ("LernSchatz  •  " + subtitle);
+            canvas.drawText(headerBrand, marginX, 28, brandPaint);
+            List<String> titleLines = wrapText(title, titlePaint, maxTextW);
+            canvas.drawText(titleLines.isEmpty() ? "" : titleLines.get(0), marginX, 49, titlePaint);
+
+            float y = 94;
+            canvas.drawText("Name: ______________________________     Datum: ________________", marginX, y, metaPaint);
+            y += 26;
+
+            for (int i = 0; i < tasks.size(); i++) {
+                String itemText = (i + 1) + ". " + tasks.get(i).replace("\r\n", "\n").replace("\r", "\n");
+                List<String> wrapped = wrapText(itemText, taskPaint, maxTextW);
+                float neededH = wrapped.size() * 15f + 22f;
+
+                if (y + neededH > pageH - 48) {
+                    canvas.drawText("LernSchatz • Seite " + pageNum, marginX, pageH - 22, footerPaint);
+                    doc.finishPage(page);
+                    pageNum++;
+                    pageInfo = new PdfDocument.PageInfo.Builder(pageW, pageH, pageNum).create();
+                    page = doc.startPage(pageInfo);
+                    canvas = page.getCanvas();
+                    canvas.drawRect(0, 0, pageW, 34, hdrBg);
+                    canvas.drawText(title, marginX, 22, titlePaint);
+                    y = 56;
+                }
+
+                for (String ln : wrapped) {
+                    canvas.drawText(ln, marginX, y, taskPaint);
+                    y += 15f;
+                }
+                y += 4f;
+                canvas.drawLine(marginX, y, pageW - marginX, y, linePaint);
+                y += 16f;
+            }
+
+            canvas.drawText("LernSchatz • Seite " + pageNum, marginX, pageH - 22, footerPaint);
+            doc.finishPage(page);
+            return doc;
+        }
+
+        private List<String> wrapText(String text, Paint paint, float maxWidth) {
+            List<String> out = new ArrayList<>();
+            if (text == null) return out;
+            for (String para : text.split("\n")) {
+                String[] words = para.split(" ");
+                StringBuilder cur = new StringBuilder();
+                for (String w : words) {
+                    String candidate = cur.length() == 0 ? w : (cur + " " + w);
+                    if (paint.measureText(candidate) <= maxWidth) {
+                        cur.setLength(0);
+                        cur.append(candidate);
+                    } else {
+                        if (cur.length() > 0) {
+                            out.add(cur.toString());
+                            cur.setLength(0);
+                        }
+                        cur.append(w);
+                    }
+                }
+                if (cur.length() > 0) out.add(cur.toString());
+            }
+            return out;
+        }
+
+        private void savePdfLegacy(String safeName, PdfDocument doc) throws IOException {
+            File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            if (dir == null) dir = new File(getFilesDir(), "downloads");
+            if (!dir.exists() && !dir.mkdirs()) throw new IOException("Ordner konnte nicht erstellt werden");
+            File file = new File(dir, safeName);
+            try (FileOutputStream fos = new FileOutputStream(file)) {
+                doc.writeTo(fos);
+            }
+            Toast.makeText(MainActivity.this, "PDF gespeichert: " + safeName, Toast.LENGTH_SHORT).show();
+            try {
+                Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", file);
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("application/pdf");
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.putExtra(Intent.EXTRA_SUBJECT, safeName);
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(send, safeName));
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void saveText(final String fileName, final String content) {
+            runOnUiThread(() -> {
+                String safeName = (fileName == null ? "" : fileName).replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").trim();
+                if (safeName.isEmpty()) safeName = "LernSchatz.txt";
+                final String text = content == null ? "" : content;
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        ContentValues values = new ContentValues();
+                        values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+                        values.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
+                        values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/LernSchatz");
+
+                        Uri uri = getContentResolver().insert(
+                            MediaStore.Downloads.EXTERNAL_CONTENT_URI, values
+                        );
+                        if (uri != null) {
+                            try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                                os.write(text.getBytes(StandardCharsets.UTF_8));
+                            }
+                            Toast.makeText(MainActivity.this, "Gespeichert in Downloads/LernSchatz/" + safeName, Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                    }
+                    saveTextLegacy(safeName, text);
+                } catch (Exception e) {
+                    try {
+                        saveTextLegacy(safeName, text);
+                    } catch (Exception e2) {
+                        Toast.makeText(MainActivity.this, "Speichern fehlgeschlagen: " + e2.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+        }
+
+        private void saveTextLegacy(String safeName, String text) throws IOException {
+            File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            if (dir == null) dir = new File(getFilesDir(), "downloads");
+            if (!dir.exists() && !dir.mkdirs()) throw new IOException("Ordner konnte nicht erstellt werden");
+            File file = new File(dir, safeName);
+            try (FileOutputStream fos = new FileOutputStream(file)) {
+                fos.write(text.getBytes(StandardCharsets.UTF_8));
+            }
+            Toast.makeText(MainActivity.this, "Gespeichert: " + safeName, Toast.LENGTH_SHORT).show();
+            try {
+                Uri uri = FileProvider.getUriForFile(
+                    MainActivity.this, getPackageName() + ".fileprovider", file);
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.putExtra(Intent.EXTRA_SUBJECT, safeName);
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(send, safeName));
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void purchase(String productId, String type) {
+            if (productId == null) {
+                notifyPurchaseUnavailable();
+                return;
+            }
+            if (billingClient == null) {
+                notifyPurchaseUnavailable();
+                return;
+            }
+            if (!billingClient.isReady()) {
+                // not connected yet (startup race / disconnected): queue and (re)connect
+                synchronized (MainActivity.this) {
+                    pendingPurchaseId = productId;
+                    pendingPurchaseType = type;
+                }
+                reconnectAttempts = 0;
+                billingHandler.post(() -> connectAndQuery());
+                return;
+            }
+            startPurchase(productId, type, 0);
+        }
+
+    }
+}

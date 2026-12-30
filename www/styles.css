@@ -140,3 +140,49 @@ button.secondary {
   background: var(--accent-soft);
   color: var(--accent);
 }
+
+/* Header compact: previne înghesuiala pe 360–412px */
+.app-header,
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.app-header-title,
+header h1 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  font-size: clamp(0.95rem, 4vw, 1.2rem);
+}
+
+#langSlot {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+#langSelect {
+  height: 32px;
+  padding: 0 8px;
+  font-size: 0.85rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* RTL doar pentru textele de interfață / hint-uri, nu și pentru exerciții */
+[data-i18n-dir="rtl"],
+[dir="rtl"] {
+  text-align: right;
+}
+
+[data-keep-ltr],
+[data-keep-ltr] * {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

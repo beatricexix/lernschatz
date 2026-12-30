@@ -1,0 +1,18 @@
+﻿App name (max 30):
+LernSchatz
+
+Short description (max 80):
+Arbeitsblätter, Quizze & Karteikarten für die Grundschule (Klassen 1–4).
+
+Full description:
+LernSchatz unterstützt Grundschülerinnen und Grundschüler der Klassen 1 bis 4 beim spielerischen Üben und Festigen des Schulstoffs.
+
+Was dich in LernSchatz erwartet:
+- Übersichtliche Lerninhalte passend für die Klassen 1 bis 4
+- Abwechslungsreiche Quizze und Karteikarten zum Wiederholen
+- Praktische Arbeitsblätter für zu Hause und den Unterricht
+- Lokale Speicherung des Lernfortschritts direkt auf dem Gerät
+
+Fair & familienfreundlich:
+- Keine Registrierung mit Klarnamen erforderlich
+- Optionale Zusatzinhalte und Abonnements sicher über Google Play
