@@ -105,7 +105,7 @@
   // Real modal ids (verified against the code that creates them):
   // consent #v7ConsentModal / #v7TermsModal, onboarding #onbLoginModal, reminder #v7ReminderModal,
   // parent gate #parentGateModal, Elternbereich #elternModal, subscription #subModal, profile #profileModal.
-  var BLOCK_IDS = ["v7ConsentModal", "v7TermsModal", "onbLoginModal", "v7ReminderModal", "parentGateModal", "elternModal", "subModal", "profileModal"];
+  var BLOCK_IDS = ["lsGradePick", "lsTermsGate", "v7ConsentModal", "v7TermsModal", "onbLoginModal", "v7ReminderModal", "parentGateModal", "elternModal", "subModal", "profileModal"];
   function isBlocked() {
     if (document.hidden) return true;
     // Never appear over consent, onboarding, parent gate, Elternbereich, subscription, profile, billing, or sign-in

@@ -578,6 +578,11 @@
       setTimeout(maybeRunOnboarding, 500);
       return;
     }
+    // Wait until the first-run grade selection pop-up (terms-gate.js) is finished.
+    if (document.getElementById("lsGradePick") || document.getElementById("lsTermsGate")) {
+      setTimeout(maybeRunOnboarding, 400);
+      return;
+    }
     onbChecked = true;
     let setupDone = false;
     try { setupDone = !!localStorage.getItem(SETUP_KEY); } catch (_) {}

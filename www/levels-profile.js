@@ -2152,7 +2152,7 @@
     }
 
     const locked = !allowed(currentGrade);
-    let out = '<div class="sp-hero"><img src="img/fluffy/sp-hero-arcade.webp" alt=""><div><strong>' + esc(spText("title", "Spiele")) + '</strong><span>' + esc(spText("intro", "Wähle eine Klasse und tippe auf ▶ Spielen.")) + '</span></div></div>';
+    let out = '';
 
     SP_ORDER.forEach(function (s) {
       const list = catalogFor(s, currentGrade);

@@ -1,0 +1,250 @@
+/* LernSchatz – First-launch Terms & Conditions gate (ls_terms_accepted_v1) */
+html.ls-tg-lock, body.ls-tg-lock { overflow: hidden !important; overscroll-behavior: none; }
+body.ls-tg-lock { touch-action: none; }
+
+#lsTermsGate {
+  position: fixed; inset: 0; z-index: 2147483640;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+  background: rgba(11, 18, 32, .62);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #0f172a; -webkit-tap-highlight-color: transparent;
+  opacity: 0; transition: opacity .22s ease;
+  touch-action: auto;
+}
+#lsTermsGate.ls-tg-in { opacity: 1; }
+#lsTermsGate.ls-tg-out { opacity: 0; pointer-events: none; }
+#lsTermsGate *, #lsTermsGate *::before, #lsTermsGate *::after { box-sizing: border-box; }
+
+.ls-tg-card {
+  position: relative; width: 100%; max-width: 520px; max-height: 100%;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #fffdf8; border-radius: 26px;
+  border: 3px solid #fff;
+  box-shadow: 0 24px 60px rgba(11, 18, 32, .45), 0 0 0 1px rgba(15, 118, 110, .18);
+  transform: translateY(14px) scale(.97); transition: transform .26s cubic-bezier(.2, .9, .3, 1.2);
+}
+#lsTermsGate.ls-tg-in .ls-tg-card { transform: none; }
+
+.ls-tg-head {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 16px 12px;
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #0284c7 100%);
+  color: #fff;
+}
+.ls-tg-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ls-tg-badge {
+  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+  font-size: 24px; background: rgba(255, 255, 255, .95); box-shadow: 0 3px 0 rgba(0, 0, 0, .15);
+}
+.ls-tg-brandname { font-weight: 900; font-size: 1.15rem; letter-spacing: .2px; line-height: 1.1; }
+.ls-tg-brandsub { font-size: .76rem; opacity: .9; font-weight: 600; margin-top: 2px; }
+
+.ls-tg-lang { flex: 0 0 auto; display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .35); }
+.ls-tg-lang button {
+  border: 0; background: transparent; color: #fff; font-weight: 800; font-size: .8rem;
+  padding: 6px 11px; border-radius: 999px; cursor: pointer; min-width: 40px; min-height: 32px;
+}
+.ls-tg-lang button[aria-pressed="true"] { background: #fff; color: #0f766e; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+
+.ls-tg-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 18px 18px 8px; touch-action: pan-y; }
+.ls-tg-body h2 { margin: 0 0 10px; font-size: 1.28rem; line-height: 1.25; color: #0f3f3a; font-weight: 900; }
+.ls-tg-body p { margin: 0 0 12px; font-size: .95rem; line-height: 1.55; color: #334155; }
+.ls-tg-note {
+  display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 14px; padding: 11px 12px;
+  background: #fff7e0; border: 1.5px solid #fcd77a; border-radius: 14px; font-size: .88rem; line-height: 1.45; color: #7c4a03;
+}
+.ls-tg-note span:first-child { font-size: 1.15rem; line-height: 1.2; }
+
+.ls-tg-read {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 12px 14px; margin: 2px 0 10px;
+  border-radius: 16px; border: 2px solid #0f766e; background: #f0fdfa; color: #0f766e;
+  font-weight: 800; font-size: .98rem; cursor: pointer;
+}
+.ls-tg-read:active { background: #ccfbf1; }
+.ls-tg-links { text-align: center; font-size: .86rem; margin: 0 0 6px; }
+.ls-tg-links a, .ls-tg-doc a { color: #0369a1; font-weight: 700; text-decoration: underline; }
+
+.ls-tg-foot { flex: 0 0 auto; padding: 12px 18px 16px; border-top: 1px solid #f1e9d8; background: #fffdf8; }
+.ls-tg-check {
+  display: flex; align-items: flex-start; gap: 12px; padding: 11px 12px; margin: 0 0 12px;
+  border-radius: 14px; border: 1.5px solid #d6d3c9; background: #fff; cursor: pointer;
+  font-size: .9rem; line-height: 1.4; color: #1e293b; font-weight: 600;
+}
+.ls-tg-check input { flex: 0 0 auto; width: 24px; height: 24px; margin: 0; accent-color: #0f766e; cursor: pointer; }
+.ls-tg-check.ls-tg-checked { border-color: #0f766e; background: #f0fdfa; }
+
+.ls-tg-btn {
+  width: 100%; min-height: 54px; border: 0; border-radius: 18px; cursor: pointer;
+  font-weight: 900; font-size: 1.05rem; color: #fff;
+  background: linear-gradient(135deg, #0f766e, #0284c7);
+  box-shadow: 0 4px 0 #0b524c, 0 8px 18px rgba(2, 132, 199, .25);
+  transition: transform .08s ease, filter .15s ease;
+}
+.ls-tg-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #0b524c; }
+.ls-tg-btn:disabled { background: #cbd5e1; color: #f8fafc; box-shadow: 0 4px 0 #94a3b8; cursor: not-allowed; }
+.ls-tg-btn-soft { background: #fff; color: #0f766e; border: 2px solid #0f766e; box-shadow: 0 3px 0 #99f6e4; }
+.ls-tg-btn-soft:disabled { background: #fff; }
+
+.ls-tg-readerbar { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #f1e9d8; background: #fffaf0; }
+.ls-tg-back {
+  border: 0; background: #fff; color: #0f766e; border: 1.5px solid #99f6e4; border-radius: 12px;
+  font-weight: 800; font-size: .9rem; padding: 8px 12px; min-height: 40px; cursor: pointer;
+}
+.ls-tg-readertitle { font-weight: 900; color: #0f3f3a; font-size: 1rem; }
+
+.ls-tg-doc { font-size: .92rem; line-height: 1.6; color: #1e293b; }
+.ls-tg-doc h3 { margin: 0 0 4px; font-size: 1.2rem; color: #0f3f3a; }
+.ls-tg-doc .ls-tg-meta { font-size: .82rem; color: #64748b; margin-bottom: 12px; }
+.ls-tg-toc { list-style: none; margin: 0 0 16px; padding: 10px 14px; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 14px; }
+.ls-tg-toc li { margin: 3px 0; }
+.ls-tg-toc a { color: #0f766e; text-decoration: none; font-weight: 700; font-size: .88rem; }
+.ls-tg-sec { padding-top: 6px; margin-bottom: 14px; scroll-margin-top: 8px; }
+.ls-tg-sec h4 { margin: 0 0 6px; font-size: 1.02rem; color: #0f766e; line-height: 1.3; }
+.ls-tg-sec p { margin: 0 0 9px; font-size: .92rem; line-height: 1.6; color: #1e293b; }
+.ls-tg-sec ul { margin: 0 0 10px; padding-left: 22px; }
+.ls-tg-sec li { margin: 2px 0; font-size: .92rem; line-height: 1.55; }
+.ls-tg-end { margin: 6px 0 10px; padding-top: 10px; border-top: 1px dashed #d6d3c9; font-size: .84rem; color: #475569; }
+
+#lsTermsGate button:focus-visible, #lsTermsGate a:focus-visible, #lsTermsGate input:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+@media (max-height: 640px) {
+  .ls-tg-body { padding-top: 12px; }
+  .ls-tg-body h2 { font-size: 1.15rem; }
+  .ls-tg-foot { padding-top: 10px; padding-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lsTermsGate, .ls-tg-card { transition: none; }
+}
+
+/* First-run grade selection pop-up (after accepting the Terms) */
+#lsGradePick {
+  position: fixed; inset: 0; z-index: 2147483630;
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  background: rgba(11, 18, 32, .5);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  opacity: 0; transition: opacity .2s ease; -webkit-tap-highlight-color: transparent;
+}
+#lsGradePick.ls-gp-in { opacity: 1; }
+#lsGradePick.ls-gp-out { opacity: 0; pointer-events: none; }
+#lsGradePick *, #lsGradePick *::before, #lsGradePick *::after { box-sizing: border-box; }
+.ls-gp-card-wrap {
+  width: 100%; max-width: 340px; background: #fffdf8; border: 3px solid #fff; border-radius: 26px;
+  padding: 18px 16px 16px; text-align: center;
+  box-shadow: 0 20px 50px rgba(11, 18, 32, .4), 0 0 0 1px rgba(15, 118, 110, .15);
+  transform: translateY(12px) scale(.95); transition: transform .24s cubic-bezier(.2, .9, .3, 1.25);
+}
+#lsGradePick.ls-gp-in .ls-gp-card-wrap { transform: none; }
+.ls-gp-emoji { font-size: 34px; line-height: 1; margin-bottom: 6px; }
+.ls-gp-card-wrap h2 { margin: 0 0 6px; font-size: 1.2rem; line-height: 1.25; font-weight: 900; color: #0f3f3a; }
+.ls-gp-card-wrap p { margin: 0 0 14px; font-size: .86rem; line-height: 1.45; color: #475569; }
+.ls-gp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ls-gp-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 104px; padding: 10px 6px 9px; border-radius: 20px; cursor: pointer;
+  border: 2px solid #fff; font-family: inherit; color: #0f172a;
+  transition: transform .1s ease;
+}
+.ls-gp-card img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(15, 23, 42, .16)); }
+.ls-gp-card b { font-size: 1.5rem; line-height: 1; font-weight: 900; }
+.ls-gp-card span { font-size: .8rem; font-weight: 800; }
+.ls-gp-c1 { background: linear-gradient(160deg, #fef3c7, #fde68a); box-shadow: 0 4px 0 #f59e0b; }
+.ls-gp-c2 { background: linear-gradient(160deg, #dcfce7, #bbf7d0); box-shadow: 0 4px 0 #22c55e; }
+.ls-gp-c3 { background: linear-gradient(160deg, #e0f2fe, #bae6fd); box-shadow: 0 4px 0 #0ea5e9; }
+.ls-gp-c4 { background: linear-gradient(160deg, #fce7f3, #fbcfe8); box-shadow: 0 4px 0 #ec4899; }
+.ls-gp-card:active, .ls-gp-card.ls-gp-picked { transform: translateY(3px); }
+.ls-gp-card.ls-gp-picked { outline: 3px solid #0f766e; }
+.ls-gp-card:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+/* My Profile header: compact Grade 1-4 segmented selector */
+#profileModal .ls-sub-h { gap: 8px; }
+#lsProfGrade { flex: 0 0 auto; display: inline-flex; align-items: center; margin-left: auto; }
+#lsProfGrade .ls-pg-opts { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.22); border: 1.5px solid rgba(255,255,255,.55); box-shadow: inset 0 1px 2px rgba(15,23,42,.12); }
+#profileModal .ls-sub-h #lsProfGrade .ls-pg-opt { width: 30px; height: 30px; min-width: 30px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: #fff; font-weight: 900; font-size: .92rem; line-height: 1; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+#profileModal .ls-sub-h #lsProfGrade .ls-pg-opt.active { background: #fff; color: #0f766e; box-shadow: 0 2px 0 rgba(15,23,42,.22); }
+#profileModal .ls-sub-h #lsProfGrade .ls-pg-opt:active { transform: scale(.94); }
+#profileModal .ls-sub-h #lsProfGrade .ls-pg-opt:focus-visible { outline: 3px solid #f59e0b; outline-offset: 1px; }
+@media (max-width: 360px) {
+  #profileModal .ls-sub-h img { width: 40px; height: 40px; }
+  #profileModal .ls-sub-h #lsProfGrade .ls-pg-opt { width: 27px; height: 27px; min-width: 27px; font-size: .86rem; }
+  #profileModal .ls-sub-h #profModalX { width: 42px; height: 42px; }
+}
+
+/* v2: all-languages dropdown in the Terms gate header */
+.ls-tg-card { position: relative; }
+.ls-tg-head { position: relative; z-index: 5; overflow: visible; }
+.ls-tg-langdd { position: relative; flex: 0 0 auto; }
+.ls-tg-langbtn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; max-width: 150px;
+  padding: 6px 11px; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .2); color: #fff;
+  font-weight: 800; font-size: .86rem; font-family: inherit;
+}
+.ls-tg-langbtn:hover, .ls-tg-langdd.open .ls-tg-langbtn { background: rgba(255, 255, 255, .32); }
+.ls-tg-globe { font-size: 1rem; line-height: 1; }
+.ls-tg-langcur { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ls-tg-caret { font-size: .8rem; opacity: .95; }
+.ls-tg-langmenu {
+  position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 20;
+  width: 210px; max-height: min(52vh, 420px); overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 6px; background: #fff; border-radius: 16px; border: 1px solid #d9f2ee;
+  box-shadow: 0 14px 34px rgba(11, 18, 32, .32);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.ls-tg-langopt {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px;
+  padding: 8px 10px; border: 0; border-radius: 11px; background: transparent; cursor: pointer;
+  color: #0f172a; font-weight: 700; font-size: .92rem; font-family: inherit; text-align: start;
+}
+.ls-tg-langopt .ls-tg-langname { flex: 1 1 auto; }
+.ls-tg-langopt .ls-tg-langcode { font-size: .72rem; color: #64748b; font-weight: 800; }
+.ls-tg-langopt:hover { background: #f0fdfa; }
+.ls-tg-langopt.active { background: #ccfbf1; color: #0f766e; }
+.ls-tg-langcheck { color: #0f766e; font-weight: 900; }
+@media (max-width: 360px) {
+  .ls-tg-langbtn { max-width: 120px; padding: 6px 9px; }
+  .ls-tg-brandsub { display: none; }
+}
+
+/* RTL (Arabic, Persian) */
+.ls-tg-card[dir="rtl"] .ls-tg-body, .ls-tg-card[dir="rtl"] .ls-tg-foot, .ls-tg-card[dir="rtl"] .ls-tg-readerbar { text-align: right; }
+.ls-tg-card[dir="rtl"] .ls-tg-toc { padding-right: 14px; }
+.ls-tg-card[dir="rtl"] .ls-tg-sec ul { padding-right: 22px; padding-left: 0; }
+
+/* v2: My Profile grade dropdown tab */
+#profileModal .ls-prof-card, #profileModal .ls-sub-h { overflow: visible; }
+#profileModal .ls-sub-h { position: relative; z-index: 3; border-radius: 23px 23px 0 0; }
+#lsProfGrade { position: relative; }
+#profileModal .ls-sub-h #lsProfGradePill {
+  display: inline-flex; align-items: center; gap: 5px; width: auto; height: 36px; min-width: 0;
+  padding: 0 11px; border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, .6);
+  background: rgba(255, 255, 255, .2); color: #fff; font-weight: 900; font-size: .86rem;
+  box-shadow: none; cursor: pointer; white-space: nowrap; font-family: inherit;
+}
+#profileModal .ls-sub-h #lsProfGradePill[aria-expanded="true"] { background: rgba(255, 255, 255, .34); }
+#lsProfGrade .ls-pg-caret { font-size: .78rem; }
+#lsProfGrade .ls-pg-menu {
+  position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 30;
+  min-width: 150px; padding: 6px; background: #fff; border-radius: 16px; border: 1px solid #e2e8f0;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, .3);
+  display: flex; flex-direction: column; gap: 2px;
+}
+#profileModal .ls-sub-h #lsProfGrade .ls-pg-item {
+  display: flex; align-items: center; gap: 9px; width: 100%; height: 42px; min-width: 0;
+  padding: 0 10px; border: 0; border-radius: 11px; background: transparent; box-shadow: none;
+  color: #0f172a; font-weight: 800; font-size: .92rem; cursor: pointer; text-align: start; font-family: inherit;
+}
+#lsProfGrade .ls-pg-num {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+  background: #f1f5f9; color: #0f766e; font-weight: 900;
+}
+#lsProfGrade .ls-pg-lbl { flex: 1 1 auto; white-space: nowrap; }
+#lsProfGrade .ls-pg-check { flex: 0 0 auto; width: 16px; color: #0f766e; font-weight: 900; }
+#profileModal .ls-sub-h #lsProfGrade .ls-pg-item:hover { background: #f8fafc; }
+#profileModal .ls-sub-h #lsProfGrade .ls-pg-item.active { background: #ccfbf1; color: #0f766e; }
+#profileModal .ls-sub-h #lsProfGrade .ls-pg-item.active .ls-pg-num { background: #0f766e; color: #fff; }
+#profileModal .ls-sub-h #lsProfGrade .ls-pg-item:focus-visible, #profileModal .ls-sub-h #lsProfGradePill:focus-visible { outline: 3px solid #f59e0b; outline-offset: 1px; }

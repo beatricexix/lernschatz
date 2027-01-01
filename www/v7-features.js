@@ -520,6 +520,11 @@
   // =========================================================================
   function isConsentAccepted() {
     try {
+      // New first-launch Terms gate (terms-gate.js)
+      const g = JSON.parse(localStorage.getItem("ls_terms_accepted_v1") || "null");
+      if (g && g.accepted === true && g.version === "1.0") return true;
+    } catch (_) {}
+    try {
       const raw = localStorage.getItem(TERMS_KEY);
       if (!raw) return false;
       const obj = JSON.parse(raw);
@@ -545,6 +550,8 @@
   }
 
   function showConsentModal(mode) {
+    // Replaced by the first-launch Terms gate (terms-gate.js, key ls_terms_accepted_v1).
+    if (window.__lsTermsGateInstalled) { removeOverlay("v7ConsentModal"); return; }
     removeOverlay("v7ConsentModal");
     const ov = document.createElement("div");
     ov.id = "v7ConsentModal";

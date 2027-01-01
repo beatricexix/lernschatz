@@ -14,6 +14,9 @@
     .btn{border:none;border-radius:9px;padding:7px 11px;font-weight:700;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
     .btn-p{background:#0f766e;color:#fff}.btn-a{background:#f59e0b;color:#111}.btn-s{background:#e2e8f0;color:#0f172a}.btn-o{background:#fff;color:#0f766e;border:1.5px solid #0f766e}.btn-w{background:#fff;color:#0f766e}
     .wrap{max-width:1160px;margin:12px auto;padding:0 12px}
+    /* Keep the shared header and its controls available only on Home. */
+    html body:not(.ls-scene-home):not(.ls-scene-home) > header{display:none !important}
+    html body:not(.ls-scene-home) > .wrap{margin-top:0;padding-top:calc(12px + env(safe-area-inset-top,0px))}
     .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
     .tab{padding:8px 13px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer;color:#475569}
     .tab.active{background:#0f766e;color:#fff;border-color:#0f766e}
@@ -710,7 +713,7 @@
     }).join("");
     gr.querySelectorAll("[data-gg]").forEach(b=>b.onclick=()=>{ gGr=Number(b.dataset.gg); try{ localStorage.setItem("ls_spiele_grade", String(gGr)); }catch(_){} renderGames(); window.scrollTo({top:0,behavior:"smooth"}); });
     const locked = !allowed(gGr);
-    let out = '<div class="sp-hero"><img src="img/fluffy/sp-hero-arcade.webp" alt=""><div><strong>'+spEsc(spText("title","Spiele"))+'</strong><span>'+spEsc(spText("intro","Wähle eine Klasse und tippe auf ▶ Spielen."))+'</span></div></div>';
+    let out = '';
     SP_ORDER.filter(s=>SUBJS.includes(s)).forEach(s=>{
       const list = gamesFor(s, gGr);
       const key = s.toLowerCase();
@@ -1136,6 +1139,60 @@ sr|Srpski|Početna|Radni listovi|Igre|Testovi|Pretplata za vaš razred|mesec|Rad
 </script>
 <script src="wissen.js"></script>
 <script src="v7-features.js"></script>
+<link rel="stylesheet" href="terms-gate.css">
+<script src="terms-gate-i18n.js"></script>
+<script>
+/* Keep all Back handlers in order while the Terms gate retains priority. */
+(function () {
+  "use strict";
+  var base = window.LernSchatzBack;
+  window.__lsInstallBackChain = function () {
+    delete window.__lsInstallBackChain;
+    var desc = Object.getOwnPropertyDescriptor(window, "LernSchatzBack");
+    if (!desc || !desc.get || !desc.set || !desc.configurable) return;
+    var termsBack = window.LernSchatzBack;
+    if (!termsBack || !termsBack.__lsTermsWrapped) return;
+
+    var layers = [];
+    var active = false;
+    var index = -1;
+
+    function dispatch() {
+      if (index >= 0) {
+        var next = layers[index--];
+        return typeof next === "function" ? next.apply(this, arguments) : false;
+      }
+      if (index === -1) {
+        index = -2;
+        return typeof base === "function" ? base.apply(this, arguments) : false;
+      }
+      return false;
+    }
+
+    var back = function () {
+      if (active) return termsBack.apply(this, arguments);
+      active = true;
+      index = layers.length - 1;
+      try {
+        return termsBack.apply(this, arguments);
+      } finally {
+        active = false;
+      }
+    };
+    back.__lsTermsWrapped = true;
+    desc.set.call(window, dispatch);
+    Object.defineProperty(window, "LernSchatzBack", {
+      configurable: true,
+      get: function () { return back; },
+      set: function (fn) {
+        if (fn !== back && fn !== termsBack && layers.indexOf(fn) === -1) layers.push(fn);
+      }
+    });
+  };
+})();
+</script>
+<script src="terms-gate.js"></script>
+<script>if (window.__lsInstallBackChain) window.__lsInstallBackChain();</script>
 <script src="spiele.js"></script>
 <script src="game-audio.js"></script>
 <script src="home-ny.js"></script>
