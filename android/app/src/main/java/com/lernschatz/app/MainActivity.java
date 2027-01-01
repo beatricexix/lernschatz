@@ -327,18 +327,26 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
     private void acknowledgeIfNeeded(final Purchase purchase, final int attempt) {
         if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) return;
         if (!purchase.isAcknowledged()) {
-            if (billingClient == null || !billingClient.isReady()) return;
+            Log.i(BILLING_TAG, "acknowledgePurchase started, products=" + purchase.getProducts()
+                + ", attempt=" + attempt
+                + ", ready=" + (billingClient != null && billingClient.isReady()));
+            if (billingClient == null) return;
             AcknowledgePurchaseParams params = AcknowledgePurchaseParams.newBuilder()
                 .setPurchaseToken(purchase.getPurchaseToken())
                 .build();
             billingClient.acknowledgePurchase(params, r -> {
                 int code = r.getResponseCode();
-                if (code == BillingClient.BillingResponseCode.OK) return;
-                Log.w(BILLING_TAG, "acknowledgePurchase failed, code=" + code + ", attempt=" + attempt);
+                if (code == BillingClient.BillingResponseCode.OK) {
+                    Log.i(BILLING_TAG, "acknowledgePurchase succeeded, products=" + purchase.getProducts());
+                    return;
+                }
+                Log.w(BILLING_TAG, "acknowledgePurchase failed, code=" + code + ", attempt=" + attempt
+                    + ", message=" + r.getDebugMessage());
                 if (code == BillingClient.BillingResponseCode.ITEM_NOT_OWNED) return;
-                if (attempt < 2 && !destroyed) {
-                    // retry shortly; otherwise the next start re-queries and acknowledges again
-                    billingHandler.postDelayed(() -> acknowledgeIfNeeded(purchase, attempt + 1), 3000L * (attempt + 1));
+                if (attempt < 8 && !destroyed) {
+                    // retry for about 2 minutes; otherwise the next start re-queries and acknowledges again
+                    long delay = Math.min(30000L, 3000L * (attempt + 1));
+                    billingHandler.postDelayed(() -> acknowledgeIfNeeded(purchase, attempt + 1), delay);
                 }
             });
         }
