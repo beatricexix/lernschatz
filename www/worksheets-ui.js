@@ -24,7 +24,11 @@
     "#gSheets .ws-top{display:flex;align-items:center;gap:12px;padding-right:66px;min-height:46px}",
     "#gSheets .ws-num{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:46px;height:46px;border-radius:16px;background:linear-gradient(145deg,var(--ws-a),var(--ws-b));color:#fff;font-size:1.35rem;font-weight:900;box-shadow:0 4px 0 rgba(15,23,42,.16),inset 0 2px 0 rgba(255,255,255,.4);text-shadow:0 1px 2px rgba(0,0,0,.18)}",
     "#gSheets .ws-card strong{font-size:1rem;line-height:1.3;color:#1e293b;overflow-wrap:anywhere}",
-    "#gSheets .ws-actions{display:grid;grid-template-columns:1fr 1.25fr .8fr;gap:8px}",
+    "#gSheets .ws-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.8fr);gap:8px}",
+    "#gSheets .ws-actions .btn,#mdl .ws-modal-actions .btn{min-width:0;overflow-wrap:anywhere;white-space:normal;hyphens:auto}",
+    "#gSheets .ws-actions [data-pdf]{direction:ltr}",
+    "#gSheets .ws-actions{grid-template-columns:minmax(0,1.2fr) minmax(0,1.15fr) minmax(0,.7fr);gap:6px}",
+    "#gSheets .ws-actions .btn{padding-left:3px;padding-right:3px;gap:3px}",
     "#gSheets .ws-actions .btn,#mdl .ws-modal-actions .btn{display:flex;align-items:center;justify-content:center;gap:4px;min-height:42px;padding:8px 6px;border-radius:15px;font-weight:800;font-size:.83rem;text-align:center;line-height:1.2;border:1.5px solid transparent;box-shadow:0 3px 0 rgba(15,23,42,.13);cursor:pointer}",
     "#gSheets [data-pv]{background:#f1f5f9;color:#334155}",
     "#gSheets [data-sv],#mdl #svCheck{background:linear-gradient(180deg,#14b8a6,#0f766e);color:#fff;box-shadow:0 3px 0 #115e59}",
@@ -87,7 +91,7 @@
     var close = document.getElementById("mdlX");
     if (close) {
       var closeLabels = {de:"Schließen",en:"Close",fr:"Fermer",ro:"Închide",tr:"Kapat",pl:"Zamknij",ru:"Закрыть",ar:"إغلاق",it:"Chiudi",es:"Cerrar",uk:"Закрити",fa:"بستن",sr:"Zatvori"};
-    close.setAttribute("aria-label", closeLabels[localStorageSafe("ls_lang") || (document.documentElement.lang || "de")] || "Close");
+    close.setAttribute("aria-label", closeLabels[window.LSUI ? window.LSUI.lang() : (localStorageSafe("ls_lang") || "de")] || "Close");
       close.innerHTML = '<img src="img/fluffy/ui-close.webp" alt="">';
     }
     var save = document.getElementById("svSave");

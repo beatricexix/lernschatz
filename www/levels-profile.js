@@ -2120,32 +2120,40 @@
   // =========================================================================
   const SP_ORDER = ["Deutsch", "Mathe", "HSU", "Englisch"];
   let currentGrade = 1;
+  let currentSubj = "Mathe";
+  const SUBJ_SEL_ORDER = ["Mathe", "Deutsch", "Englisch", "HSU"];
   try { const sv = Number(localStorage.getItem("ls_spiele_grade")); if (sv >= 1 && sv <= 4) currentGrade = sv; } catch (_) {}
 
   function spText(k, fb) { try { const o = window.LSSpieleText && window.LSSpieleText(); if (o && o[k]) return o[k]; } catch (_) {} return fb; }
 
   function renderEnhancedGames() {
     try { const sv = Number(localStorage.getItem("ls_spiele_grade")); if (sv >= 1 && sv <= 4) currentGrade = sv; } catch (_) {}
-    const fs = document.getElementById("fGameSubj");
-    if (fs) { fs.innerHTML = ""; fs.style.display = "none"; }
     const e = ext();
     const smap = e.subjects ? { Mathe: e.subjects[0], Deutsch: e.subjects[1], Englisch: e.subjects[2], HSU: e.subjects[3] } : { Mathe: "Mathe", Deutsch: "Deutsch", Englisch: "Englisch", HSU: "HSU" };
     const gradeTxt = (g) => e.grade ? e.grade.replace("{k}", g) : "Klasse " + g;
+    const fs = document.getElementById("fGameSubj");
+    if (fs) {
+      fs.style.display = "";
+      fs.innerHTML = SUBJ_SEL_ORDER.map(function (sj) {
+        return '<button type="button" class="chip ' + (currentSubj === sj ? "active" : "") + '" data-gs="' + sj + '" aria-pressed="' + (currentSubj === sj) + '"><img src="img/fluffy/test-subj-' + sj.toLowerCase() + '.webp" alt=""><span class="ls-chip-lbl">' + esc(smap[sj] || sj) + '</span></button>';
+      }).join("");
+      fs.querySelectorAll("[data-gs]").forEach(function (b) {
+        b.onclick = function () { playSfx("tap", 0.35); currentSubj = b.dataset.gs; renderEnhancedGames(); };
+      });
+    }
     const gr = document.getElementById("fGameGrade");
     if (gr) {
-      gr.className = "filters sp-grades";
+      gr.className = "filters";
       gr.innerHTML = [1, 2, 3, 4].map(function (g) {
-        const lock = !allowed(g);
-        return '<button type="button" class="chip sp-gchip' + (currentGrade === g ? " active" : "") + '" data-gg="' + g + '">' +
-          '<span class="sp-gnum">' + g + '</span><span>' + esc(gradeTxt(g)) + '</span>' +
-          (lock ? '<span class="sp-glock" aria-hidden="true">🔒</span>' : '') + '</button>';
+        return '<button type="button" class="chip ' + (currentGrade === g ? "active" : "") + '" data-gg="' + g + '" aria-pressed="' + (currentGrade === g) + '"><img src="img/fluffy/test-grade-' + g + '.webp" alt=""><span class="ls-chip-lbl">' + esc(gradeTxt(g)) + '</span></button>';
       }).join("");
       gr.querySelectorAll("[data-gg]").forEach(function (b) {
         b.onclick = function () {
           playSfx("tap", 0.35);
           currentGrade = Number(b.dataset.gg);
-          try { localStorage.setItem("ls_spiele_grade", String(currentGrade)); } catch (_) {}
+          try { localStorage.setItem("ls_spiele_grade", String(currentGrade)); localStorage.setItem("ls_free_grade_v1", String(currentGrade)); } catch (_) {}
           renderEnhancedGames();
+          try { window.dispatchEvent(new CustomEvent("lernschatz:gradechange", { detail: { grade: currentGrade } })); } catch (_) {}
           window.scrollTo({ top: 0, behavior: "smooth" });
         };
       });
@@ -2154,7 +2162,7 @@
     const locked = !allowed(currentGrade);
     let out = '';
 
-    SP_ORDER.forEach(function (s) {
+    SP_ORDER.filter(function (s) { return s === currentSubj; }).forEach(function (s) {
       const list = catalogFor(s, currentGrade);
       const key = s.toLowerCase();
       out += '<section class="sp-sec sp-' + key + '"><div class="sp-sec-h"><img src="img/games/subj-' + key + '.webp" alt=""><strong>' + esc(smap[s] || s) + '</strong><span class="sp-count">' + list.length + ' ' + esc(spText("games", "Spiele")) + '</span>' + (locked ? '<span class="sp-seclock">🔒</span>' : '') + '</div><div class="sp-grid">';
@@ -2166,7 +2174,7 @@
         const cardLocked = locked && !isFreeG;
         out += '<div class="card sp-card' + (cardLocked ? " sp-locked" : "") + '">' +
           '<span class="pill sp-pill" data-subj="' + esc(s) + '" data-grade="' + currentGrade + '">' + (lang() === "de" ? esc(s) + ' • Kl.' + currentGrade : esc(smap[s] || s) + ' • ' + esc(gradeTxt(currentGrade))) + '</span>' +
-          (cardLocked ? '<span class="sp-lock" aria-hidden="true"><img src="img/fluffy/ui-padlock.webp" alt="" style="width:26px;height:26px;object-fit:contain"></span>' : (isFreeG ? '<span class="ls-lv-pill" style="background:#dcfce7;color:#14532d">🎁 Gratis • Lv.1</span>' : '<span class="ls-lv-pill">' + esc(tx("lv")) + ' ' + prog.unlocked + '/10 • ⭐' + earnedStars + '</span>')) +
+          (cardLocked ? '<span class="sp-lock" aria-hidden="true"><img src="img/fluffy/ui-padlock.webp" alt="" style="width:26px;height:26px;object-fit:contain"></span>' : (isFreeG ? '<span class="ls-lv-pill" style="background:#dcfce7;color:#14532d">' + (window.LSUI && window.LSUI.lang() !== "de" ? "🎁 " + esc(window.LSUI.t("free")) + " • " + esc(tx("lv")) + " 1" : "🎁 Gratis • Lv.1") + '</span>' : '<span class="ls-lv-pill">' + esc(tx("lv")) + ' ' + prog.unlocked + '/10 • ⭐' + earnedStars + '</span>')) +
           '<img class="sp-ico" src="' + iconPath(s, title) + '" alt="" loading="lazy">' +
           '<strong class="sp-name">' + esc(title) + '</strong>' +
           '<button type="button" class="btn sp-play" data-lvgame="' + esc(s) + '|' + currentGrade + '|' + esc(title) + '">▶ ' + esc(tx("playLv")) + '</button>' +

@@ -75,6 +75,8 @@
     #btnFree{position:sticky;bottom:62px;z-index:20;width:100%;justify-content:center;font-size:1rem;padding:14px;box-shadow:0 4px 12px rgba(0,0,0,.25);margin-top:8px}
     @media (orientation:landscape), (max-height:520px){#btnFree{position:static;bottom:auto;box-shadow:none;margin-top:12px}}
   </style>
+<link rel="icon" type="image/webp" href="img/fluffy/ui-star.webp">
+<script src="ui-i18n.js"></script>
 <script src="billing-account.js"></script>
 </head>
 <body>
@@ -109,8 +111,8 @@
     </div>
 
     <div id="p-wissen" style="display:none" dir="ltr">
-      <div class="wz-head"><h2>💡 Deutsch-Wissen</h2><p>Grammatik zum Nachschlagen für Klasse 1 bis 4. Tippe auf eine Karte, um sie zu öffnen.</p></div>
-      <div class="wz-grades"><button type="button" data-wz-grade="1">Klasse 1</button><button type="button" data-wz-grade="2">Klasse 2</button><button type="button" data-wz-grade="3">Klasse 3</button><button type="button" data-wz-grade="4">Klasse 4</button></div>
+      <div class="filters" id="fWzSubj"></div>
+      <div class="filters" id="fWzGrade"></div>
       <div id="wzBody"></div>
     </div>
 
@@ -126,7 +128,7 @@
 
   <div class="modal" id="mdl">
     <div class="modal-box">
-      <div class="modal-h"><strong id="mdlT">Vorschau</strong><div id="mdlA"></div></div>
+      <div class="modal-h"><strong id="mdlT"></strong><div id="mdlA"></div></div>
       <div class="modal-b" id="mdlB"></div>
     </div>
   </div>
@@ -162,7 +164,8 @@
     try{const g=Number(localStorage.getItem("ls_free_grade_v1")||localStorage.getItem("ls_spiele_grade"));if(g>=1&&g<=4)return g;}catch(_){}
     return 1;
   }
-  let fSub="Mathe", fGr=defaultSheetGrade(), gSub="Alle", tSub="Mathe", tGr=1;
+  function lsSyncGrade(g){g=Number(g);if(!(g>=1&&g<=4))return;try{localStorage.setItem("ls_spiele_grade",String(g));localStorage.setItem("ls_free_grade_v1",String(g));}catch(_){}try{window.dispatchEvent(new CustomEvent("lernschatz:gradechange",{detail:{grade:g}}));}catch(_){}}
+  let fSub="Mathe", fGr=defaultSheetGrade(), gSubjSel="Mathe", tSub="Mathe", tGr=defaultSheetGrade();
 
   function showTab(t){
     ["sheets","games","tests"].forEach(k=>document.getElementById("p-"+k).style.display=k===t?"block":"none");
@@ -170,22 +173,46 @@
   }
   document.addEventListener("click",e=>{ const b=e.target.closest("[data-t]"); if(b) showTab(b.dataset.t); });
 
+  const wsT=(k,v)=>window.LSUI.t(k,v);
+  let wsModalRefresh=null;
+  function wsTitle(w){
+    const ex=(window.LSExt&&window.LSExt())||{},si=["Mathe","Deutsch","Englisch","HSU"].indexOf(w.s);
+    return (si>=0&&ex.subjects&&ex.grade&&ex.grade!=="Klasse {k}"?ex.subjects[si]+" "+ex.grade.replace("{k}",w.g):w.s+" Kl."+w.g)+" — "+w.topic;
+  }
+  function updateWsCloseAndHint(w){
+    const close=document.getElementById("mdlX");
+    if(close)close.setAttribute("aria-label",wsT("close"));
+    const h=document.querySelector("#mdlB > .hint");
+    const si=["Mathe","Deutsch","Englisch","HSU"].indexOf(w.s);
+    if(h&&si>=0&&typeof window.LSt==="function"){
+      const l=window.LSUI.lang();
+      h.dir=l==="ar"||l==="fa"?"rtl":"ltr";
+      h.textContent="💡 "+window.LSt(12+si);
+    }
+  }
   function renderSheets(){
     const fs=document.getElementById("fSubj");
     fs.innerHTML=SUBJS.map(s=>`<button class="chip ${fSub===s?"active":""}" data-fs="${s}" aria-pressed="${fSub===s}"><img src="img/fluffy/test-subj-${s.toLowerCase()}.webp" alt=""><span class="ls-chip-lbl">${s}</span></button>`).join("");
     fs.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{fSub=b.dataset.fs;renderSheets();});
     const fg=document.getElementById("fGrade");
     fg.innerHTML=[1,2,3,4].map(g=>`<button class="chip ${fGr===g?"active":""}" data-fg="${g}" aria-pressed="${fGr===g}"><img src="img/fluffy/test-grade-${g}.webp" alt=""><span class="ls-chip-lbl">Klasse ${g}</span></button>`).join("");
-    fg.querySelectorAll("[data-fg]").forEach(b=>b.onclick=()=>{fGr=Number(b.dataset.fg);renderSheets();});
+    fg.querySelectorAll("[data-fg]").forEach(b=>b.onclick=()=>{fGr=Number(b.dataset.fg);lsSyncGrade(fGr);renderSheets();});
     const list=SHEETS.filter(w=>w.s===fSub&&Number(w.g)===fGr);
     document.getElementById("gSheets").innerHTML=list.map((w,i)=>{
-      return `<div class="card ws-card"><span class="pill" data-subj="${w.s}" data-grade="${w.g}">${w.s} • Kl.${w.g}</span><div class="ws-top"><span class="ws-num">${i+1}</span><strong>${w.topic}</strong></div><div class="ws-actions"><button class="btn btn-s" data-pv="${w.id}">👁 Vorschau</button><button class="btn btn-o" data-sv="${w.id}">✏ Lösen</button><button class="btn btn-p" data-pdf="${w.id}">📄 PDF</button></div></div>`;
+      return `<div class="card ws-card"><span class="pill" data-subj="${w.s}" data-grade="${w.g}">${w.s} • Kl.${w.g}</span><div class="ws-top"><span class="ws-num">${i+1}</span><strong>${w.topic}</strong></div><div class="ws-actions"><button class="btn btn-s" data-pv="${w.id}">👁 ${wsT("preview")}</button><button class="btn btn-o" data-sv="${w.id}">✏ ${wsT("solve")}</button><button class="btn btn-p" data-pdf="${w.id}">📄 ${wsT("pdf")}</button></div></div>`;
     }).join("");
     if(window.LSWorksheetsUI)window.LSWorksheetsUI.cards();
     try{if(typeof window.LS_DECORATE_LOCKS==="function")window.LS_DECORATE_LOCKS();}catch(_){}
   }
 
+  window.addEventListener("lernschatz:langchange",()=>{
+    renderSheets();
+    if(wsModalRefresh&&document.getElementById("mdl").classList.contains("open"))wsModalRefresh();
+  });
   window.LS_RENDER_SHEETS=renderSheets;
+  window.LS_RENDER_TESTS=renderTests;
+  window.addEventListener("lernschatz:gradechange",e=>{const g=Number(e.detail&&e.detail.grade);if(g>=1&&g<=4&&g!==tGr){tGr=g;renderTests();}});
+  window.addEventListener("lernschatz:langchange",()=>{renderTests();});
   window.addEventListener("lernschatz:gradechange",e=>{
     const g=Number(e.detail&&e.detail.grade)||defaultSheetGrade();
     if(g>=1&&g<=4){fGr=g;renderSheets();}
@@ -201,10 +228,16 @@
 
   function openSheet(id){
     const w=SHEETS.find(x=>x.id===id); if(!w) return;
-    document.getElementById("mdlT").dataset.subj=w.s;document.getElementById("mdlT").textContent=(function(w){const ex=(window.LSExt&&window.LSExt())||{},si=["Mathe","Deutsch","Englisch","HSU"].indexOf(w.s);return si>=0&&ex.subjects&&ex.grade&&ex.grade!=="Klasse {k}"?ex.subjects[si]+" "+ex.grade.replace("{k}",w.g):w.s+" Kl."+w.g;})(w)+" — "+w.topic;
+    document.getElementById("mdlT").dataset.subj=w.s;document.getElementById("mdlT").textContent=wsTitle(w);
     document.getElementById("mdlA").innerHTML=`<button class="btn btn-s" id="mdlX">✕</button>`;
-    document.getElementById("mdlB").innerHTML=`<p>Name: ____________ Datum: ________</p><ol>${w.tasks.map(t=>`<li style="margin:14px 0;white-space:pre-line;line-height:1.9">${t.replace(/</g,"&lt;")}</li>`).join("")}</ol>`;
+    document.getElementById("mdlB").innerHTML=`<p id="wsPreviewName">${wsT("name")}: ____________ &nbsp; ${wsT("date")}: ________</p><ol>${w.tasks.map(t=>`<li style="margin:14px 0;white-space:pre-line;line-height:1.9">${t.replace(/</g,"&lt;")}</li>`).join("")}</ol>`;
     if(window.LSWorksheetsUI)window.LSWorksheetsUI.decorateModal(w.s);
+    wsModalRefresh=()=>{
+      document.getElementById("mdlT").textContent=wsTitle(w);
+      const pn=document.getElementById("wsPreviewName");
+      if(pn)pn.textContent=wsT("name")+": ____________   "+wsT("date")+": ________";
+      updateWsCloseAndHint(w);
+    };
     document.getElementById("mdl").classList.add("open");
     document.getElementById("mdlX").onclick=()=>document.getElementById("mdl").classList.remove("open");
   }
@@ -303,7 +336,7 @@
     const w=SHEETS.find(x=>x.id===id); if(!w) return;
     const key="ls_solve_v7_"+w.id; let saved={}; const progressSession=window.LSAccountProgress.session();
     try{ saved=JSON.parse(window.LSAccountProgress.get(key)||"{}")||{}; }catch(_){ saved={}; }
-    document.getElementById("mdlT").dataset.subj="";document.getElementById("mdlT").textContent="✏ Lösen: "+(function(w){const ex=(window.LSExt&&window.LSExt())||{},si=["Mathe","Deutsch","Englisch","HSU"].indexOf(w.s);return si>=0&&ex.subjects&&ex.grade&&ex.grade!=="Klasse {k}"?ex.subjects[si]+" "+ex.grade.replace("{k}",w.g):w.s+" Kl."+w.g;})(w)+" — "+w.topic;
+    document.getElementById("mdlT").dataset.subj="";document.getElementById("mdlT").textContent="✏ "+wsT("solve")+": "+wsTitle(w);
     document.getElementById("mdlA").innerHTML='<button class="btn btn-s" id="mdlX">✕</button>';
     const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     const blocks = (!w.structured) ? buildHsuStructured(w) : w.structured;
@@ -328,7 +361,7 @@
         }
         return '<div class="sv-row">' + prefix + rowBody + '</div>';
       }).join("");
-      return '<div class="sv-block"><div class="sv-block-title">' + (bi + 1) + '. ' + esc(blk.title) + '</div>' + rowsHtml + '</div>';
+      return '<div class="sv-block"><div class="sv-block-title"' + (!w.structured ? ' data-ws-task="' + (bi + 1) + '"' : '') + '>' + (bi + 1) + '. ' + esc(!w.structured ? wsT("task") + " " + (bi + 1) : blk.title) + '</div>' + rowsHtml + '</div>';
     }).join("");
 
     document.getElementById("mdlB").innerHTML =
@@ -336,9 +369,9 @@
       blocksHtml +
       '<div id="svScoreBot" style="display:none" class="sv-score"></div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' +
-        '<button class="btn btn-p" id="svSave">💾 Speichern</button>' +
-        '<button class="btn btn-a" id="svCheck">✅ Prüfen</button>' +
-        '<button class="btn btn-s" id="svClr">↺ Zurücksetzen</button>' +
+        '<button class="btn btn-p" id="svSave">💾 ' + wsT("save") + '</button>' +
+        '<button class="btn btn-a" id="svCheck">✅ ' + wsT("check") + '</button>' +
+        '<button class="btn btn-s" id="svClr">↺ ' + wsT("reset") + '</button>' +
       '</div>';
 
     const saveAll = () => {
@@ -362,9 +395,10 @@
 
     document.getElementById("svSave").onclick = () => {
       const cur = saveAll();
-      toast("💾 Gespeichert! (" + Object.keys(cur).length + " / " + fieldIdx + " ausgefüllt)");
+      toast("💾 " + wsT("saved", { n: Object.keys(cur).length, total: fieldIdx }));
     };
 
+    let lastScore = null;
     document.getElementById("svCheck").onclick = () => {
       saveAll();
       let okCount = 0;
@@ -380,16 +414,17 @@
           if (fb) fb.innerHTML = '<span class="sv-mark-ok">✓</span>';
         } else {
           el.classList.add("sv-bad");
-          if (fb) fb.innerHTML = '<span class="sv-corr">✗ → ' + esc(sp.answer) + '</span>';
+          if (fb) fb.innerHTML = '<span class="sv-corr"' + (!w.structured && sp.type === "open" ? ' data-ws-own="1"' : '') + '>✗ → ' + esc(!w.structured && sp.type === "open" ? wsT("own") : sp.answer) + '</span>';
         }
       });
       const pct = fieldIdx ? Math.round((okCount / fieldIdx) * 100) : 0;
-      const summary = "✅ Ergebnis: " + okCount + " von " + fieldIdx + " richtig (" + pct + " %)";
+      lastScore = { n: okCount, total: fieldIdx, pct: pct };
+      const summary = "✅ " + wsT("result", lastScore);
       ["svScoreTop", "svScoreBot"].forEach(sid => {
         const el = document.getElementById(sid);
         if (el) { el.style.display = "block"; el.textContent = summary; }
       });
-      toast(okCount + "/" + fieldIdx + " richtig");
+      toast(wsT("correct", { n: okCount, total: fieldIdx }));
     };
 
     document.getElementById("svClr").onclick = () => {
@@ -397,9 +432,22 @@
       document.querySelectorAll("#mdlB .sv-fb").forEach(el => { el.innerHTML = ""; });
       ["svScoreTop", "svScoreBot"].forEach(sid => { const el = document.getElementById(sid); if (el) el.style.display = "none"; });
       try { window.LSAccountProgress.remove(key); } catch (_) {}
-      toast("Eingaben zurückgesetzt");
+      lastScore = null;
+      toast(wsT("cleared"));
     };
 
+    wsModalRefresh = () => {
+      document.getElementById("mdlT").textContent = "✏ " + wsT("solve") + ": " + wsTitle(w);
+      const labels = { svSave: "💾 " + wsT("save"), svCheck: "✅ " + wsT("check"), svClr: "↺ " + wsT("reset") };
+      Object.keys(labels).forEach(k => { const b = document.getElementById(k); if (b) b.textContent = labels[k]; });
+      document.querySelectorAll("#mdlB [data-ws-task]").forEach(el => { el.textContent = el.dataset.wsTask + ". " + wsT("task") + " " + el.dataset.wsTask; });
+      document.querySelectorAll("#mdlB [data-ws-own]").forEach(el => { el.textContent = "✗ → " + wsT("own"); });
+      if (lastScore) ["svScoreTop", "svScoreBot"].forEach(sid => {
+        const el = document.getElementById(sid);
+        if (el) el.textContent = "✅ " + wsT("result", lastScore);
+      });
+      updateWsCloseAndHint(w);
+    };
     if(window.LSWorksheetsUI)window.LSWorksheetsUI.decorateModal(w.s);
     document.getElementById("mdl").classList.add("open");
     document.getElementById("mdlX").onclick = () => document.getElementById("mdl").classList.remove("open");
@@ -408,8 +456,9 @@
   function dlPdf(id){
     const w=SHEETS.find(x=>x.id===id); if(!w) return;
     const fileName=w.id+".pdf";
-    const title=w.s+" Kl."+w.g+" — "+w.topic;
-    const subtitle="Klasse "+w.g;
+    const localizedPdf=window.LSUI.lang()!=="de";
+    const title=localizedPdf?wsTitle(w):w.s+" Kl."+w.g+" — "+w.topic;
+    const subtitle=localizedPdf&&window.LSExt&&window.LSExt().grade?window.LSExt().grade.replace("{k}",w.g):"Klasse "+w.g;
     try{
       if(window.LernSchatzBilling && typeof window.LernSchatzBilling.savePdf==="function"){
         window.LernSchatzBilling.savePdf(fileName, title, subtitle, JSON.stringify(w.tasks)); toast("📄 "+fileName); return;
@@ -417,7 +466,7 @@
     }catch(_){}
     const txt="LernSchatz - "+w.s+" Kl."+w.g+" - "+w.topic+"\n\n"+w.tasks.map((t,i)=>(i+1)+". "+t).join("\n");
     const b=new Blob([txt],{type:"text/plain;charset=utf-8"}); const u=URL.createObjectURL(b);
-    const a=document.createElement("a"); a.href=u; a.download=w.id+".txt"; a.click(); URL.revokeObjectURL(u);
+    const a=document.createElement("a"); a.href=u; a.download=w.id+".txt"; a.click(); setTimeout(()=>URL.revokeObjectURL(u),1000); toast("📄 "+w.id+".txt");
   }
 
   const DG={
@@ -700,21 +749,23 @@
   function spEsc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   let spGradeLoaded = false;
   function renderGames(){
-    if(!spGradeLoaded){ spGradeLoaded = true; try { const v = Number(localStorage.getItem("ls_spiele_grade")); if (v>=1 && v<=4) gGr = v; } catch(_){} }
-    const fs=document.getElementById("fGameSubj"); if(fs){ fs.innerHTML=""; fs.style.display="none"; }
+    spGradeLoaded = true; try { const v = Number(localStorage.getItem("ls_spiele_grade") || localStorage.getItem("ls_free_grade_v1")); if (v>=1 && v<=4) gGr = v; } catch(_){}
     const ext=(window.LSExt && window.LSExt())||null;
     const smap=ext&&ext.subjects?{Mathe:ext.subjects[0],Deutsch:ext.subjects[1],Englisch:ext.subjects[2],HSU:ext.subjects[3]}:{Mathe:"Mathe",Deutsch:"Deutsch",Englisch:"Englisch",HSU:"HSU"};
+    const fs=document.getElementById("fGameSubj");
+    if(fs){
+      fs.style.display="";
+      fs.innerHTML=SUBJS.map(s=>'<button type="button" class="chip '+(gSubjSel===s?"active":"")+'" data-gs="'+s+'" aria-pressed="'+(gSubjSel===s)+'"><img src="img/fluffy/test-subj-'+s.toLowerCase()+'.webp" alt=""><span class="ls-chip-lbl">'+spEsc(smap[s]||s)+'</span></button>').join("");
+      fs.querySelectorAll("[data-gs]").forEach(b=>b.onclick=()=>{ gSubjSel=b.dataset.gs; renderGames(); });
+    }
     const gradeTxt=(g)=> ext && ext.grade ? ext.grade.replace("{k}", g) : "Klasse " + g;
     const gr=document.getElementById("fGameGrade");
-    gr.className="filters sp-grades";
-    gr.innerHTML=[1,2,3,4].map(g=>{
-      const lock = !allowed(g);
-      return '<button type="button" class="chip sp-gchip'+(gGr===g?" active":"")+'" data-gg="'+g+'"><span class="sp-gnum">'+g+'</span><span>'+spEsc(gradeTxt(g))+'</span>'+(lock?'<span class="sp-glock" aria-hidden="true">🔒</span>':'')+'</button>';
-    }).join("");
-    gr.querySelectorAll("[data-gg]").forEach(b=>b.onclick=()=>{ gGr=Number(b.dataset.gg); try{ localStorage.setItem("ls_spiele_grade", String(gGr)); }catch(_){} renderGames(); window.scrollTo({top:0,behavior:"smooth"}); });
+    gr.className="filters";
+    gr.innerHTML=[1,2,3,4].map(g=>'<button type="button" class="chip '+(gGr===g?"active":"")+'" data-gg="'+g+'" aria-pressed="'+(gGr===g)+'"><img src="img/fluffy/test-grade-'+g+'.webp" alt=""><span class="ls-chip-lbl">'+spEsc(gradeTxt(g))+'</span></button>').join("");
+    gr.querySelectorAll("[data-gg]").forEach(b=>b.onclick=()=>{ gGr=Number(b.dataset.gg); lsSyncGrade(gGr); renderGames(); window.scrollTo({top:0,behavior:"smooth"}); });
     const locked = !allowed(gGr);
     let out = '';
-    SP_ORDER.filter(s=>SUBJS.includes(s)).forEach(s=>{
+    SP_ORDER.filter(s=>SUBJS.includes(s)&&s===gSubjSel).forEach(s=>{
       const list = gamesFor(s, gGr);
       const key = s.toLowerCase();
       out += '<section class="sp-sec sp-'+key+'"><div class="sp-sec-h"><img src="img/games/subj-'+key+'.webp" alt=""><strong>'+spEsc(smap[s]||s)+'</strong><span class="sp-count">'+list.length+' '+spEsc(spText("games","Spiele"))+'</span>'+(locked?'<span class="sp-seclock">🔒</span>':'')+'</div><div class="sp-grid">';
@@ -813,7 +864,8 @@
     fs.innerHTML=SUBJS.map(s=>`<button class="chip ${tSub===s?"active":""}" data-ts="${s}"><img src="img/fluffy/test-subj-${s.toLowerCase()}.webp" alt=""><span class="ls-chip-lbl">${s}</span></button>`).join("");
     fg.innerHTML=[1,2,3,4].map(g=>`<button class="chip ${tGr===g?"active":""}" data-tg="${g}"><img src="img/fluffy/test-grade-${g}.webp" alt=""><span class="ls-chip-lbl">Klasse ${g}</span></button>`).join("");
     fs.querySelectorAll("[data-ts]").forEach(b=>b.onclick=()=>{tSub=b.dataset.ts;renderTests();});
-    fg.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{tGr=Number(b.dataset.tg);renderTests();});
+    fs.querySelectorAll("[data-ts]").forEach(b=>b.setAttribute("aria-pressed", String(tSub===b.dataset.ts)));
+    fg.querySelectorAll("[data-tg]").forEach(b=>b.onclick=()=>{tGr=Number(b.dataset.tg);lsSyncGrade(tGr);renderTests();});
     const list=TESTS[tSub][String(tGr)]||[];
     document.getElementById("gTests").innerHTML=list.map(t=>`<div class="card"><span class="pill" data-subj="${tSub}" data-grade="${tGr}">${tSub} • Kl.${tGr}</span><strong>${t.title}</strong><button class="btn btn-p" data-tid="${t.id}"><img class="ls-btn-ico" src="img/fluffy/ui-start.webp" alt=""><span>${stLbl}</span></button></div>`).join("");
     try{ if(typeof window.LS_DECORATE_LOCKS==="function") window.LS_DECORATE_LOCKS(); }catch(_){}
@@ -1205,5 +1257,25 @@ sr|Srpski|Početna|Radni listovi|Igre|Testovi|Pretplata za vaš razred|mesec|Rad
 <script src="v14-polish.js"></script>
 <script src="home-scene.js"></script>
 <link rel="stylesheet" href="home-scene.css">
+
+<style id="ls-unified-selector-css">
+/* Unified 2-row Subject + Grade selector (same look as Worksheets) on Games, Tests, Knowledge */
+#fGameSubj,#fGameGrade,#fTestSubj,#fTestGrade,#fWzSubj,#fWzGrade{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;margin:0!important;flex-wrap:nowrap}
+#fGameSubj,#fTestSubj,#fWzSubj{background:linear-gradient(145deg,rgba(255,255,255,.95),#fff7ed);border:2px solid #fff;border-radius:26px 26px 0 0;padding:12px 10px 8px;box-shadow:0 -2px 0 rgba(255,255,255,.7)}
+#fGameGrade,#fTestGrade,#fWzGrade{background:linear-gradient(180deg,#fffaf5,#eff6ff);border:2px solid #fff;border-top:0;border-radius:0 0 26px 26px;padding:6px 10px 12px;margin-bottom:16px!important;box-shadow:0 5px 0 rgba(148,163,184,.28),0 10px 22px rgba(15,23,42,.08)}
+#fGameSubj .chip,#fGameGrade .chip,#fTestSubj .chip,#fTestGrade .chip,#fWzSubj .chip,#fWzGrade .chip{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px!important;min-width:0;min-height:0;padding:8px 3px 7px!important;border-radius:20px!important;font-family:inherit;font-size:.76rem!important;line-height:1.2;font-weight:800;text-align:center;overflow-wrap:anywhere;white-space:normal;background:linear-gradient(180deg,#fff,#f1f5f9)!important;border:2px solid #e8edf3!important;color:#334155!important;box-shadow:0 4px 0 #d5dee8,inset 0 2px 0 #fff!important;cursor:pointer;transition:transform .16s ease,box-shadow .16s ease}
+#fGameSubj .chip img,#fGameSubj .chip .ls-life,#fTestSubj .chip img,#fTestSubj .chip .ls-life,#fWzSubj .chip img,#fWzSubj .chip .ls-life{width:48px!important;height:48px!important;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 3px 3px rgba(15,23,42,.16))}
+#fGameGrade .chip img,#fGameGrade .chip .ls-life,#fTestGrade .chip img,#fTestGrade .chip .ls-life,#fWzGrade .chip img,#fWzGrade .chip .ls-life{width:36px!important;height:36px!important;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 3px 3px rgba(15,23,42,.16))}
+#fGameSubj .chip img,#fGameGrade .chip img,#fTestSubj .chip img,#fTestGrade .chip img,#fWzSubj .chip img,#fWzGrade .chip img{pointer-events:none}
+#fGameSubj .chip .ls-life,#fGameGrade .chip .ls-life,#fTestSubj .chip .ls-life,#fTestGrade .chip .ls-life,#fWzSubj .chip .ls-life,#fWzGrade .chip .ls-life{filter:none}
+#fGameSubj .chip.active,#fGameGrade .chip.active,#fTestSubj .chip.active,#fTestGrade .chip.active,#fWzSubj .chip.active,#fWzGrade .chip.active{background:linear-gradient(160deg,#14b8a6,#0f766e)!important;border-color:#0d9488!important;color:#fff!important;box-shadow:0 4px 0 #115e59,inset 0 2px 0 rgba(255,255,255,.35)!important}
+#fGameSubj .chip:active,#fGameGrade .chip:active,#fTestSubj .chip:active,#fTestGrade .chip:active,#fWzSubj .chip:active,#fWzGrade .chip:active{transform:translateY(2px)}
+#fGameSubj .ls-chip-lbl,#fGameGrade .ls-chip-lbl,#fTestSubj .ls-chip-lbl,#fTestGrade .ls-chip-lbl,#fWzSubj .ls-chip-lbl,#fWzGrade .ls-chip-lbl,#fSubj .ls-chip-lbl,#fGrade .ls-chip-lbl{display:block;max-width:100%;overflow-wrap:anywhere;hyphens:auto}
+#p-games,#p-tests,#p-wissen{padding-top:4px}
+#p-wissen .wz-empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;background:#fff;border:2px solid #fff;border-radius:20px;padding:22px 16px;box-shadow:0 4px 0 rgba(148,163,184,.25);color:#334155;font-weight:700}
+#p-wissen .wz-empty img{width:64px;height:64px;object-fit:contain}
+#p-wissen .wz-empty p{margin:0;line-height:1.45}
+@media(min-width:768px){#fGameSubj .chip,#fGameGrade .chip,#fTestSubj .chip,#fTestGrade .chip,#fWzSubj .chip,#fWzGrade .chip{font-size:.9rem!important}}
+</style>
 </body>
 </html>

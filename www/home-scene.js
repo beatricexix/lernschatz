@@ -63,9 +63,26 @@
     }
   }
 
+  var lastNativeHome = null;
+  function syncNativeBottom(home) {
+    var bridge = window.LernSchatzHomeScene;
+    if (!bridge) return;
+    try {
+      var inset = home ? (Number(bridge.getBottomInset()) || 0) : 0;
+      document.body.style.setProperty("--ls-home-bottom-inset", inset + "px");
+      document.body.classList.toggle("ls-home-edge", home);
+      if (lastNativeHome !== home) {
+        bridge.setHomeVisible(home);
+        lastNativeHome = home;
+      }
+    } catch (_) {}
+  }
+
   function sync() {
     arrangeHeader();
-    document.body.classList.toggle("ls-scene-home", isHomeVisible());
+    var home = isHomeVisible();
+    document.body.classList.toggle("ls-scene-home", home);
+    syncNativeBottom(home);
   }
 
   function init() {
@@ -74,6 +91,8 @@
     document.addEventListener("click", function () { setTimeout(sync, 0); setTimeout(sync, 80); }, true);
     window.addEventListener("popstate", function () { setTimeout(sync, 0); });
     window.addEventListener("lernschatz:langchange", function () { setTimeout(sync, 0); });
+    window.addEventListener("lernschatz:insets", sync);
+    window.addEventListener("resize", function () { setTimeout(sync, 0); });
     var ph = document.getElementById("p-home");
     if (ph && window.MutationObserver) {
       new MutationObserver(function () { sync(); }).observe(ph, { attributes: true, attributeFilter: ["style", "class"] });

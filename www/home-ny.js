@@ -608,7 +608,7 @@
         '</div>' +
         '<button type="button" class="ls-cont-btn" id="lsContBtn"></button>' +
       '</section>' +
-      '<section class="ls-tiles" aria-label="Menü">' +
+      '<section class="ls-tiles" aria-label="' + esc(window.LSUI ? window.LSUI.t("menu") : "Menü") + '">' +
         '<button type="button" class="ls-tile ls-t-free" data-htile="free"><img src="img/home/free.webp" alt=""><strong id="lsTileT_free"></strong><span id="lsTileS_free"></span></button>' +
         '<button type="button" class="ls-tile ls-t-abo" data-htile="abo"><img src="img/home/abo.webp" alt=""><strong id="lsTileT_abo"></strong><span id="lsTileS_abo"></span></button>' +
         '<button type="button" class="ls-tile ls-t-rem" data-htile="rem"><img src="img/home/reminder.webp" alt=""><strong id="lsTileT_rem"></strong><span id="lsTileS_rem"></span></button>' +

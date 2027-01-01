@@ -20,7 +20,7 @@
   };
 
   function lang() {
-    try { return (window.LernSchatzI18n && window.LernSchatzI18n.getLang()) || localStorage.getItem("lernschatz_lang") || "de"; } catch (_) { return "de"; }
+    try { return window.LSUI ? window.LSUI.lang() : (localStorage.getItem("ls_lang") || "de"); } catch (_) { return "de"; }
   }
   function t(k) {
     var l = lang();
@@ -325,4 +325,6 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", injectCss); else injectCss();
   window.LSTestPopup = { open: open, close: close, isOpen: isOpen, t: t, startLabel: startLabel };
+  // Tests are initially rendered before this script loads.
+  if (typeof window.LS_RENDER_TESTS === "function") window.LS_RENDER_TESTS();
 })();

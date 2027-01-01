@@ -86,6 +86,57 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
         INAPP_MAP.put("inapp_klasse_4", 4);
     }
 
+    // On Home, let the animated background continue behind the system navigation area.
+    // The web menu keeps its icons above that area.
+    private boolean homeBottomExtended = false;
+    private volatile int homeInsetLeft = 0;
+    private volatile int homeInsetTop = 0;
+    private volatile int homeInsetRight = 0;
+    private volatile int homeInsetBottom = 0;
+
+    private void applyHomeInsets() {
+        View content = findViewById(android.R.id.content);
+        if (content != null) {
+            content.setPadding(homeInsetLeft, homeInsetTop, homeInsetRight,
+                    homeBottomExtended ? 0 : homeInsetBottom);
+        }
+    }
+
+    public class HomeSceneBridge {
+        private boolean saved = false;
+        private boolean previousContrast = true;
+        private int previousColor = Color.TRANSPARENT;
+
+        @JavascriptInterface
+        public float getBottomInset() {
+            return homeInsetBottom / getResources().getDisplayMetrics().density;
+        }
+
+        @JavascriptInterface
+        public void setHomeVisible(final boolean home) {
+            runOnUiThread(() -> {
+                if (destroyed || homeBottomExtended == home) return;
+                homeBottomExtended = home;
+                applyHomeInsets();
+                if (Build.VERSION.SDK_INT >= 29) {
+                    if (home) {
+                        if (!saved) {
+                            previousContrast = getWindow().isNavigationBarContrastEnforced();
+                            previousColor = getWindow().getNavigationBarColor();
+                            saved = true;
+                        }
+                        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+                        getWindow().setNavigationBarContrastEnforced(false);
+                    } else if (saved) {
+                        getWindow().setNavigationBarColor(previousColor);
+                        getWindow().setNavigationBarContrastEnforced(previousContrast);
+                        saved = false;
+                    }
+                }
+            });
+        }
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -111,7 +162,16 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
                 Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
                 );
-                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                int previousBottom = homeInsetBottom;
+                homeInsetLeft = bars.left;
+                homeInsetTop = bars.top;
+                homeInsetRight = bars.right;
+                homeInsetBottom = bars.bottom;
+                v.setPadding(bars.left, bars.top, bars.right, homeBottomExtended ? 0 : bars.bottom);
+                if (previousBottom != bars.bottom && getBridge() != null && getBridge().getWebView() != null) {
+                    getBridge().getWebView().evaluateJavascript(
+                        "(function(){try{window.dispatchEvent(new Event('lernschatz:insets'));}catch(e){}})()", null);
+                }
                 return WindowInsetsCompat.CONSUMED;
             });
             ViewCompat.requestApplyInsets(content);
@@ -156,6 +216,7 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
             .build();
 
         if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().addJavascriptInterface(new HomeSceneBridge(), "LernSchatzHomeScene");
             getBridge().getWebView().addJavascriptInterface(new BillingBridge(), "LernSchatzBilling");
             authBridge = new GoogleAuthBridge(this);
             getBridge().getWebView().addJavascriptInterface(authBridge, "LernSchatzAuth");

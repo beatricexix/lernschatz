@@ -27,7 +27,7 @@
   };
 
   function lang() {
-    try { return (window.LernSchatzI18n && window.LernSchatzI18n.getLang()) || localStorage.getItem("lernschatz_lang") || "de"; } catch (_) { return "de"; }
+    try { return window.LSUI ? window.LSUI.lang() : (localStorage.getItem("ls_lang") || "de"); } catch (_) { return "de"; }
   }
   function txt(i) {
     var l = lang();
@@ -590,7 +590,7 @@
     }
     var pb = document.getElementById("lsMonstersProfBtn");
     if (pb) {
-      pb.innerHTML = '<img src="' + src + '" alt=""><span>' + txt(0) + ': ' + (enabled ? 'ON' : 'OFF') + '</span>';
+      pb.innerHTML = '<img src="' + src + '" alt=""><span>' + txt(0) + ': ' + (window.LSUI ? window.LSUI.t(enabled ? 'on' : 'off') : (enabled ? 'ON' : 'OFF')) + '</span>';
       pb.setAttribute("aria-label", txt(0) + ": " + label);
       pb.setAttribute("aria-pressed", enabled ? "true" : "false");
     }

@@ -304,6 +304,43 @@
   var LABELS = { de: "Wissen", en: "Knowledge", fr: "Savoir", ro: "Cunoștințe", tr: "Bilgi", pl: "Wiedza", ru: "Знания", ar: "المعرفة", it: "Sapere", es: "Saber", uk: "Знання", fa: "دانش", sr: "Znanje" };
 
   var grade = 1;
+  try { var gv = Number(localStorage.getItem("ls_spiele_grade") || localStorage.getItem("ls_free_grade_v1")); if (gv >= 1 && gv <= 4) grade = gv; } catch (_) {}
+  var SUBJ_ORDER = ["Mathe", "Deutsch", "Englisch", "HSU"];
+  var subj = "Deutsch";
+  /* Knowledge currently holds German grammar only; other subjects show a friendly note. */
+  var EMPTY = {
+    de: "Für {s} gibt es hier noch keine Wissens-Karten. Wähle Deutsch, um die Grammatik nachzuschlagen.",
+    en: "There are no Knowledge cards for {s} yet. Choose German to look up grammar.",
+    fr: "Pas encore de fiches Savoir pour {s}. Choisis Allemand pour consulter la grammaire.",
+    ro: "Încă nu există fișe de cunoștințe pentru {s}. Alege Germana pentru a consulta gramatica.",
+    tr: "{s} için henüz bilgi kartı yok. Dil bilgisini görmek için Almanca seç.",
+    pl: "Nie ma jeszcze kart wiedzy dla {s}. Wybierz Niemiecki, aby sprawdzić gramatykę.",
+    ru: "Для предмета «{s}» пока нет карточек знаний. Выбери Немецкий, чтобы открыть грамматику.",
+    ar: "لا توجد بطاقات معرفة لمادة {s} بعد. اختر الألمانية للاطلاع على القواعد.",
+    it: "Non ci sono ancora schede Sapere per {s}. Scegli Tedesco per consultare la grammatica.",
+    es: "Todavía no hay tarjetas de Saber para {s}. Elige Alemán para consultar la gramática.",
+    uk: "Для предмета «{s}» поки немає карток знань. Обери Німецьку, щоб переглянути граматику.",
+    fa: "هنوز کارت دانشی برای {s} وجود ندارد. برای دیدن دستور زبان، آلمانی را انتخاب کن.",
+    sr: "Još nema kartica znanja za {s}. Izaberi Nemački da pogledaš gramatiku."
+  };
+  function extObj() { try { return (window.LSExt && window.LSExt()) || {}; } catch (_) { return {}; } }
+  function subjLabel(sj) { var i = SUBJ_ORDER.indexOf(sj); var e = extObj(); return (i >= 0 && e.subjects && e.subjects[i]) ? e.subjects[i] : sj; }
+  function gradeLabel(g) { var e = extObj(); return e.grade ? e.grade.replace("{k}", g) : "Klasse " + g; }
+  function escAttr(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
+  function renderSelector() {
+    var fs = document.getElementById("fWzSubj");
+    var fg = document.getElementById("fWzGrade");
+    if (fs) fs.innerHTML = SUBJ_ORDER.map(function (sj) {
+      return '<button type="button" class="chip ' + (subj === sj ? "active" : "") + '" data-ws="' + sj + '" aria-pressed="' + (subj === sj) + '"><img src="img/fluffy/test-subj-' + sj.toLowerCase() + '.webp" alt=""><span class="ls-chip-lbl">' + escAttr(subjLabel(sj)) + "</span></button>";
+    }).join("");
+    if (fg) fg.innerHTML = [1, 2, 3, 4].map(function (g) {
+      return '<button type="button" class="chip ' + (grade === g ? "active" : "") + '" data-wg="' + g + '" aria-pressed="' + (grade === g) + '"><img src="img/fluffy/test-grade-' + g + '.webp" alt=""><span class="ls-chip-lbl">' + escAttr(gradeLabel(g)) + "</span></button>";
+    }).join("");
+  }
+  function syncGrade(g) {
+    try { localStorage.setItem("ls_spiele_grade", String(g)); localStorage.setItem("ls_free_grade_v1", String(g)); } catch (_) {}
+    try { window.dispatchEvent(new CustomEvent("lernschatz:gradechange", { detail: { grade: g } })); } catch (_) {}
+  }
 
   function lang() {
     var l = "de";
@@ -323,9 +360,11 @@
     var root = document.getElementById("wzBody");
     if (!root) return;
     var d = DATA[grade];
-    document.querySelectorAll("#p-wissen .wz-grades button").forEach(function (b) {
-      b.classList.toggle("on", Number(b.dataset.wzGrade) === grade);
-    });
+    renderSelector();
+    if (subj !== "Deutsch") {
+      root.innerHTML = '<div class="wz-empty"><img src="img/fluffy/test-subj-' + subj.toLowerCase() + '.webp" alt=""><p>' + escAttr((EMPTY[lang()] || EMPTY.de).replace("{s}", subjLabel(subj))) + "</p></div>";
+      return;
+    }
     var h = '<div class="wz-sum"><h3>Klasse ' + grade + ' – Zusammenfassung</h3><table><thead><tr><th>Wortart / Thema</th><th>Frage</th><th>Beispiel</th></tr></thead><tbody>';
     d.sum.forEach(function (r) { h += "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + ex(r[2]) + "</td></tr>"; });
     h += "</tbody></table></div>";
@@ -356,10 +395,16 @@
     document.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-t]");
       if (b) show(b.dataset.t === "wissen");
-      var g = e.target.closest && e.target.closest("[data-wz-grade]");
-      if (g) { grade = Number(g.dataset.wzGrade); render(); }
+      var sb = e.target.closest && e.target.closest("#fWzSubj [data-ws]");
+      if (sb) { subj = sb.dataset.ws; render(); return; }
+      var g = e.target.closest && e.target.closest("#fWzGrade [data-wg]");
+      if (g) { grade = Number(g.dataset.wg); render(); syncGrade(grade); }
     });
-    window.addEventListener("lernschatz:langchange", label);
+    window.addEventListener("lernschatz:langchange", function () { label(); render(); });
+    window.addEventListener("lernschatz:gradechange", function (ev) {
+      var g = Number(ev.detail && ev.detail.grade);
+      if (g >= 1 && g <= 4 && g !== grade) { grade = g; render(); }
+    });
     var sel = document.getElementById("lang");
     if (sel) sel.addEventListener("change", function () { setTimeout(label, 0); });
   }
