@@ -1,0 +1,309 @@
+/* LernSchatz Home "colorful knitted town" scene redesign.
+   Only applies while body.ls-scene-home is set (Home tab visible). Other tabs are untouched. */
+
+/* ---------- Scene background (Home only) ---------- */
+html body.ls-scene-home, html body.ls-scene-home.ny-theme{
+  background-color:#b9d8f2 !important;
+  background-image:url("img/home-bg.jpg") !important;
+  background-size:cover !important;
+  background-position:center top !important;
+  background-repeat:no-repeat !important;
+  background-attachment:fixed !important;
+}
+body.ls-scene-home .wrap,
+body.ls-scene-home #p-home,
+body.ls-scene-home #lsHomeShell,
+body.ls-scene-home #lsHomeScroll{background:transparent !important}
+body.ls-scene-home .wrap{margin-top:0;padding:0 10px}
+body.ls-scene-home #lsHomeScroll{padding-bottom:150px !important}
+
+/* ---------- Top bar floating over the sky ---------- */
+html body.ls-scene-home header, html body.ls-scene-home.ny-theme header{
+  position:relative !important;
+  background:linear-gradient(180deg,rgba(226,240,252,.92) 0%,rgba(226,240,252,.72) 62%,rgba(226,240,252,0) 100%) !important;
+  box-shadow:none !important;
+  color:#0f172a !important;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 14px 18px !important;
+  overflow:visible !important;
+}
+body.ls-scene-home header::after{display:none !important}
+body.ls-scene-home header .hdr{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center;
+  column-gap:8px;
+  row-gap:0;
+  flex-wrap:nowrap !important;
+}
+body.ls-scene-home .ls-scene-left{grid-column:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+body.ls-scene-home header .badges{grid-column:3;display:flex;align-items:center;gap:6px;flex-wrap:nowrap !important}
+body.ls-scene-home header .hdr > .ls-lang-bar{grid-column:2}
+
+/* legal links moved into the header (same <a> elements, same handlers) */
+body.ls-scene-home #legalFooter{
+  order:-1;
+  margin:0 !important;
+  text-align:start !important;
+  font-size:.95rem !important;
+  font-weight:800;
+  color:#0f172a !important;
+  line-height:1.2;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+body.ls-scene-home #legalFooter a{
+  color:#0f172a !important;
+  font-weight:800 !important;
+  text-decoration:none !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.7);
+}
+body.ls-scene-home header .hdr strong{
+  display:inline-flex;align-items:center;align-self:flex-start;
+  font-size:1.02rem;font-weight:800;color:#334155;
+  white-space:nowrap;
+  text-shadow:0 1px 0 rgba(255,255,255,.75);
+}
+body.ls-scene-home header .hdr strong .ls-hdr-ico{width:22px;height:22px}
+
+/* language pill */
+body.ls-scene-home header .ls-lang-bar{
+  display:inline-flex !important;align-items:center;gap:4px;
+  margin:0 !important;
+  padding:0 6px 0 10px !important;
+  min-height:42px;
+  border-radius:999px !important;
+  background:rgba(255,255,255,.9) !important;
+  border:1.5px solid rgba(255,255,255,.95) !important;
+  box-shadow:0 3px 10px rgba(15,23,42,.14) !important;
+}
+body.ls-scene-home header .ls-lang-bar label{display:inline-flex;align-items:center;gap:2px;margin:0}
+body.ls-scene-home header .ls-lang-bar label strong{
+  font-size:1.05rem;line-height:1;color:#0f172a;
+}
+body.ls-scene-home header .ls-lang-bar #langLabel{display:none}
+body.ls-scene-home header .ls-lang-bar select{
+  appearance:auto;
+  max-width:118px;
+  font-size:.95rem !important;
+  font-weight:800 !important;
+  color:#0f172a;
+  padding:6px 4px !important;
+  border:none !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+/* seasonal 2027 badge: keep it, but make it fit the light sky header */
+body.ls-scene-home #lsNyHdrBadge{box-shadow:0 2px 0 #b45309,0 3px 8px rgba(0,0,0,.15)}
+
+/* avatar */
+body.ls-scene-home #lsHdrAvatar{filter:drop-shadow(0 3px 5px rgba(15,23,42,.22))}
+body.ls-scene-home #lsHdrAvatar .ls-hav-lv{color:#14532d !important}
+
+/* ---------- Home content ---------- */
+body.ls-scene-home #lsHomeV10{gap:10px !important;padding-bottom:0 !important}
+
+/* seasonal banner: slim translucent pill so the sky stays airy */
+body.ls-scene-home .ls-ny-banner{
+  padding:6px 14px !important;
+  border-radius:999px;
+  background:linear-gradient(135deg,rgba(30,27,75,.82),rgba(67,56,202,.78) 52%,rgba(190,24,93,.78)) !important;
+  box-shadow:0 3px 10px rgba(30,27,75,.22) !important;
+}
+body.ls-scene-home .ls-ny-banner strong{font-size:.92rem}
+body.ls-scene-home .ls-ny-banner span{font-size:.74rem}
+body.ls-scene-home .ls-ny-spark{font-size:1.1rem}
+
+/* 4 floating icons in one row, no card boxes */
+body.ls-scene-home .ls-tiles{
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:4px !important;
+  margin-top:6px !important;
+  row-gap:4px !important;
+}
+body.ls-scene-home .ls-tile{
+  background:transparent !important;
+  box-shadow:none !important;
+  border-radius:18px;
+  padding:86px 1px 2px !important;
+  gap:2px !important;
+  justify-content:flex-start;
+}
+body.ls-scene-home .ls-tile > .ls-life,
+body.ls-scene-home .ls-tile > img{
+  position:absolute !important;
+  left:50% !important;top:0 !important;
+  width:80px !important;height:80px !important;
+  margin-left:-40px !important;
+  object-fit:contain;
+  filter:drop-shadow(0 6px 7px rgba(15,23,42,.28));
+}
+body.ls-scene-home .ls-tile > .ls-life > img,
+body.ls-scene-home .ls-tile .ls-life-layer{width:80px !important;height:80px !important}
+body.ls-scene-home .ls-tile strong{
+  font-size:.86rem !important;
+  line-height:1.12 !important;
+  font-weight:900 !important;
+  color:#0b1220 !important;
+  text-shadow:0 1px 0 rgba(255,255,255,.95),0 0 6px rgba(255,255,255,.95),0 0 12px rgba(255,255,255,.85);
+  overflow-wrap:anywhere;
+  hyphens:auto;
+}
+body.ls-scene-home .ls-tile > span:not(.ls-life){display:none !important}
+
+/* greeting + grades: compact frosted strip (kept functional, IDs unchanged) */
+body.ls-scene-home .ls-hero3d{
+  margin-top:4px;
+  padding:8px 10px 9px !important;
+  border-radius:20px !important;
+  color:#0f172a !important;
+  background:rgba(255,255,255,.62) !important;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.75);
+  box-shadow:0 4px 14px rgba(15,23,42,.12) !important;
+}
+body.ls-scene-home .ls-hero3d h2{font-size:1rem !important;color:#0f3f3a;text-align:center}
+body.ls-scene-home .ls-hero3d p{display:none !important}
+body.ls-scene-home .ls-hgrades{gap:6px !important;margin-top:6px}
+body.ls-scene-home .ls-hg{
+  flex-direction:row;gap:5px;
+  padding:6px 2px !important;
+  border-radius:14px !important;
+  background:rgba(255,255,255,.92) !important;
+  box-shadow:0 2px 0 rgba(15,23,42,.18) !important;
+  font-size:.74rem !important;
+}
+body.ls-scene-home .ls-hg b{font-size:.98rem !important}
+body.ls-scene-home .ls-hg.active{
+  background:linear-gradient(180deg,#fef08a,#f59e0b) !important;
+  box-shadow:0 2px 0 #b45309 !important;
+}
+
+/* continue learning: slim frosted pill */
+body.ls-scene-home .ls-cont3d{
+  padding:6px 8px 6px 10px !important;
+  border-radius:999px !important;
+  gap:8px !important;
+  background:rgba(255,255,255,.7) !important;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.8) !important;
+  box-shadow:0 4px 14px rgba(15,23,42,.12) !important;
+}
+body.ls-scene-home .ls-cont-l{gap:8px !important}
+body.ls-scene-home .ls-cont-l > img,
+body.ls-scene-home .ls-cont-l > .ls-life,
+body.ls-scene-home .ls-cont-l > .ls-life > img{width:38px !important;height:38px !important}
+body.ls-scene-home #lsContS img.ls-plush-star{width:15px !important;height:15px !important;vertical-align:-2px}
+body.ls-scene-home .ls-cont-l strong{font-size:.9rem !important}
+body.ls-scene-home .ls-cont-l span{font-size:.72rem !important}
+body.ls-scene-home .ls-cont-bar{height:5px !important;margin-top:3px !important}
+body.ls-scene-home .ls-cont-btn{padding:8px 12px !important;border-radius:999px !important;font-size:.8rem !important;box-shadow:0 3px 0 #0b524c !important}
+
+/* leftover inline panels (parents / google / review) — keep readable if ever shown */
+body.ls-scene-home #lsHomeScroll > .panel,
+body.ls-scene-home #lsHomeScroll > #reviewPanel{background:rgba(255,255,255,.85);border-radius:16px}
+
+/* ---------- Bottom nav floating over cobblestones (Home only) ---------- */
+html body.ls-scene-home .nav, html body.ls-scene-home.ny-theme .nav{
+  background:transparent !important;
+  border-top:none !important;
+  box-shadow:none !important;
+}
+body.ls-scene-home .nav::before{
+  top:-46px !important;
+  background:linear-gradient(to bottom,rgba(255,255,255,0) 0%,rgba(255,255,255,.42) 38%,rgba(255,255,255,.72) 100%) !important;
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+}
+body.ls-scene-home .nav button{
+  color:#fff !important;
+  text-shadow:0 1px 2px rgba(15,23,42,.85),0 0 6px rgba(15,23,42,.65),0 0 2px rgba(15,23,42,.9);
+}
+body.ls-scene-home .nav button.active{
+  color:#fff !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+body.ls-scene-home.ny-theme .nav button.active{color:#fff !important;box-shadow:none !important}
+
+/* small phones */
+@media (max-width:360px){
+  body.ls-scene-home .ls-tile > .ls-life,
+  body.ls-scene-home .ls-tile > img{width:68px !important;height:68px !important;margin-left:-34px !important}
+  body.ls-scene-home .ls-tile > .ls-life > img,
+  body.ls-scene-home .ls-tile .ls-life-layer{width:68px !important;height:68px !important}
+  body.ls-scene-home .ls-tile{padding-top:74px !important}
+  body.ls-scene-home .ls-tile strong{font-size:.78rem !important}
+  body.ls-scene-home header .ls-lang-bar select{max-width:96px}
+}
+/* short landscape: let the page scroll normally */
+@media (orientation:landscape), (max-height:520px){
+  body.ls-scene-home{background-attachment:scroll !important}
+}
+
+/* visual order: icons directly below the top bar, compact grade/continue strip beneath them */
+body.ls-scene-home #lsHomeV10 .ls-ny-banner{order:1}
+body.ls-scene-home #lsHomeV10 .ls-tiles{order:2}
+body.ls-scene-home #lsHomeV10 .ls-hero3d{order:3}
+body.ls-scene-home #lsHomeV10 .ls-cont3d{order:4}
+body.ls-scene-home #lsHomeV10 > *{order:5}
+body.ls-scene-home #lsHomeV10 .ls-ny-banner{order:1 !important}
+body.ls-scene-home #lsHomeV10 .ls-tiles{order:2 !important; margin-top:2px !important}
+body.ls-scene-home #lsHomeV10 .ls-hero3d{order:3 !important}
+body.ls-scene-home #lsHomeV10 .ls-cont3d{order:4 !important}
+/* hide the seasonal header badge on the scene so the language pill and avatar fit like the mockup */
+body.ls-scene-home #lsNyHdrBadge{display:none !important}
+body.ls-scene-home #legalFooter{overflow:visible; text-overflow:clip}
+
+/* title keeps its natural width (the star image is injected by v14) */
+body.ls-scene-home .ls-scene-left{overflow:visible}
+body.ls-scene-home header .hdr strong{white-space:nowrap;font-size:.98rem}
+body.ls-scene-home header .ls-lang-bar{padding:0 4px 0 8px !important;min-height:40px}
+body.ls-scene-home header .ls-lang-bar select{max-width:104px;font-size:.9rem !important;padding:6px 2px !important}
+/* seasonal banner stays out of the scene so the icons sit right under the top bar, as in the mockup */
+body.ls-scene-home #lsNyBanner{display:none !important}
+
+/* header fit: full title visible beside a slimmer language pill */
+body.ls-scene-home header .hdr{column-gap:6px}
+body.ls-scene-home header .ls-lang-bar{padding:0 2px 0 7px !important}
+body.ls-scene-home header .ls-lang-bar label strong{font-size:.95rem}
+body.ls-scene-home header .ls-lang-bar select{max-width:92px;font-size:.86rem !important;padding:6px 0 !important}
+body.ls-scene-home header .hdr strong{font-size:.95rem}
+
+/* keep the town square open: greeting/grades + continue sit as a compact strip just above the bottom menu */
+@media (orientation:portrait) and (min-height:640px){
+  body.ls-scene-home #lsHomeV10{min-height:calc(100dvh - 76px - 112px - env(safe-area-inset-bottom,0px)) !important}
+  body.ls-scene-home #lsHomeV10 .ls-hero3d{margin-top:auto !important}
+}
+body.ls-scene-home .ls-hero3d{background:rgba(255,255,255,.7) !important}
+body.ls-scene-home .ls-cont3d{background:rgba(255,255,255,.76) !important}
+
+/* a few more px for the title */
+body.ls-scene-home header{padding-left:12px !important;padding-right:10px !important}
+body.ls-scene-home header .hdr{column-gap:5px}
+body.ls-scene-home header .ls-lang-bar select{max-width:86px}
+body.ls-scene-home #lsHomeScroll{scrollbar-width:none}
+body.ls-scene-home #lsHomeScroll::-webkit-scrollbar{display:none}
+
+/* the nav fade starts at the nav top so it never blurs the continue card above it */
+body.ls-scene-home .nav::before{top:0 !important;background:linear-gradient(to bottom,rgba(255,255,255,.18) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,.72) 100%) !important;-webkit-backdrop-filter:none;backdrop-filter:none}
+body.ls-scene-home #lsHomeV10{padding-bottom:26px !important}
+
+/* Home shows only the header, four floating icons, full scene and bottom navigation.
+   Keep the greeting, grade selector and continue card in the DOM for existing scripts. */
+html body.ls-scene-home #p-home .ls-hero3d,
+html body.ls-scene-home #p-home #lsContCard,
+body.ls-scene-home #p-home .ls-cont3d{
+  display:none !important;
+}
+html body.ls-scene-home,
+html body.ls-scene-home.ny-theme{
+  background-image:url("img/home-bg.jpg") !important;
+  background-size:cover !important;
+  background-position:center center !important;
+}
+body.ls-scene-home #lsHomeV10{min-height:0 !important;padding-bottom:0 !important}
+body.ls-scene-home #lsHomeScroll{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)) !important}
+
+/* a little more breathing room in the header */
+body.ls-scene-home header .hdr .ls-scene-left strong{font-size:.92rem}
