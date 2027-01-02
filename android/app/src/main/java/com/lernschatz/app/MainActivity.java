@@ -72,23 +72,50 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
     // purchase tapped while Billing is not connected: kept and started after reconnect
     private String pendingPurchaseId = null;
     private String pendingPurchaseType = null;
+    private volatile String activeSubPurchaseToken = null;
+    private volatile String activeSubProductId = null;
+    private volatile String[][] activeSubPurchases = new String[0][];
 
     private static final Map<String, Integer> SUB_MAP = new HashMap<>();
     private static final Map<String, Integer> INAPP_MAP = new HashMap<>();
+    private static final Set<String> FAMILY_LOW_SUBS = new LinkedHashSet<>();
+    private static final Set<String> FAMILY_HIGH_SUBS = new LinkedHashSet<>();
+    private static final Set<String> FAMILY_LEGACY_SUBS = new LinkedHashSet<>();
     private static final Set<String> FAMILY_SUBS = new LinkedHashSet<>();
 
     static {
+        // New 12-plan structure: 4 single-child plans
+        SUB_MAP.put("sub_single_k1", 1);
+        SUB_MAP.put("sub_single_k2", 2);
+        SUB_MAP.put("sub_single_k3", 3);
+        SUB_MAP.put("sub_single_k4", 4);
+        // Legacy single-child plans (backward compatibility for active testers)
         SUB_MAP.put("sub_klasse_1", 1);
         SUB_MAP.put("sub_klasse_2", 2);
         SUB_MAP.put("sub_klasse_3", 3);
         SUB_MAP.put("sub_klasse_4", 4);
 
-        // Familien-Paket subscriptions: each one unlocks all grades 1-4
-        FAMILY_SUBS.add("sub_familie_2");
-        FAMILY_SUBS.add("sub_familie_3");
-        FAMILY_SUBS.add("sub_familie_4");
-        FAMILY_SUBS.add("sub_familie_5");
-        FAMILY_SUBS.add("sub_familie_6plus");
+        // New 12-plan structure: 8 family plans (low: max grade 1-2; high: max grade 3-4)
+        FAMILY_LOW_SUBS.add("sub_family_2_low");
+        FAMILY_LOW_SUBS.add("sub_family_3_low");
+        FAMILY_LOW_SUBS.add("sub_family_4_low");
+        FAMILY_LOW_SUBS.add("sub_family_5_low");
+
+        FAMILY_HIGH_SUBS.add("sub_family_2_high");
+        FAMILY_HIGH_SUBS.add("sub_family_3_high");
+        FAMILY_HIGH_SUBS.add("sub_family_4_high");
+        FAMILY_HIGH_SUBS.add("sub_family_5_high");
+
+        // Legacy family plans (backward compatibility for active testers)
+        FAMILY_LEGACY_SUBS.add("sub_familie_2");
+        FAMILY_LEGACY_SUBS.add("sub_familie_3");
+        FAMILY_LEGACY_SUBS.add("sub_familie_4");
+        FAMILY_LEGACY_SUBS.add("sub_familie_5");
+        FAMILY_LEGACY_SUBS.add("sub_familie_6plus");
+
+        FAMILY_SUBS.addAll(FAMILY_LOW_SUBS);
+        FAMILY_SUBS.addAll(FAMILY_HIGH_SUBS);
+        FAMILY_SUBS.addAll(FAMILY_LEGACY_SUBS);
 
         INAPP_MAP.put("inapp_klasse_1", 1);
         INAPP_MAP.put("inapp_klasse_2", 2);
@@ -235,7 +262,7 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
             scannerBridge = new ScannerBridge(this);
             getBridge().getWebView().addJavascriptInterface(scannerBridge, "LernSchatzScanner");
             // Native Text-to-Speech for "Anhören" / Tap-to-Listen / read-aloud (WebView speechSynthesis is unreliable)
-            ttsBridge = new TTSBridge(this);
+            ttsBridge = new TTSBridge(this, getBridge().getWebView());
             getBridge().getWebView().addJavascriptInterface(ttsBridge, "LernSchatzTTSNative");
             try {
                 getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
@@ -255,6 +282,13 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
                 connectAndQuery();
             }
         }
+    }
+
+    @Override
+    public void onPause() {
+        // leaving the app / switching apps: silence any running Anhören / Tap-to-Listen speech
+        if (ttsBridge != null) ttsBridge.stop();
+        super.onPause();
     }
 
     @Override
@@ -352,7 +386,9 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
             return;
         }
         Set<Integer> activeSubs = new LinkedHashSet<>();
+        Set<String> activeSubSkus = new LinkedHashSet<>();
         Set<Integer> ownedGrades = new LinkedHashSet<>();
+        final List<String[]> foundActiveSubs = new ArrayList<>();
 
         QueryPurchasesParams subParams = QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.SUBS)
@@ -364,9 +400,18 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
                 for (Purchase p : list) {
                     if (p.getPurchaseState() == Purchase.PurchaseState.PURCHASED) {
                         acknowledgeIfNeeded(p);
+                        rememberActiveSubscription(p, foundActiveSubs);
                         for (String sku : p.getProducts()) {
-                            if (SUB_MAP.containsKey(sku)) activeSubs.add(SUB_MAP.get(sku));
-                            else if (FAMILY_SUBS.contains(sku)) { activeSubs.add(1); activeSubs.add(2); activeSubs.add(3); activeSubs.add(4); }
+                            if (SUB_MAP.containsKey(sku)) {
+                                activeSubs.add(SUB_MAP.get(sku));
+                                activeSubSkus.add(sku);
+                            } else if (FAMILY_LOW_SUBS.contains(sku)) {
+                                activeSubs.add(1); activeSubs.add(2);
+                                activeSubSkus.add(sku);
+                            } else if (FAMILY_HIGH_SUBS.contains(sku) || FAMILY_LEGACY_SUBS.contains(sku)) {
+                                activeSubs.add(1); activeSubs.add(2); activeSubs.add(3); activeSubs.add(4);
+                                activeSubSkus.add(sku);
+                            }
                         }
                     }
                 }
@@ -388,8 +433,11 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
                         }
                     }
                 }
+                if (subsOk) {
+                    publishActiveSubscriptions(foundActiveSubs);
+                }
                 if (subsOk && inappOk) {
-                    pushEntitlementsToWeb(new ArrayList<>(activeSubs), new ArrayList<>(ownedGrades));
+                    pushEntitlementsToWeb(new ArrayList<>(activeSubs), new ArrayList<>(ownedGrades), new ArrayList<>(activeSubSkus));
                 } else {
                     // Query failed: keep the last known entitlements instead of clearing them.
                     Log.w(BILLING_TAG, "Purchase query failed (subs ok=" + subsOk + ", inapp ok=" + inappOk
@@ -449,59 +497,112 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
         return anyMonthly != null ? anyMonthly : offers.get(0);
     }
 
-    private void queryProductPrices() {
-        if (billingClient == null || !billingClient.isReady()) return;
-        List<QueryProductDetailsParams.Product> subs = new ArrayList<>();
-        for (String id : SUB_MAP.keySet()) {
-            subs.add(QueryProductDetailsParams.Product.newBuilder()
-                .setProductId(id).setProductType(BillingClient.ProductType.SUBS).build());
-        }
-        for (String id : FAMILY_SUBS) {
-            subs.add(QueryProductDetailsParams.Product.newBuilder()
-                .setProductId(id).setProductType(BillingClient.ProductType.SUBS).build());
-        }
-        QueryProductDetailsParams subParams = QueryProductDetailsParams.newBuilder().setProductList(subs).build();
-        billingClient.queryProductDetailsAsync(subParams, (result, qr) -> {
-            if (result.getResponseCode() != BillingClient.BillingResponseCode.OK || qr == null) return;
-            JSONObject prices = new JSONObject();
-            for (ProductDetails d : qr.getProductDetailsList()) {
-                ProductDetails.SubscriptionOfferDetails o = pickMonthlyOffer(d);
-                if (o == null || o.getPricingPhases() == null) continue;
-                List<ProductDetails.PricingPhase> phases = o.getPricingPhases().getPricingPhaseList();
-                if (phases == null || phases.isEmpty()) continue;
-                // recurring price = last phase (after any trial / intro phases)
-                String fp = phases.get(phases.size() - 1).getFormattedPrice();
-                if (fp != null && !fp.isEmpty()) {
-                    try { prices.put(d.getProductId(), fp); } catch (Exception ignored) {}
-                }
+    private static void collectSubPrices(List<ProductDetails> detailsList, JSONObject prices, JSONObject offers) {
+        if (detailsList == null) return;
+        for (ProductDetails d : detailsList) {
+            ProductDetails.SubscriptionOfferDetails base = pickMonthlyOffer(d);
+            if (base == null || base.getPricingPhases() == null) continue;
+            List<ProductDetails.PricingPhase> basePhases = base.getPricingPhases().getPricingPhaseList();
+            if (basePhases == null || basePhases.isEmpty()) continue;
+            ProductDetails.PricingPhase regular = basePhases.get(basePhases.size() - 1);
+            String fp = regular.getFormattedPrice();
+            if (fp != null && !fp.isEmpty()) {
+                try { prices.put(d.getProductId(), fp); } catch (Exception ignored) {}
             }
-            List<QueryProductDetailsParams.Product> inapps = new ArrayList<>();
-            for (String id : INAPP_MAP.keySet()) {
-                inapps.add(QueryProductDetailsParams.Product.newBuilder()
-                    .setProductId(id).setProductType(BillingClient.ProductType.INAPP).build());
-            }
-            QueryProductDetailsParams inappParams = QueryProductDetailsParams.newBuilder().setProductList(inapps).build();
-            billingClient.queryProductDetailsAsync(inappParams, (r2, qr2) -> {
-                if (r2.getResponseCode() == BillingClient.BillingResponseCode.OK && qr2 != null) {
-                    for (ProductDetails d : qr2.getProductDetailsList()) {
-                        ProductDetails.OneTimePurchaseOfferDetails ot = d.getOneTimePurchaseOfferDetails();
-                        if (ot == null && d.getOneTimePurchaseOfferDetailsList() != null
-                            && !d.getOneTimePurchaseOfferDetailsList().isEmpty()) {
-                            ot = d.getOneTimePurchaseOfferDetailsList().get(0);
-                        }
-                        if (ot != null && ot.getFormattedPrice() != null && !ot.getFormattedPrice().isEmpty()) {
-                            try { prices.put(d.getProductId(), ot.getFormattedPrice()); } catch (Exception ignored) {}
+            // Check for any eligible introductory offer (e.g. 50% off first month)
+            String introPrice = null;
+            List<ProductDetails.SubscriptionOfferDetails> allOffers = d.getSubscriptionOfferDetails();
+            if (allOffers != null) {
+                for (ProductDetails.SubscriptionOfferDetails o : allOffers) {
+                    if (o.getPricingPhases() == null) continue;
+                    List<ProductDetails.PricingPhase> phases = o.getPricingPhases().getPricingPhaseList();
+                    if (phases != null && phases.size() > 1) {
+                        ProductDetails.PricingPhase first = phases.get(0);
+                        ProductDetails.PricingPhase last = phases.get(phases.size() - 1);
+                        if (first.getPriceAmountMicros() < last.getPriceAmountMicros()
+                                && first.getFormattedPrice() != null && !first.getFormattedPrice().isEmpty()) {
+                            introPrice = first.getFormattedPrice();
+                            break;
                         }
                     }
                 }
-                if (prices.length() > 0) pushPricesToWeb(prices.toString());
+            }
+            if (fp != null && !fp.isEmpty()) {
+                try {
+                    JSONObject info = new JSONObject();
+                    info.put("regularPrice", fp);
+                    if (introPrice != null) info.put("introPrice", introPrice);
+                    offers.put(d.getProductId(), info);
+                } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    private void queryProductPrices() {
+        if (billingClient == null || !billingClient.isReady()) return;
+        // Batch into <= 18 SKUs per query to stay safely within Play Billing's 20-SKU limit.
+        List<QueryProductDetailsParams.Product> newSubs = new ArrayList<>();
+        String[] newIds = {
+            "sub_single_k1", "sub_single_k2", "sub_single_k3", "sub_single_k4",
+            "sub_family_2_low", "sub_family_3_low", "sub_family_4_low", "sub_family_5_low",
+            "sub_family_2_high", "sub_family_3_high", "sub_family_4_high", "sub_family_5_high"
+        };
+        for (String id : newIds) {
+            newSubs.add(QueryProductDetailsParams.Product.newBuilder()
+                .setProductId(id).setProductType(BillingClient.ProductType.SUBS).build());
+        }
+        List<QueryProductDetailsParams.Product> legacySubs = new ArrayList<>();
+        String[] legacyIds = {
+            "sub_klasse_1", "sub_klasse_2", "sub_klasse_3", "sub_klasse_4",
+            "sub_familie_2", "sub_familie_3", "sub_familie_4", "sub_familie_5", "sub_familie_6plus"
+        };
+        for (String id : legacyIds) {
+            legacySubs.add(QueryProductDetailsParams.Product.newBuilder()
+                .setProductId(id).setProductType(BillingClient.ProductType.SUBS).build());
+        }
+        final JSONObject prices = new JSONObject();
+        final JSONObject offers = new JSONObject();
+
+        QueryProductDetailsParams p1 = QueryProductDetailsParams.newBuilder().setProductList(newSubs).build();
+        billingClient.queryProductDetailsAsync(p1, (result, qr) -> {
+            if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && qr != null) {
+                collectSubPrices(qr.getProductDetailsList(), prices, offers);
+            }
+            QueryProductDetailsParams p2 = QueryProductDetailsParams.newBuilder().setProductList(legacySubs).build();
+            billingClient.queryProductDetailsAsync(p2, (rLeg, qrLeg) -> {
+                if (rLeg.getResponseCode() == BillingClient.BillingResponseCode.OK && qrLeg != null) {
+                    collectSubPrices(qrLeg.getProductDetailsList(), prices, offers);
+                }
+                List<QueryProductDetailsParams.Product> inapps = new ArrayList<>();
+                for (String id : INAPP_MAP.keySet()) {
+                    inapps.add(QueryProductDetailsParams.Product.newBuilder()
+                        .setProductId(id).setProductType(BillingClient.ProductType.INAPP).build());
+                }
+                QueryProductDetailsParams inappParams = QueryProductDetailsParams.newBuilder().setProductList(inapps).build();
+                billingClient.queryProductDetailsAsync(inappParams, (r2, qr2) -> {
+                    if (r2.getResponseCode() == BillingClient.BillingResponseCode.OK && qr2 != null) {
+                        for (ProductDetails d : qr2.getProductDetailsList()) {
+                            ProductDetails.OneTimePurchaseOfferDetails ot = d.getOneTimePurchaseOfferDetails();
+                            if (ot == null && d.getOneTimePurchaseOfferDetailsList() != null
+                                && !d.getOneTimePurchaseOfferDetailsList().isEmpty()) {
+                                ot = d.getOneTimePurchaseOfferDetailsList().get(0);
+                            }
+                            if (ot != null && ot.getFormattedPrice() != null && !ot.getFormattedPrice().isEmpty()) {
+                                try { prices.put(d.getProductId(), ot.getFormattedPrice()); } catch (Exception ignored) {}
+                            }
+                        }
+                    }
+                    if (prices.length() > 0) pushPricesToWeb(prices.toString(), offers.toString());
+                });
             });
         });
     }
 
-    private void pushPricesToWeb(String json) {
-        String js = "window.LernSchatzBillingUI && window.LernSchatzBillingUI.setPricesFromPlay && "
-            + "window.LernSchatzBillingUI.setPricesFromPlay(" + json + ");";
+    private void pushPricesToWeb(String pricesJson, String offersJson) {
+        String js = "if(window.LernSchatzBillingUI){"
+            + "if(window.LernSchatzBillingUI.setOfferDetailsFromPlay)window.LernSchatzBillingUI.setOfferDetailsFromPlay(" + offersJson + ");"
+            + "if(window.LernSchatzBillingUI.setPricesFromPlay)window.LernSchatzBillingUI.setPricesFromPlay(" + pricesJson + ");"
+            + "}";
         runOnUiThread(() -> {
             if (getBridge() != null && getBridge().getWebView() != null) {
                 getBridge().getWebView().evaluateJavascript(js, null);
@@ -528,6 +629,7 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
                 int state = p.getPurchaseState();
                 if (state == Purchase.PurchaseState.PURCHASED) {
                     acknowledgeIfNeeded(p);
+                    rememberActiveSubscription(p, null);
                     hasPurchased = true;
                 } else if (state == Purchase.PurchaseState.PENDING) {
                     hasPending = true;
@@ -556,15 +658,66 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
         });
     }
 
-    private void pushEntitlementsToWeb(List<Integer> subs, List<Integer> owned) {
-        String js = "window.LernSchatzBillingUI && window.LernSchatzBillingUI.setEntitlementsFromPlay("
-            + subs.toString() + ", " + owned.toString() + ");";
+    private void pushEntitlementsToWeb(List<Integer> subs, List<Integer> owned, List<String> subSkus) {
+        String skusJson = new JSONArray(subSkus != null ? subSkus : Collections.emptyList()).toString();
+        String js = "if(window.LernSchatzBillingUI){"
+            + "if(window.LernSchatzBillingUI.setActiveSubSkusFromPlay)window.LernSchatzBillingUI.setActiveSubSkusFromPlay(" + skusJson + ");"
+            + "if(window.LernSchatzBillingUI.setEntitlementsFromPlay)window.LernSchatzBillingUI.setEntitlementsFromPlay("
+            + subs.toString() + ", " + owned.toString() + ", " + skusJson + ");}";
         runOnUiThread(() -> {
             if (getBridge() != null && getBridge().getWebView() != null) {
                 WebView wv = getBridge().getWebView();
                 wv.evaluateJavascript(js, null);
             }
         });
+    }
+
+
+    private static boolean isKnownSubscriptionSku(String sku) {
+        return sku != null && (SUB_MAP.containsKey(sku) || FAMILY_SUBS.contains(sku));
+    }
+
+    private void rememberActiveSubscription(Purchase purchase, List<String[]> sink) {
+        if (purchase == null || purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) return;
+        String token = purchase.getPurchaseToken();
+        if (token == null || token.isEmpty()) return;
+        for (String sku : purchase.getProducts()) {
+            if (!isKnownSubscriptionSku(sku)) continue;
+            if (sink != null) {
+                sink.add(new String[] { token, sku });
+            } else {
+                activeSubPurchaseToken = token;
+                activeSubProductId = sku;
+            }
+            return;
+        }
+    }
+
+    private void publishActiveSubscriptions(List<String[]> found) {
+        String[][] snapshot = found.toArray(new String[found.size()][]);
+        activeSubPurchases = snapshot;
+        if (snapshot.length == 0) {
+            activeSubPurchaseToken = null;
+            activeSubProductId = null;
+            return;
+        }
+        activeSubPurchaseToken = snapshot[0][0];
+        activeSubProductId = snapshot[0][1];
+    }
+
+    private String replacementTokenFor(String productId) {
+        String[][] snapshot = activeSubPurchases;
+        if (snapshot != null) {
+            for (String[] entry : snapshot) {
+                if (entry == null || entry.length < 2 || entry[0] == null || entry[1] == null) continue;
+                if (!productId.equals(entry[1])) return entry[0];
+            }
+            if (snapshot.length > 0) return null;
+        }
+        String token = activeSubPurchaseToken;
+        String sku = activeSubProductId;
+        if (token != null && sku != null && !productId.equals(sku)) return token;
+        return null;
     }
 
     private void startPurchase(final String productId, final String type, final int attempt) {
@@ -619,9 +772,22 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
                     prodBuilder.setOfferToken(offer.getOfferToken());
                 }
 
-                BillingFlowParams flowParams = BillingFlowParams.newBuilder()
-                    .setProductDetailsParamsList(Collections.singletonList(prodBuilder.build()))
-                    .build();
+                BillingFlowParams.Builder flowBuilder = BillingFlowParams.newBuilder()
+                    .setProductDetailsParamsList(Collections.singletonList(prodBuilder.build()));
+
+                if (BillingClient.ProductType.SUBS.equals(productType)) {
+                    String oldToken = replacementTokenFor(productId);
+                    if (oldToken != null) {
+                        flowBuilder.setSubscriptionUpdateParams(
+                            BillingFlowParams.SubscriptionUpdateParams.newBuilder()
+                                .setOldPurchaseToken(oldToken)
+                                .setSubscriptionReplacementMode(
+                                    BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.WITH_TIME_PRORATION)
+                                .build());
+                    }
+                }
+
+                BillingFlowParams flowParams = flowBuilder.build();
 
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;

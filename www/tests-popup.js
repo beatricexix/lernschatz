@@ -103,6 +103,16 @@
     ".lst-rev-a{margin-top:2px;font-weight:700}",
     ".lst-rev-item.ok .lst-rev-a{color:#15803d}",
     ".lst-rev-item.bad .lst-rev-a{color:#b91c1c}",
+    ".lst-q-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}",
+    ".lst-q-head .lst-qtxt{margin:0;flex:1}",
+    ".lst-listen-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border:none;border-radius:14px;font-weight:800;font-size:.82rem;color:#fff;background:linear-gradient(135deg,#0284c7,#0ea5e9);box-shadow:0 3px 0 #0369a1;cursor:pointer}",
+    ".lst-listen-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0369a1}",
+    ".lst-opt-row{display:flex;align-items:stretch;gap:8px}",
+    ".lst-opt-row .lst-opt{flex:1}",
+    ".lst-opt-spk{flex:0 0 auto;width:44px;border:2px solid #bae6fd;border-radius:14px;background:#f0f9ff;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center}",
+    ".lst-q-tag{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:800;color:#4338ca;background:#e0e7ff;border:1px solid #c7d2fe}",
+    ".lst-rev-exp{margin-top:5px;padding-top:5px;border-top:1px dashed #cbd5e1;font-size:.82rem;line-height:1.38;color:#334155}",
+    ".lst-card-badge{display:inline-block;margin:3px 0 4px;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:800;color:#0f766e;background:#ccfbf1;border:1px solid #99f6e4}",
     "@media(prefers-reduced-motion:reduce){.lst-card{animation:none !important}}"
   ].join("\n");
 
@@ -157,15 +167,53 @@
     if (prog) prog.textContent = (idx + 1) + "/" + total;
     if (bar) bar.style.width = Math.round(((idx + 1) / total) * 100) + "%";
 
+    function stopTts() { try { if (window.LernSchatzTTS && window.LernSchatzTTS.stop) window.LernSchatzTTS.stop(); } catch (_) {} }
+    function cleanForSpeech(txt, subj) {
+      var s = String(txt || "").replace(/[🔊🎵🔴🔵🟢🟡🐶🐱🍎🥛☀️🌧️👟🧥❄️🍞🧢🍌👏🧍🪑👃🚪👋🙏🕷️🏊🕒🚉⬅️🚲🕔🌍3️⃣5️⃣]/g, "");
+      if (subj === "Mathe") {
+        s = s.replace(/\+/g, " plus ").replace(/[−–]/g, " minus ").replace(/[×·]/g, " mal ").replace(/(\d)\s*:\s*(\d)/g, "$1 geteilt durch $2").replace(/___/g, " wie viel ").replace(/=\s*\?/g, " ist gleich?");
+      } else {
+        s = s.replace(/___/g, subj === "Englisch" ? " blank " : " Lücke ");
+      }
+      return s.replace(/\s+/g, " ").trim();
+    }
+    function speakNow(txt, lang, btn) {
+      // no pre-stop here: LernSchatzTTS.speak stops previous speech itself, and a second tap
+      // on the same speaking Anhören button toggles it to Stop.
+      if (window.LernSchatzTTS && typeof window.LernSchatzTTS.speak === "function") {
+        window.LernSchatzTTS.speak(txt, lang, 0.9, btn || null);
+      }
+    }
+    var isEn = state.subj === "Englisch";
+    var qLang = q.audioLang || (isEn ? "en-GB" : "de-DE");
+    var qSpeak = q.audioText || (isEn ? ((q.q.match(/„([^“]+)“/) && q.q.match(/„([^“]+)“/)[1]) || cleanForSpeech(q.q, state.subj)) : cleanForSpeech(q.q, state.subj));
+    var qTag = q.strategy || q.tier || q.badge || "";
     var chosen = state.pick[idx];
     body.innerHTML =
       '<div class="lst-qnum">' + (idx + 1) + ' ' + esc(t("of")) + ' ' + total + '</div>' +
-      '<div class="lst-qtxt">' + (idx + 1) + '. ' + esc(q.q) + '</div>' +
+      (qTag ? '<div class="lst-q-tag">' + esc(qTag) + '</div>' : '') +
+      '<div class="lst-q-head">' +
+        '<div class="lst-qtxt">' + (idx + 1) + '. ' + esc(q.q) + '</div>' +
+        '<button type="button" class="lst-listen-btn" id="lstListenBtn" aria-label="Anhören">🔊 Anhören</button>' +
+      '</div>' +
       '<div class="lst-opts">' +
         q.opts.map(function (o, oi) {
-          return '<button type="button" class="lst-opt' + (chosen === oi ? ' sel' : '') + '" data-oi="' + oi + '">' + esc(o) + '</button>';
+          var btnHtml = '<button type="button" class="lst-opt' + (chosen === oi ? ' sel' : '') + '" data-oi="' + oi + '">' + esc(o) + '</button>';
+          if (isEn) {
+            return '<div class="lst-opt-row">' + btnHtml + '<button type="button" class="lst-opt-spk" data-spk-opt="' + oi + '" aria-label="Anhören">🔊</button></div>';
+          }
+          return btnHtml;
         }).join("") +
       '</div>';
+    var lBtn = document.getElementById("lstListenBtn");
+    if (lBtn) lBtn.addEventListener("click", function () { speakNow(qSpeak, qLang, lBtn); });
+    body.querySelectorAll("[data-spk-opt]").forEach(function (sb) {
+      sb.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var oi = Number(sb.dataset.spkOpt);
+        speakNow(String(q.opts[oi] || ""), "en-GB", sb);
+      });
+    });
 
     body.querySelectorAll(".lst-opt").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -194,16 +242,19 @@
     var backBtn = document.getElementById("lstBackBtn");
     if (backBtn) backBtn.addEventListener("click", function () {
       if (navTooSoon()) return;
+      stopTts();
       if (state && state.idx > 0) { state.idx--; renderStep(); }
     });
     var nextBtn = document.getElementById("lstNextBtn");
     if (nextBtn) nextBtn.addEventListener("click", function () {
       if (navTooSoon()) return;
+      stopTts();
       if (state && state.idx < total - 1) { state.idx++; renderStep(); }
     });
     var evalBtn = document.getElementById("lstEvalBtn");
     if (evalBtn) evalBtn.addEventListener("click", function () {
       if (navTooSoon()) return;
+      stopTts();
       renderResult();
     });
     body.scrollTop = 0;
@@ -243,13 +294,15 @@
         '<div class="lst-rev-h">' + esc(t("review")) + '</div>' +
         '<div class="lst-rev-list">' +
           res.items.map(function (it, i) {
+            var expTxt = it.explain || (window.LSPracticeExplain ? window.LSPracticeExplain({ q: it.q, correctText: it.correctText }, state.subj, state.grade, test.title) : "");
             return '<div class="lst-rev-item ' + (it.isCorrect ? 'ok' : 'bad') + '">' +
               '<div class="lst-rev-q">' + (i + 1) + '. ' + esc(it.q) + '</div>' +
               '<div class="lst-rev-a">' +
                 (it.isCorrect
-                  ? '✓ ' + esc(t("correct")) + ' (' + esc(it.correctText) + ')'
+                  ? '✓ ' + esc(t("correct")) + ' — ' + esc(t("rightAnswer")) + ' ' + esc(it.correctText)
                   : '✗ ' + esc(it.chosen === undefined ? t("unanswered") : t("wrong")) + ' — ' + esc(t("rightAnswer")) + ' ' + esc(it.correctText)) +
               '</div>' +
+              (expTxt ? '<div class="lst-rev-exp">💡 ' + esc(expTxt) + '</div>' : '') +
             '</div>';
           }).join("") +
         '</div>' +
@@ -299,6 +352,7 @@
   }
 
   function close() {
+    try { if (window.LernSchatzTTS && window.LernSchatzTTS.stop) window.LernSchatzTTS.stop(); } catch (_) {}
     var m = document.getElementById("lsTestModal");
     if (!m || !m.classList.contains("open")) return false;
     m.classList.remove("open");

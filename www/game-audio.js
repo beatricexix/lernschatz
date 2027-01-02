@@ -92,8 +92,9 @@
   }
   function speakOne(text, lang) {
     var L = window.LernSchatzTTS;
-    if (L && L.__ls && L.engine() !== "none" && (nativeBridgePresent() || nativeTTS())) {
-      return Promise.resolve().then(function () { return L.speak(text, lang, RATE); })
+    if (L && L.__ls && L.engine() !== "none") {
+      var srcBtn = document.querySelector("#spModalB .sp-replay");
+      return Promise.resolve().then(function () { return L.speak(text, lang, RATE, srcBtn || null); })
         .then(function (ok) { log("tts " + L.engine() + (ok ? " ok" : " failed") + " [" + lang + "] " + text); return !!ok; })
         .catch(function (e) { log("tts helper failed: " + e); return false; });
     }
@@ -140,10 +141,13 @@
   }
 
   // ---------------------------------------------------------------- text -> speech
-  var EN_SUBJECT_TITLES = /^(Englisch → Deutsch|Deutsch → Englisch)/;
+  var EN_SUBJECT_TITLES = /^(Englisch → Deutsch|Deutsch → Englisch|English Sentences|English Quiz|Tap & Listen|Songs & Gesten|Basis-Wortschatz|Extra-Wörter)/;
+  function cleanTitle(title) {
+    return String(title || "").replace(/\s*[•·\-]\s*(Level|Lv\.)\s*\d+.*$/i, "").replace(/ \d+$/, "").trim();
+  }
   function isEnglishGame(title, subj) {
     if (subj) return subj === "Englisch";
-    return EN_SUBJECT_TITLES.test(title) || false;
+    return EN_SUBJECT_TITLES.test(cleanTitle(title)) || false;
   }
   function spell(word, lang) {
     var letters = word.replace(/[^A-Za-zÄÖÜäöüß]/g, "").toUpperCase().split("");
@@ -153,8 +157,16 @@
 
   // returns array of segments for the question
   function questionSegments(q, title, subj) {
-    var t = title.replace(/ \d+$/, "");
+    var t = cleanTitle(title);
     var en = isEnglishGame(title, subj);
+    if (en && /^(English Sentences|English Quiz)$/.test(t)) {
+      return [{ t: q.replace(/___/g, " blank ").replace(/…/g, " blank "), l: "en-GB" }];
+    }
+    if (en && /^(Tap & Listen|Songs & Gesten|Basis-Wortschatz|Extra-Wörter)/.test(t)) {
+      var mq = q.match(/„([^“]+)“/);
+      if (mq && mq[1]) return [{ t: mq[1].replace(/___/g, " blank "), l: "en-GB" }];
+      return [{ t: q.replace(/[🔊🎵🔴🔵🟢🟡🐶🐱🍎🥛☀️🌧️👟🧥❄️🍞🧢🍌👏🧍🪑👃🚪👋🙏🕷️🏊🕒🚉⬅️🚲🕔🌍3️⃣5️⃣]/g, "").replace(/___/g, " blank ").trim(), l: "en-GB" }];
+    }
     var segs = [];
     var m;
     if (/^(Plus|Minus|Einmaleins|Geteilt)/.test(t) || /^Vergleichen/.test(t) || /^Ergänzen/.test(t)) {
@@ -199,7 +211,7 @@
   }
 
   function optionSegment(o, title, subj) {
-    var t = title.replace(/ \d+$/, "");
+    var t = cleanTitle(title);
     var en = isEnglishGame(title, subj);
     o = String(o).trim();
     if (o === "?") return { t: "Fragezeichen", l: "de-DE" };
@@ -209,7 +221,7 @@
     if (o === "<") return { t: "kleiner als", l: "de-DE" };
     if (o === ">") return { t: "größer als", l: "de-DE" };
     if (o === "=") return { t: "gleich", l: "de-DE" };
-    var englishOpts = en && /^(Deutsch → Englisch|Richtig schreiben)/.test(t);
+    var englishOpts = en && /^(Deutsch → Englisch|Richtig schreiben|English Sentences|English Quiz|Basis-Wortschatz|Extra-Wörter)/.test(t);
     var letterGame = /^(Anlaute|Buchstabe fehlt|ie oder i|ck, tz)/.test(t);
     if (letterGame && LETTERS_ONLY.test(o)) {
       // single letters / letter groups (A, ck, tz, ie …) -> spell them
@@ -245,12 +257,20 @@
   function isOpen() { var m = modal(); return !!(m && m.classList.contains("open")); }
   function gameTitle() { var e = document.getElementById("spModalT"); return e ? e.textContent || "" : ""; }
 
+  function activeSubject() {
+    var m = modal();
+    if (m && m.dataset && m.dataset.subject) return m.dataset.subject;
+    return curSubj;
+  }
   function currentSegments(withOptions) {
     if (!curQuestion) return [];
-    var segs = questionSegments(curQuestion.q, curQuestion.title, curSubj);
+    var subj = activeSubject();
+    var segs = curQuestion.audioText
+      ? [{ t: curQuestion.audioText, l: curQuestion.audioLang || (subj === "Englisch" ? "en-GB" : "de-DE") }]
+      : questionSegments(curQuestion.q, curQuestion.title, subj);
     if (withOptions && curQuestion.opts.length) {
       curQuestion.opts.forEach(function (o, i) {
-        var s = optionSegment(o, curQuestion.title, curSubj);
+        var s = optionSegment(o, curQuestion.title, subj);
         if (i === 0) s = { t: s.t, l: s.l, pause: 450 };
         segs.push(s);
       });
@@ -327,6 +347,13 @@
       e.stopPropagation();
       log("replay tapped");
       if (muted) { log("replay ignored (muted)"); return; }
+      var L = window.LernSchatzTTS;
+      if (L && L.__ls && L.isSpeaking && L.isSpeaking() && L.activeElement && L.activeElement() === b) {
+        // second tap while speaking -> stop
+        log("replay tapped again -> stop");
+        stopSpeech();
+        return;
+      }
       readQuestion(true);
     });
     row.appendChild(b);
@@ -345,7 +372,7 @@
         held = true;
         if (muted) return;
         stopSpeech();
-        var s = optionSegment(btn.textContent, gameTitle(), curSubj);
+        var s = optionSegment(btn.textContent, gameTitle(), activeSubject());
         log("option long-press");
         speakSeq([s], gen);
       }, 480);
@@ -386,7 +413,7 @@
     if (q && q !== lastQ) {
       lastQ = q; lastDone = null;
       var opts = Array.prototype.map.call(body.querySelectorAll(".sp-opt"), function (b) { return b.textContent; });
-      curQuestion = { q: q.textContent, opts: opts, title: gameTitle() };
+      curQuestion = { q: q.textContent, opts: opts, title: gameTitle(), audioText: q.getAttribute("data-audio-text") || "", audioLang: q.getAttribute("data-audio-lang") || "" };
       addReplay(q);
       body.querySelectorAll(".sp-opt").forEach(bindOptionPress);
       log("question: [" + curSubj + "] " + curQuestion.title + " :: " + curQuestion.q);
@@ -406,8 +433,9 @@
     preload();
     // remember which subject was started (data-gp = "Subject|grade|index")
     document.addEventListener("click", function (e) {
-      var b = e.target && e.target.closest ? e.target.closest("[data-gp]") : null;
+      var b = e.target && e.target.closest ? e.target.closest("[data-gp],[data-lvgame]") : null;
       if (b && b.dataset.gp) curSubj = b.dataset.gp.split("|")[0];
+      else if (b && b.dataset.lvgame) curSubj = b.dataset.lvgame.split("|")[0];
     }, true);
     // answer feedback sounds
     document.addEventListener("click", function (e) {

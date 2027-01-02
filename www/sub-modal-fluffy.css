@@ -625,3 +625,287 @@
   #subModal.lsf-on .lsf-kids-deco img { width: 34px; height: 34px; }
   #subModal.lsf-on .lsf-benefits span { font-size: .64rem; }
 }
+
+/* ============================================================
+   v3 — stronger mascot contrast and parental-gate cooldown
+   ============================================================ */
+#subModal.lsf-on .lsf-kids-deco { gap: 6px; padding-top: 6px; padding-bottom: 2px; align-items: center; }
+#subModal.lsf-on .lsf-kids-deco img {
+  flex: 0 1 auto;
+  min-width: 0;
+  opacity: 1;
+  filter: grayscale(100%) opacity(0.32);
+  transform: scale(.9);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  transition: opacity .2s ease, transform .2s ease, filter .2s ease, box-shadow .2s ease;
+}
+#subModal.lsf-on .lsf-kids-deco img.is-on {
+  opacity: 1;
+  transform: scale(1.06);
+  filter: none;
+  background: radial-gradient(circle, #fff6d8 0%, #fff0c2 65%, #dff7f1 100%);
+  box-shadow: 0 0 0 2px #2bb8a6, 0 0 0 4px rgba(255, 199, 92, .45), 0 0 12px 3px rgba(20, 184, 166, .32);
+}
+#subModal.lsf-on .lsf-pg-go:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+#subModal.lsf-on .lsf-pg-inp[readonly] { background: #f5efe7; }
+@media (max-width: 370px) {
+  #subModal.lsf-on .lsf-kids-deco { gap: 5px; }
+  #subModal.lsf-on .lsf-kids-deco img { width: 32px; height: 32px; }
+}
+
+/* Keep adjacent active mascot rings from overlapping */
+#subModal.lsf-on .lsf-kids-deco { gap: 9px; justify-content: center; }
+#subModal.lsf-on .lsf-kids-deco img { width: 37px; height: 37px; }
+@media (max-width: 370px) {
+  #subModal.lsf-on .lsf-kids-deco { gap: 7px; }
+  #subModal.lsf-on .lsf-kids-deco img { width: 30px; height: 30px; }
+}
+
+/* ============================================================
+   v4 — 12-plan tiered model: radio row prices, per-child rows
+   (2-5 children + twins), 5-avatar highlight grid, intro offer
+   hook, upgrade note, and 3-type Eltern-Check word challenges
+   ============================================================ */
+#subModal.lsf-on .lsf-grade .lsf-g-price {
+  display: inline-block;
+  flex: 0 0 auto;
+  font-size: .74rem;
+  font-weight: 900;
+  color: #7a5c44;
+  white-space: nowrap;
+  padding-inline-start: 2px;
+}
+#subModal.lsf-on .lsf-grade[aria-checked="true"] .lsf-g-price {
+  color: #0f6b60;
+}
+
+/* Left column 5-avatar grid (3 top + 2 bottom centered) */
+#subModal.lsf-on .lsf-kids-deco.lsf-deco-5 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 9px;
+  padding: 6px 2px 2px;
+}
+#subModal.lsf-on .lsf-kids-deco.lsf-deco-5 img {
+  width: 34px;
+  height: 34px;
+}
+
+/* Per-child grade rows (2-5 children, supports twins) */
+#subModal.lsf-on .lsf-child-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#subModal.lsf-on .lsf-child-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 3px 6px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #ffffff, #f6efe6);
+  box-shadow: 0 2.5px 0 #e3d3c0, inset 0 1px 0 #fff;
+}
+#subModal.lsf-on .lsf-child-av {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 2px 2px rgba(120, 70, 10, .18));
+}
+#subModal.lsf-on .lsf-child-lbl {
+  font-size: .76rem;
+  font-weight: 900;
+  color: #5a3a22;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+#subModal.lsf-on .lsf-child-sel {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 6px;
+  border: 1.5px solid #bfe6dd;
+  border-radius: 10px;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 900;
+  color: #0f4f49;
+  background: linear-gradient(180deg, #f3fffc, #dcf7f0);
+  cursor: pointer;
+  outline: none;
+}
+#subModal.lsf-on .lsf-child-sel:focus {
+  border-color: #14b8a6;
+  box-shadow: 0 0 0 2px rgba(20, 184, 166, .22);
+}
+
+/* Optional intro offer line */
+#subModal.lsf-on .lsf-intro {
+  margin-top: 3px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-size: .72rem;
+  font-weight: 900;
+  color: #9d174d;
+  background: rgba(255, 255, 255, .78);
+  box-shadow: inset 0 0 0 1.5px #f9a8d4;
+}
+#subModal.lsf-on .lsf-cta-intro {
+  margin-top: 6px;
+  text-align: center;
+  font-size: .72rem;
+  font-weight: 900;
+  color: #9d174d;
+}
+
+/* Upgrade note in footer */
+#subModal.lsf-on .ls-sub-foot.lsf-foot p.lsf-upgrade-note {
+  margin-top: 3px;
+  font-size: .65rem;
+  color: #6b5848;
+}
+
+/* Hardened Eltern-Check word challenge + standalone fixed mode */
+.lsf-pg.is-fixed {
+  position: fixed;
+  inset: 0;
+  z-index: 280;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(58, 38, 30, .55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.lsf-pg.is-fixed[hidden] { display: none; }
+#subModal.lsf-on .lsf-pg-context,
+.lsf-pg.is-fixed .lsf-pg-context {
+  margin: 8px 0 0;
+  padding: 3px 10px;
+  display: inline-block;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 800;
+  color: #0f6b60;
+  background: #e6faf5;
+}
+#subModal.lsf-on .lsf-pg-q.is-word,
+.lsf-pg.is-fixed .lsf-pg-q.is-word {
+  font-size: 1.05rem;
+  line-height: 1.3;
+  word-break: break-word;
+  padding: 10px 14px;
+}
+
+@media (max-width: 370px) {
+  #subModal.lsf-on .lsf-kids-deco.lsf-deco-5 { gap: 6px; }
+  #subModal.lsf-on .lsf-kids-deco.lsf-deco-5 img { width: 29px; height: 29px; }
+  #subModal.lsf-on .lsf-grade .lsf-g-price { font-size: .68rem; }
+  #subModal.lsf-on .lsf-child-av { width: 22px; height: 22px; }
+  #subModal.lsf-on .lsf-child-lbl { font-size: .7rem; }
+  #subModal.lsf-on .lsf-child-sel { font-size: .72rem; height: 28px; }
+}
+
+/* ============================================================
+   v5 — separate original-total line, centered avatars,
+   wrapping four-digit number words
+   ============================================================ */
+#subModal.lsf-on .smf-sum-regular {
+  margin-top: 2px;
+  font-size: .72rem;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #8a6230;
+  white-space: nowrap;
+}
+#subModal.lsf-on .lsf-kids-deco.lsf-deco-5 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  max-width: 124px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: auto;
+  box-sizing: border-box;
+  padding: 6px 4px 4px;
+}
+#subModal.lsf-on .lsf-kids-deco.lsf-deco-5 img {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+}
+#subModal.lsf-on .lsf-pg-q.is-word,
+.lsf-pg.is-fixed .lsf-pg-q.is-word {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+  text-wrap: balance;
+  font-size: .98rem;
+  line-height: 1.35;
+  text-align: center;
+  overflow: visible;
+}
+@media (max-width: 370px) {
+  #subModal.lsf-on .lsf-kids-deco.lsf-deco-5 { max-width: 108px; gap: 6px; padding-left: 3px; padding-right: 3px; }
+  #subModal.lsf-on .lsf-kids-deco.lsf-deco-5 img { flex-basis: 29px; width: 29px; height: 29px; }
+}
+
+/* ============================================================
+   v6 — compact spacing so the intro-offer paywall fits 390×844
+   ============================================================ */
+#subModal.lsf-on .ls-sub-h { padding-top: 7px; padding-bottom: 7px; }
+#subModal.lsf-on .ls-sub-h img { width: 44px; height: 44px; }
+#subModal.lsf-on .ls-sub-b { padding: 7px 14px 9px; overflow-anchor: none; }
+#subModal.lsf-on .lsf-config { padding-top: 6px; padding-bottom: 6px; }
+#subModal.lsf-on .lsf-col { gap: 4px; }
+#subModal.lsf-on .lsf-dd { min-height: 42px; padding-top: 4px; padding-bottom: 4px; }
+#subModal.lsf-on .lsf-mini { margin-top: 0; padding-top: 5px; padding-bottom: 5px; gap: 2px; }
+#subModal.lsf-on .lsf-child-rows { gap: 4px; }
+#subModal.lsf-on .lsf-child-row { min-height: 32px; padding-top: 1px; padding-bottom: 1px; }
+#subModal.lsf-on .lsf-child-av { width: 24px; height: 24px; }
+#subModal.lsf-on .lsf-child-sel { height: 28px; }
+#subModal.lsf-on .lsf-grades-hint { margin-top: 0; }
+#subModal.lsf-on .lsf-kids-deco.lsf-deco-5 { row-gap: 5px; padding-top: 4px; padding-bottom: 2px; }
+#subModal.lsf-on .lsf-grades-list { gap: 4px; }
+#subModal.lsf-on .lsf-grade { min-height: 36px; padding-top: 1px; padding-bottom: 1px; }
+#subModal.lsf-on .lsf-price { margin-top: 6px; padding-top: 6px; padding-bottom: 6px; }
+#subModal.lsf-on .lsf-intro { margin-top: 2px; padding: 2px 5px; font-size: .66rem; line-height: 1.3; }
+#subModal.lsf-on .lsf-covers { margin-top: 2px; }
+#subModal.lsf-on .smf-child-seg { display: inline-block; max-width: 100%; white-space: nowrap; }
+#subModal.lsf-on .lsf-benefits { margin-top: 6px; padding-top: 4px; padding-bottom: 4px; }
+#subModal.lsf-on .lsf-trust { gap: 4px; margin-top: 6px; }
+#subModal.lsf-on .lsf-trust span { padding-top: 3px; padding-bottom: 3px; }
+#subModal.lsf-on .lsf-uebertritt { margin-top: 5px; padding-top: 3px; padding-bottom: 3px; }
+#subModal.lsf-on .lsf-cta { min-height: 46px; margin-top: 6px; padding-top: 6px; padding-bottom: 6px; }
+#subModal.lsf-on .lsf-cta-intro { margin-top: 6px; }
+#subModal.lsf-on .ls-sub-b #lsSubFreeBtn.lsf-free { min-height: 34px; margin-top: 5px; }
+#subModal.lsf-on .ls-sub-foot.lsf-foot { margin-top: 6px; padding-top: 4px; padding-bottom: 1px; }
+#subModal.lsf-on .ls-sub-foot.lsf-foot p { line-height: 1.25; }
+#subModal.lsf-on .ls-sub-foot.lsf-foot p.lsf-legal2,
+#subModal.lsf-on .ls-sub-foot.lsf-foot p.lsf-links,
+#subModal.lsf-on .ls-sub-foot.lsf-foot p.lsf-upgrade-note { margin-top: 2px; }
+@media (max-width: 370px) {
+  #subModal.lsf-on .ls-sub-b { padding: 7px 10px 9px; }
+  #subModal.lsf-on .lsf-config { padding-left: 7px; padding-right: 7px; }
+  #subModal.lsf-on .lsf-child-av { width: 22px; height: 22px; }
+  #subModal.lsf-on .lsf-kids-deco.lsf-deco-5 { padding-left: 3px; padding-right: 3px; }
+}

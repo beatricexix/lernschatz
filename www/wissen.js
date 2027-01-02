@@ -1559,7 +1559,7 @@ C({ subject: "HSU", grade: 4, category: LB[1], title: "Demokratie & Gemeinde",
     label();
     document.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-t]");
-      if (b) show(b.dataset.t === "wissen");
+      if (b) { try { if (window.LernSchatzTTS && window.LernSchatzTTS.stop) window.LernSchatzTTS.stop(); } catch (_) {} show(b.dataset.t === "wissen"); }
       var opt = e.target.closest && e.target.closest("[data-wz-opt]");
       if (opt && practice.picked == null && practice.set[practice.index]) {
         var item = practice.set[practice.index];
@@ -1607,9 +1607,9 @@ C({ subject: "HSU", grade: 4, category: LB[1], title: "Demokratie & Gemeinde",
       var nw = e.target.closest && e.target.closest("[data-wz-new]");
       if (nw) { loadSet(true); renderPractice(); return; }
       var sb = e.target.closest && e.target.closest("#fWzSubj [data-ws]");
-      if (sb) { subj = sb.dataset.ws; practice.key = ""; render(); return; }
+      if (sb) { try { if (window.LernSchatzTTS && window.LernSchatzTTS.stop) window.LernSchatzTTS.stop(); } catch (_) {} subj = sb.dataset.ws; practice.key = ""; render(); return; }
       var g = e.target.closest && e.target.closest("#fWzGrade [data-wg]");
-      if (g) { grade = Number(g.dataset.wg); practice.key = ""; render(); syncGrade(grade); }
+      if (g) { try { if (window.LernSchatzTTS && window.LernSchatzTTS.stop) window.LernSchatzTTS.stop(); } catch (_) {} grade = Number(g.dataset.wg); practice.key = ""; render(); syncGrade(grade); }
     });
     window.addEventListener("lernschatz:langchange", function () { label(); render(); });
     window.addEventListener("lernschatz:gradechange", function (ev) {

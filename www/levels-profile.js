@@ -732,7 +732,7 @@
       } else {
         for (let lv = 0; lv < 10; lv++) {
           fillBand(lv, 24, 6400 + lv * 73, (R) => {
-            const b = R(3, Math.min(25, 6 + lv * 2));
+            const b = R(2, Math.min(10, 4 + lv));
             const r = R(12 + lv * 5, 30 + lv * 8);
             return numQMathe((b * r) + " : " + b + " = ?", r);
           });
@@ -838,12 +838,12 @@
             return numQMathe(nm + " bezahlt mit " + paid + " € für ein Spiel, das " + p + " € kostet. Wie viel Euro Rückgeld gibt es?", paid - p);
           }
           if (mode === 4) {
-            const k = R(2, g === 2 ? 9 : g === 3 ? 12 : 20);
+            const k = R(2, g === 2 ? 9 : 10);
             const n = R(2, g === 2 ? 10 : g === 3 ? 35 : 90);
             return numQMathe(nm + " packt " + k + " Kisten mit je " + n + " " + x + ". Wie viele " + x + " sind es insgesamt?", k * n);
           }
           if (mode === 5) {
-            const k = R(2, g === 2 ? 9 : g === 3 ? 10 : 15);
+            const k = R(2, g === 2 ? 9 : 10);
             const r = R(2, g === 2 ? 10 : g === 3 ? 30 : 75);
             return numQMathe((k * r) + " " + x + " werden gerecht auf " + k + " Kinder verteilt. Wie viele bekommt jedes Kind?", r);
           }
@@ -1983,7 +1983,7 @@
     1:{"Körperteile":"Arm,Bein,Kopf,Fuß,Hand,Knie,Bauch,Rücken,Schulter,Ellbogen,Stirn,Kinn","Kleidung":"Hose,Jacke,Mütze,Socke,Schal,Pullover,Kleid,Stiefel,Handschuh,T-Shirt,Mantel,Rock","Wochentage":"Montag,Dienstag,Mittwoch,Donnerstag,Freitag,Samstag,Sonntag","Monate":"Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember","Wetterarten":"Sonnenschein,Regen,Schnee,Hagel,Nebel,Gewitter,Sturm,Frost,Tau,Nieselregen,Wind,Schneeregen","Schulsachen":"Bleistift,Radiergummi,Lineal,Heft,Schulranzen,Federmäppchen,Spitzer,Schere,Klebestift,Buntstift,Füller,Tafel,Schwamm"},
     2:{"Waldtiere":"Fuchs,Reh,Wildschwein,Dachs,Eichhörnchen,Hirsch,Specht,Uhu,Baummarder,Igel,Feldhase,Kuckuck","Bauernhoftiere":"Kuh,Schwein,Schaf,Huhn,Pferd,Ziege,Gans,Ente,Truthahn,Esel,Pony,Hahn","Obst":"Apfel,Birne,Banane,Kirsche,Pflaume,Erdbeere,Traube,Orange,Pfirsich,Himbeere,Aprikose,Melone","Gemüse":"Karotte,Kartoffel,Gurke,Tomate,Paprika,Brokkoli,Blumenkohl,Zwiebel,Spinat,Radieschen,Zucchini,Kohlrabi","Werkzeuge":"Hammer,Säge,Zange,Bohrer,Feile,Schraubendreher,Schraubenschlüssel,Hobel,Meißel,Wasserwaage,Zollstock,Pinsel","Verkehrsmittel":"Fahrrad,Bus,Straßenbahn,Zug,Auto,Schiff,Flugzeug,U-Bahn,Fähre,Roller,Lkw,Motorrad"},
     3:{"Laubbäume":"Eiche,Buche,Birke,Ahorn,Linde,Kastanie,Esche,Pappel,Erle,Weide,Ulme,Hainbuche","Nadelbäume":"Fichte,Tanne,Kiefer,Lärche,Eibe,Zypresse,Zeder,Douglasie,Wacholder,Latsche","Stromleiter":"Kupfer,Eisen,Aluminium,Silber,Gold,Zinn,Stahl,Messing,Blei,Zink,Nickel,Graphit","Nichtleiter":"Glas,Gummi,Plastik,trockenes Holz,Porzellan,Papier,Wolle,Keramik,Styropor,Kork,Leder,Stoff","Teile einer Pflanze":"Wurzel,Stängel,Blatt,Blüte,Frucht,Same,Knospe,Stamm,Zweig,Rinde,Krone,Blütenblatt","Insekten":"Biene,Hummel,Marienkäfer,Libelle,Ameise,Schmetterling,Heuschrecke,Maikäfer,Wespe,Glühwürmchen,Grille,Mücke,Fliege,Ohrwurm"},
-    4:{"Flüsse in Deutschland":"Rhein,Elbe,Donau,Main,Weser,Isar,Neckar,Mosel,Saale,Inn,Lech,Spree","Große Städte":"München,Köln,Frankfurt,Stuttgart,Leipzig,Dresden,Nürnberg,Augsburg,Düsseldorf,Dortmund,Hannover,Essen","Seen in Deutschland":"Bodensee,Müritz,Chiemsee,Starnberger See,Ammersee,Königssee,Tegernsee,Schweriner See,Plauer See,Walchensee,Schluchsee,Edersee","Bundesländer":"Bayern,Baden-Württemberg,Hessen,Sachsen,Niedersachsen,Thüringen,Saarland,Brandenburg,Schleswig-Holstein,Rheinland-Pfalz,Mecklenburg-Vorpommern,Sachsen-Anhalt","Gebirge in Deutschland":"Alpen,Harz,Schwarzwald,Bayerischer Wald,Erzgebirge,Taunus,Eifel,Rhön,Fichtelgebirge,Thüringer Wald,Schwäbische Alb,Odenwald","Nachbarländer Deutschlands":"Frankreich,Österreich,Schweiz,Polen,Tschechien,Dänemark,Niederlande,Belgien,Luxemburg","Planeten im Sonnensystem":"Merkur,Venus,Erde,Mars,Jupiter,Saturn,Uranus,Neptun"}
+    4:{"Flüsse in Deutschland":"Rhein,Elbe,Donau,Main,Weser,Isar,Neckar,Mosel,Saale,Inn,Lech,Spree","Große Städte":"Berlin,Hamburg,München,Köln,Frankfurt,Stuttgart,Leipzig,Dresden,Düsseldorf,Dortmund,Hannover,Bremen","Seen in Deutschland":"Bodensee,Müritz,Chiemsee,Starnberger See,Ammersee,Königssee,Tegernsee,Schweriner See,Plauer See,Walchensee,Schluchsee,Edersee","Bundesländer":"Baden-Württemberg,Bayern,Berlin,Brandenburg,Bremen,Hamburg,Hessen,Mecklenburg-Vorpommern,Niedersachsen,Nordrhein-Westfalen,Rheinland-Pfalz,Saarland,Sachsen,Sachsen-Anhalt,Schleswig-Holstein,Thüringen","Gebirge in Deutschland":"Alpen,Harz,Schwarzwald,Bayerischer Wald,Erzgebirge,Taunus,Eifel,Rhön,Fichtelgebirge,Thüringer Wald,Schwäbische Alb,Odenwald","Nachbarländer Deutschlands":"Frankreich,Österreich,Schweiz,Polen,Tschechien,Dänemark,Niederlande,Belgien,Luxemburg","Planeten im Sonnensystem":"Merkur,Venus,Erde,Mars,Jupiter,Saturn,Uranus,Neptun"}
   };
 
   function enLevelSlice(allItems, lv) { /* EN_LEVEL_SLICE_V2 */
@@ -2075,28 +2075,35 @@
   };
 
   function catalogFor(subj, g) {
+    var base = [];
     if (subj === "Deutsch") {
-      if (g === 1) return ["Anlaute", "Silben klatschen", "Reime finden", "Buchstabe fehlt", "Der, die, das", "Gegenteile"];
-      if (g === 2) return ["Der, die, das", "Mehrzahl", "Nomen finden", "Satzzeichen", "Gegenteile", "Umlaute ä, ö, ü"];
-      if (g === 3) return ["Wortarten", "Vergangenheit", "ie oder i", "ck, tz, k oder z", "Zusammengesetzte Nomen", "Gegenteile"];
-      return ["Die vier Fälle", "das oder dass", "Steigerung", "Gleiche Bedeutung", "Satzglieder", "Zusammengesetzte Nomen"];
+      if (g === 1) base = ["Anlaute", "Silben klatschen", "Reime finden", "Buchstabe fehlt", "Der, die, das", "Gegenteile"];
+      else if (g === 2) base = ["Der, die, das", "Mehrzahl", "Nomen finden", "Satzzeichen", "Gegenteile", "Umlaute ä, ö, ü"];
+      else if (g === 3) base = ["Wortarten", "Vergangenheit", "ie oder i", "ck, tz, k oder z", "Zusammengesetzte Nomen", "Gegenteile"];
+      else base = ["Die vier Fälle", "das oder dass", "Steigerung", "Gleiche Bedeutung", "Satzglieder", "Zusammengesetzte Nomen"];
+    } else if (subj === "Mathe") {
+      if (g === 1) base = ["Plus", "Minus", "Vergleichen", "Ergänzen", "Verdoppeln & Halbieren", "Nachbarzahlen"];
+      else if (g === 2) base = ["Plus", "Minus", "Einmaleins", "Geteilt", "Zahlenfolgen", "Sachaufgaben"];
+      else if (g === 3) base = ["Plus", "Minus", "Einmaleins", "Geteilt", "Verdoppeln & Halbieren", "Sachaufgaben"];
+      else base = ["Plus", "Minus", "Einmaleins", "Geteilt", "Zahlenfolgen", "Sachaufgaben"];
+    } else if (subj === "HSU") {
+      base = ["Was gehört dazu?", "Welche Gruppe?", "Was passt nicht?", "Natur & Jahreszeiten", "Verkehr & Alltag"];
+    } else if (subj === "Englisch") {
+      if (g <= 2) base = ["Englisch → Deutsch", "Deutsch → Englisch", "Tap & Listen (Bilder)", "Songs & Gesten", "English Sentences", "English Quiz"];
+      else base = ["Englisch → Deutsch", "Deutsch → Englisch", "Richtig schreiben", "Buchstabe fehlt", "English Sentences", "English Quiz"];
     }
-    if (subj === "Mathe") {
-      if (g === 1) return ["Plus", "Minus", "Vergleichen", "Ergänzen", "Verdoppeln & Halbieren", "Nachbarzahlen"];
-      if (g === 2) return ["Plus", "Minus", "Einmaleins", "Geteilt", "Zahlenfolgen", "Sachaufgaben"];
-      if (g === 3) return ["Plus", "Minus", "Einmaleins", "Geteilt", "Verdoppeln & Halbieren", "Sachaufgaben"];
-      return ["Plus", "Minus", "Einmaleins", "Geteilt", "Zahlenfolgen", "Sachaufgaben"];
+    if (window.LSPracticeCurriculum && typeof window.LSPracticeCurriculum.extraGameTitles === "function") {
+      var extras = window.LSPracticeCurriculum.extraGameTitles(subj, g) || [];
+      extras.forEach(function (t) { if (base.indexOf(t) < 0) base.push(t); });
     }
-    if (subj === "HSU") {
-      return ["Was gehört dazu?", "Welche Gruppe?", "Was passt nicht?", "Natur & Jahreszeiten", "Verkehr & Alltag"];
-    }
-    if (subj === "Englisch") {
-      return ["Englisch → Deutsch", "Deutsch → Englisch", "Richtig schreiben", "Buchstabe fehlt", "English Sentences", "English Quiz"];
-    }
-    return [];
+    return base;
   }
 
   function questionsFor(subj, g, title, lv) {
+    if (window.LSPracticeCurriculum && typeof window.LSPracticeCurriculum.extraGameQuestions === "function") {
+      var ex = window.LSPracticeCurriculum.extraGameQuestions(subj, g, title, lv);
+      if (ex && ex.length) return ex;
+    }
     if (subj === "Mathe") return matheGame(title, g, lv);
     if (subj === "Deutsch") { const raw = DE_BANKS[title]; const bank = Array.isArray(raw) ? raw : ((raw && raw[g]) || []); return pickDeutschLevelSlice(bank, lv); }
     if (subj === "HSU") {
@@ -2112,7 +2119,9 @@
   }
 
   function iconPath(subj, title) {
-    var _ic = ICON_MAP[title] || ("subj-" + subj.toLowerCase()); return (_ic.indexOf("game-") === 0 ? "img/fluffy/" : "img/games/") + _ic + ".webp";
+    var meta = (window.LSPracticeCurriculum && window.LSPracticeCurriculum.getGameMeta) ? window.LSPracticeCurriculum.getGameMeta(subj, currentGrade, title) : null;
+    var _ic = ICON_MAP[title] || (meta && meta.icon) || ("subj-" + subj.toLowerCase());
+    return (_ic.indexOf("game-") === 0 ? "img/fluffy/" : "img/games/") + _ic + ".webp";
   }
 
   // =========================================================================
@@ -2177,6 +2186,10 @@
           (cardLocked ? '<span class="sp-lock" aria-hidden="true"><img src="img/fluffy/ui-padlock.webp" alt="" style="width:26px;height:26px;object-fit:contain"></span>' : (isFreeG ? '<span class="ls-lv-pill" style="background:#dcfce7;color:#14532d">' + (window.LSUI && window.LSUI.lang() !== "de" ? "🎁 " + esc(window.LSUI.t("free")) + " • " + esc(tx("lv")) + " 1" : "🎁 Gratis • Lv.1") + '</span>' : '<span class="ls-lv-pill">' + esc(tx("lv")) + ' ' + prog.unlocked + '/10 • ⭐' + earnedStars + '</span>')) +
           '<img class="sp-ico" src="' + iconPath(s, title) + '" alt="" loading="lazy">' +
           '<strong class="sp-name">' + esc(title) + '</strong>' +
+          (function () {
+            var gm = (window.LSPracticeCurriculum && window.LSPracticeCurriculum.getGameMeta) ? window.LSPracticeCurriculum.getGameMeta(s, currentGrade, title) : null;
+            return (gm && gm.badge) ? '<span class="ls-cur-badge">' + esc(gm.badge) + '</span>' : '';
+          })() +
           '<button type="button" class="btn sp-play" data-lvgame="' + esc(s) + '|' + currentGrade + '|' + esc(title) + '">▶ ' + esc(tx("playLv")) + '</button>' +
           '</div>';
       });
@@ -2327,6 +2340,9 @@
     const gKey = subj + "|" + g + "|" + title;
     const progressSession = window.LSAccountProgress.session();
 
+    m.dataset.subject = subj;
+    m.dataset.grade = String(g);
+    m.dataset.title = title;
     document.getElementById("spModalT").textContent = title + " • " + tx("level") + " " + lv;
     document.getElementById("spModalS").textContent = (smap[subj] || subj) + " • " + gTxt;
     document.getElementById("spModalIco").src = iconPath(subj, title);
@@ -2381,15 +2397,30 @@
         return;
       }
 
-      const parts = list[n].split("|");
-      const q = parts[0], opts = parts.slice(1), right = opts[0];
+      const rawItem = list[n];
+      let q, opts, right, itemObj = null;
+      if (typeof rawItem === "string") {
+        const parts = rawItem.split("|");
+        q = parts[0]; opts = parts.slice(1); right = opts[0];
+      } else {
+        itemObj = rawItem;
+        q = rawItem.q;
+        opts = (rawItem.opts || []).slice();
+        right = opts[rawItem.ans || 0];
+      }
       const shuffled = mix(opts);
       let first = true;
       const pct = Math.round((n / list.length) * 100);
+      const qTag = itemObj && (itemObj.strategy || itemObj.tier || itemObj.badge);
+      const audioAttrs = (itemObj && itemObj.audioText)
+        ? ' data-audio-text="' + esc(itemObj.audioText) + '" data-audio-lang="' + esc(itemObj.audioLang || (subj === "Englisch" ? "en-GB" : "de-DE")) + '"'
+        : "";
       box.innerHTML =
         '<div class="sp-progress"><span>' + (n + 1) + ' / ' + list.length + '</span><div class="sp-bar"><i style="width:' + pct + '%"></i></div><span class="sp-ok">⭐ ' + ok + '</span></div>' +
-        '<p class="sp-q">' + esc(q) + '</p>' +
-        '<div class="sp-opts">' + shuffled.map(function (x, i) { return '<button type="button" class="opt sp-opt" data-c="' + i + '">' + esc(x) + '</button>'; }).join("") + '</div>';
+        (qTag ? '<div class="ls-q-tag">' + esc(qTag) + '</div>' : "") +
+        '<p class="sp-q"' + audioAttrs + '>' + esc(q) + '</p>' +
+        '<div class="sp-opts">' + shuffled.map(function (x, i) { return '<button type="button" class="opt sp-opt" data-c="' + i + '">' + esc(x) + '</button>'; }).join("") + '</div>' +
+        '<div class="ls-fb-slot" id="lsGameFb"></div>';
 
       box.querySelectorAll(".opt").forEach(function (b) {
         b.onclick = function () {
@@ -2403,9 +2434,30 @@
           if (first) ok++;
           b.classList.add("ok");
           box.querySelectorAll(".opt").forEach(function (x) { x.disabled = true; });
-          n++;
           toast(tx("correctToast"));
-          setTimeout(show, 420);
+          var expText = (itemObj && itemObj.explain) || (window.LSPracticeExplain ? window.LSPracticeExplain({ q: q, correctText: right }, subj, g, title) : "");
+          var fb = document.getElementById("lsGameFb");
+          if (fb && expText) {
+            fb.innerHTML =
+              '<div class="ls-fb-box">' +
+                '<div class="ls-fb-ans">✅ Richtige Antwort: <strong>' + esc(right) + '</strong></div>' +
+                '<div class="ls-fb-exp">' + esc(expText) + '</div>' +
+                '<button type="button" class="btn sp-play ls-fb-next" id="lsFbNext">Weiter ▶</button>' +
+              '</div>';
+            var nxtBtn = document.getElementById("lsFbNext");
+            if (nxtBtn) {
+              nxtBtn.onclick = function () {
+                try { if (window.LSGameAudio && window.LSGameAudio.stop) window.LSGameAudio.stop(); } catch (_) {}
+                try { if (window.LernSchatzTTS && window.LernSchatzTTS.stop) window.LernSchatzTTS.stop(); } catch (_) {}
+                playSfx("tap", 0.35);
+                n++;
+                show();
+              };
+            }
+          } else {
+            n++;
+            setTimeout(show, 420);
+          }
         };
       });
       box.scrollTop = 0;
@@ -2467,7 +2519,13 @@
     ".ls-xp-gained{display:inline-block;margin:6px 0;padding:4px 12px;border-radius:999px;font-size:.9rem;font-weight:900;color:#0f766e;background:#ccfbf1;box-shadow:0 2px 0 #5eead4}",
     ".ls-lvup-pill{margin:6px auto;padding:7px 14px;border-radius:14px;font-size:.92rem;font-weight:900;color:#14532d;background:linear-gradient(180deg,#dcfce7,#86efac);box-shadow:0 3px 0 #22c55e;max-width:300px}",
     ".ls-lvup-pill.gold{color:#78350f;background:linear-gradient(180deg,#fef08a,#f59e0b);box-shadow:0 3px 0 #b45309}",
-    ".ls-retry-note{font-size:.82rem;color:#b45309;font-weight:700;margin:4px 0 8px}"
+    ".ls-retry-note{font-size:.82rem;color:#b45309;font-weight:700;margin:4px 0 8px}",
+    ".ls-cur-badge{display:inline-block;margin:2px 0 4px;padding:3px 8px;border-radius:999px;font-size:.68rem;font-weight:800;line-height:1.2;color:#0f766e;background:#ccfbf1;border:1px solid #99f6e4;max-width:100%;text-align:center}",
+    ".ls-q-tag{display:inline-block;margin:0 auto 6px;padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:800;color:#4338ca;background:#e0e7ff;border:1px solid #c7d2fe}",
+    ".ls-fb-box{margin-top:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(180deg,#ecfdf5,#f0fdfa);border:2px solid #6ee7b7;text-align:left;box-shadow:0 4px 12px rgba(16,185,129,.12)}",
+    ".ls-fb-ans{font-size:.92rem;font-weight:800;color:#065f46;margin-bottom:4px}",
+    ".ls-fb-exp{font-size:.86rem;line-height:1.4;color:#1e293b;margin-bottom:10px}",
+    ".ls-fb-next{width:100%;justify-content:center;padding:10px 14px;font-size:.95rem}"
   ].join("\n");
 
   function injectCss() {
