@@ -111,6 +111,10 @@
     ".lst-opt-row .lst-opt{flex:1}",
     ".lst-opt-spk{flex:0 0 auto;width:44px;border:2px solid #bae6fd;border-radius:14px;background:#f0f9ff;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center}",
     ".lst-q-tag{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:800;color:#4338ca;background:#e0e7ff;border:1px solid #c7d2fe}",
+    ".lst-demo-lock{margin:14px auto 4px;max-width:340px;padding:14px 14px 12px;border-radius:18px;border:1.5px solid #e9d8fd;background:linear-gradient(180deg,#fdfaff,#f6efff);text-align:center}",
+    ".lst-demo-lock-ico{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:12px;background:#fff;border:1.5px solid #e9d8fd;color:#7c5bb5;margin-bottom:6px}",
+    ".lst-demo-lock p{margin:0 0 10px;font-size:.86rem;line-height:1.4;font-weight:700;color:#5b3a86}",
+    ".lst-demo-lock button{min-height:40px;padding:8px 16px;border:none;border-radius:14px;font:inherit;font-size:.88rem;font-weight:900;color:#fff;background:linear-gradient(180deg,#a78bfa,#7c5bb5);box-shadow:0 3px 0 #5b3a86;cursor:pointer}",
     ".lst-rev-exp{margin-top:5px;padding-top:5px;border-top:1px dashed #cbd5e1;font-size:.82rem;line-height:1.38;color:#334155}",
     ".lst-card-badge{display:inline-block;margin:3px 0 4px;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:800;color:#0f766e;background:#ccfbf1;border:1px solid #99f6e4}",
     "@media(prefers-reduced-motion:reduce){.lst-card{animation:none !important}}"
@@ -265,6 +269,21 @@
     try { if (window.LSIconLife && window.LSIconLife.scan) window.LSIconLife.scan(); } catch (_) {}
   }
 
+  // Free demo users see only the final score; the detailed Eltern-Bericht is part of LernSchatz Plus.
+  function demoReportLocked() {
+    if (!state) return false;
+    try {
+      var ui = window.LernSchatzBillingUI;
+      if (ui && typeof ui.hasGradeAccess === "function" && ui.hasGradeAccess(Number(state.grade))) return false;
+      if (ui && typeof ui.reviewAccessUntil === "function" && ui.reviewAccessUntil() > Date.now()) return false;
+    } catch (_) {}
+    return true;
+  }
+  function demoLockCardHtml() {
+    var lock = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
+    return '<div class="lst-demo-lock" id="lstDemoLock"><span class="lst-demo-lock-ico">' + lock + '</span><p>Ausf\u00fchrlicher Eltern-Bericht &amp; alle L\u00f6sungen mit LernSchatz Plus</p><button type="button" id="lstDemoLockBtn">F\u00fcr Eltern freischalten</button></div>';
+  }
+
   function renderResult() {
     if (!state) return;
     // Same small 15 XP bonus as finishing a test elsewhere (levels-profile.js), once per attempt, only if something was answered
@@ -295,7 +314,7 @@
         '<div class="lst-res-stars">' + starHtml + '</div>' +
         '<div class="lst-res-score">' + esc(t("result")) + ': ' + res.ok + ' / ' + res.total + ' (' + res.pct + ' %)</div>' +
         '<div class="lst-res-msg">' + esc(msg) + '</div>' +
-        '<div class="lst-rev-h">' + esc(t("review")) + '</div>' +
+        (demoReportLocked() ? demoLockCardHtml() : ('<div class="lst-rev-h">' + esc(t("review")) + '</div>' +
         '<div class="lst-rev-list">' +
           res.items.map(function (it, i) {
             var expTxt = it.explain || (window.LSPracticeExplain ? window.LSPracticeExplain({ q: it.q, correctText: it.correctText }, state.subj, state.grade, test.title) : "");
@@ -309,7 +328,7 @@
               (expTxt ? '<div class="lst-rev-exp">💡 ' + esc(expTxt) + '</div>' : '') +
             '</div>';
           }).join("") +
-        '</div>' +
+        '</div>')) +
       '</div>';
 
     foot.classList.add("lst-f-res");
@@ -327,6 +346,11 @@
       state.pick = {};
       state.xpAwarded = false;
       renderStep();
+    });
+    var demoLockBtn = document.getElementById("lstDemoLockBtn");
+    if (demoLockBtn) demoLockBtn.addEventListener("click", function () {
+      if (typeof window.LS_OPEN_DEMO_LIMIT_MODAL === "function") window.LS_OPEN_DEMO_LIMIT_MODAL("tests", state ? state.grade : undefined);
+      else if (typeof window.LS_OPEN_SUB_MODAL === "function") window.LS_OPEN_SUB_MODAL(state ? state.grade : undefined);
     });
     document.getElementById("lstDoneBtn").addEventListener("click", function () { close(); });
     body.scrollTop = 0;

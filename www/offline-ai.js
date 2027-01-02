@@ -1,7 +1,7 @@
 /* =========================================================================
  * LernSchatz Offline Hybrid AI (www/offline-ai.js)
  * - Priority 0: Gemini Nano via ML Kit GenAI / AICore (0 MB download)
- * - Priority 1: Google Gemma 4 E2B / E4B via LiteRT-LM (optional Wi-Fi download)
+ * - Priority 1: Google Gemma 4 E2B / E4B via LiteRT-LM (automatic background Wi-Fi download)
  * - Fallback:   100% deterministic ML Kit OCR + verified Wissen (works with 0 MB)
  * - Privacy:    100% on-device, zero external inference servers, no stored photos
  * ========================================================================= */
@@ -70,6 +70,7 @@
       try { listeners[i](evt, st); } catch (_) {}
     }
     renderElternCard();
+    scheduleAutoDownload(1500);
   }
 
   window.__onOfflineAiEvent = function (evt) {
@@ -158,6 +159,44 @@
     return "gemma4_e2b";
   }
 
+  // Automatic background Wi-Fi download (no manual consent / download / pause / delete controls).
+  var autoDlAttempts = 0;
+  var autoDlLastAt = 0;
+  var autoDlTimer = null;
+
+  function recommendedModelId(st) {
+    if (st && st.recommendedTier === "flagship_e4b") return "gemma4_e4b";
+    return "gemma4_e2b";
+  }
+
+  function maybeAutoDownload() {
+    var br = nativeBridge();
+    if (!br || typeof br.startDownload !== "function") return;
+    var st = getStatus();
+    if (!st || st.browserFallback) return;
+    if (st.aicoreStatus === "AVAILABLE" || st.ready) return;
+    var tier = st.recommendedTier;
+    if (tier !== "flagship_e4b" && tier !== "midrange_e2b") return; // AICore path or lightweight (<6 GB RAM): no model download
+    if ((st.installedModels || []).length > 0) return;
+    var dl = st.downloadState || {};
+    var state = dl.state || "idle";
+    if (state === "downloading" || state === "verifying" || state === "completed") return;
+    if (!st.isWifi) return; // wait for Wi-Fi; retried on the next status event / periodic check
+    if (autoDlAttempts >= 3) return;
+    if (Date.now() - autoDlLastAt < 60000) return;
+    autoDlAttempts++;
+    autoDlLastAt = Date.now();
+    try { br.startDownload(recommendedModelId(st), true); } catch (_) {}
+  }
+
+  function scheduleAutoDownload(delayMs) {
+    if (autoDlTimer) clearTimeout(autoDlTimer);
+    autoDlTimer = setTimeout(function () {
+      autoDlTimer = null;
+      try { maybeAutoDownload(); } catch (_) {}
+    }, delayMs);
+  }
+
   function renderElternCard() {
     var host = document.getElementById("eltOfflineAiHost");
     if (!host) return;
@@ -166,11 +205,9 @@
     var dl = st.downloadState || {};
     var installed = st.installedModels || [];
     var hasInstalled = installed.length > 0;
-    var consentChecked = false;
-    try { consentChecked = localStorage.getItem(CONSENT_KEY) === "1"; } catch (_) {}
 
     var badgeCls = st.ready ? "ready" : (st.recommendedTier === "lightweight_ocr_only" ? "light" : "");
-    var badgeTxt = st.ready ? "Aktiv (100 % lokal)" : (st.recommendedTier === "lightweight_ocr_only" ? "Leichtgewicht" : "Optional");
+    var badgeTxt = st.ready ? "Aktiv / Bereit" : (st.recommendedTier === "lightweight_ocr_only" ? "Leichtgewicht" : "Automatisch");
 
     var html = '<div class="ls-ai-card" id="lsOfflineAiCard">' +
       '<div class="ls-ai-head">' +
@@ -192,55 +229,34 @@
     }
 
     if (st.aicoreStatus === "AVAILABLE") {
-      html += '<div class="ls-ai-note">✅ <strong>Gemini Nano (AICore)</strong> ist auf diesem Gerät direkt verfügbar (0 MB Download). Keine zusätzlichen Dateien nötig.</div>';
-    } else if (st.recommendedTier === "lightweight_ocr_only" && !hasInstalled) {
+      html += '<div class="ls-ai-note">✅ <strong>Gemini Nano (AICore)</strong> ist auf diesem Gerät direkt verfügbar (0 MB Download). <strong>Aktiv / Bereit.</strong></div>';
+    } else if (hasInstalled || st.ready) {
+      html += '<div class="ls-ai-note">✅ <strong>Aktiv / Bereit</strong> – das Offline-KI-Modell ist installiert und läuft lokal auf diesem Gerät.</div>';
+    } else if (st.recommendedTier === "lightweight_ocr_only") {
       html += '<div class="ls-ai-note">Dieses Gerät nutzt automatisch den schnellen Leichtgewicht-Modus (<strong>ML Kit Texterkennung + geprüfte Mathe-/Wissen-Logik</strong>) ohne großen Modell-Download.</div>';
+    } else if (st.recommendedTier === "aicore") {
+      html += '<div class="ls-ai-note">Gemini Nano (AICore) wird auf diesem Gerät vom System bereitgestellt. Bis dahin läuft der Leichtgewicht-Modus (ML Kit Texterkennung + geprüfte Logik).</div>';
     } else {
-      var canE4b = (st.totalRamGb >= 11.5);
-      var curSel = getSelectedModelId(st);
-      if (!canE4b && curSel === "gemma4_e4b") curSel = "gemma4_e2b";
-
-      html += '<select id="lsAiModelSel" class="ls-ai-sel" aria-label="Offline-KI-Modell wählen">' +
-        '<option value="gemma4_e2b"' + (curSel === "gemma4_e2b" ? " selected" : "") + '>Gemma 4 E2B (~2,48 GB · Empfohlen)</option>' +
-        (canE4b ? '<option value="gemma4_e4b"' + (curSel === "gemma4_e4b" ? " selected" : "") + '>Gemma 4 E4B (~3,49 GB · Flagship)</option>' : '') +
-      '</select>';
-
-      html += '<label class="ls-ai-consent">' +
-        '<input type="checkbox" id="lsAiConsent"' + (consentChecked ? " checked" : "") + '>' +
-        '<span>Ich möchte das Offline-KI-Modell lokal über WLAN herunterladen (Apache 2.0, SHA-256-geprüft, jederzeit löschbar).</span>' +
-      '</label>';
-
-      var isBusy = dl.state === "downloading" || dl.state === "verifying";
-      var isPaused = dl.state === "paused";
-
-      html += '<div class="ls-ai-row">';
-      if (!isBusy) {
-        html += '<button type="button" class="ls-ai-btn" id="lsAiDlBtn"' + (!consentChecked ? " disabled" : "") + '>' +
-          (isPaused ? "▶ Fortsetzen (WLAN)" : "⬇ Herunterladen (nur WLAN)") +
-        '</button>';
-      } else {
-        html += '<button type="button" class="ls-ai-btn sec" id="lsAiPauseBtn">⏸ Pause</button>';
-      }
-      if (isBusy || isPaused) {
-        html += '<button type="button" class="ls-ai-btn sec" id="lsAiCancelBtn">✕ Abbrechen</button>';
-      }
-      if (hasInstalled) {
-        html += '<button type="button" class="ls-ai-btn del" id="lsAiDelBtn">🗑 Modell löschen</button>';
-      }
-      html += '</div>';
-
-      if (isBusy || isPaused || dl.state === "completed") {
-        var statusTxt = dl.state === "verifying"
+      var modelName = recommendedModelId(st) === "gemma4_e4b" ? "Gemma 4 E4B" : "Gemma 4 E2B";
+      var state = dl.state || "idle";
+      if (state === "downloading" || state === "verifying") {
+        var statusTxt = state === "verifying"
           ? "SHA-256 Prüfsumme wird verifiziert …"
-          : (dl.state === "completed" ? "✅ Verifiziert (SHA-256 OK) &amp; bereit"
-            : (dl.state === "paused" ? "Pausiert bei " + (dl.percent || 0) + " %"
-              : "Lädt herunter: " + (dl.percent || 0) + " % (" + fmtGb(dl.downloadedBytes) + " / " + fmtGb(dl.totalBytes) + ")"));
+          : "Automatischer Download über WLAN: " + (dl.percent || 0) + " % (" + fmtGb(dl.downloadedBytes) + " / " + fmtGb(dl.totalBytes) + ")";
         html += '<div class="ls-ai-prog">' +
           '<div style="font-size:.78rem;font-weight:700;margin-bottom:4px">' + statusTxt + '</div>' +
           '<div class="ls-ai-bar"><i style="width:' + Math.max(0, Math.min(100, Number(dl.percent || 0))) + '%"></i></div>' +
         '</div>';
+      } else if (state === "completed") {
+        html += '<div class="ls-ai-note">✅ <strong>Aktiv / Bereit</strong> – ' + esc(modelName) + ' wurde heruntergeladen und geprüft (SHA-256 OK).</div>';
+      } else if (state === "paused") {
+        html += '<div class="ls-ai-note">⏸ Automatischer Download von <strong>' + esc(modelName) + '</strong> bei ' + (dl.percent || 0) + ' % unterbrochen – wird über WLAN automatisch fortgesetzt.</div>';
+      } else if (!st.isWifi) {
+        html += '<div class="ls-ai-note">📶 <strong>' + esc(modelName) + '</strong> wird automatisch im Hintergrund heruntergeladen, sobald eine WLAN-Verbindung besteht.</div>';
+      } else {
+        html += '<div class="ls-ai-note">📶 <strong>' + esc(modelName) + '</strong> wird automatisch im Hintergrund über WLAN heruntergeladen.</div>';
       }
-      if (dl.error) {
+      if (dl.error && state !== "paused") {
         html += '<div class="ls-ai-err">⚠ ' + esc(dl.error) + '</div>';
       }
     }
@@ -252,37 +268,6 @@
     html += '<div class="ls-ai-note">🔒 100 % lokal auf dem Gerät. Mathe-Rechenwege &amp; der/die/das bleiben streng deterministisch; KI hilft nur bei Eltern-Erklärungen (DE/RO/EN/TR) &amp; Foto-Hilfe.</div></div>';
 
     host.innerHTML = html;
-
-    var consentEl = host.querySelector("#lsAiConsent");
-    var dlBtn = host.querySelector("#lsAiDlBtn");
-    if (consentEl) {
-      consentEl.onchange = function () {
-        try { localStorage.setItem(CONSENT_KEY, consentEl.checked ? "1" : "0"); } catch (_) {}
-        if (dlBtn) dlBtn.disabled = !consentEl.checked;
-      };
-    }
-    if (dlBtn) {
-      dlBtn.onclick = function () {
-        var br = nativeBridge();
-        if (!br) return;
-        br.startDownload(getSelectedModelId(st), true);
-        renderElternCard();
-      };
-    }
-    var pauseBtn = host.querySelector("#lsAiPauseBtn");
-    if (pauseBtn) pauseBtn.onclick = function () { var br = nativeBridge(); if (br) br.pauseDownload(); };
-    var cancelBtn = host.querySelector("#lsAiCancelBtn");
-    if (cancelBtn) cancelBtn.onclick = function () { var br = nativeBridge(); if (br) br.cancelDownload(); };
-    var delBtn = host.querySelector("#lsAiDelBtn");
-    if (delBtn) {
-      delBtn.onclick = function () {
-        if (!window.confirm("Heruntergeladenes Offline-KI-Modell wirklich löschen und Speicher freigeben?")) return;
-        var br = nativeBridge();
-        if (!br) return;
-        installed.forEach(function (m) { br.deleteModel(m.id); });
-        renderElternCard();
-      };
-    }
   }
 
   function injectElternHostIfNeeded() {
@@ -394,6 +379,9 @@
       mo.observe(document.body, { childList: true, subtree: true });
     }
     injectElternHostIfNeeded();
+    // Give the asynchronous AICore probe a moment before deciding on a model download.
+    scheduleAutoDownload(6000);
+    setInterval(function () { try { maybeAutoDownload(); } catch (_) {} }, 120000);
   }
 
   if (document.readyState === "loading") {

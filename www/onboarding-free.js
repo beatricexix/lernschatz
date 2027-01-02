@@ -446,8 +446,10 @@
       '</div>' +
       '<div id="eltRevHost" style="margin-top:12px"></div>';
 
+    // Duplicate Google sign-in removed: the single "Mit Google anmelden" lives in the Cloud-Sync card (#eltCloudSyncHost).
+    // #gsiPanel stays alive (hidden) so window.LernSchatzAuth keeps working.
     const gsi = document.getElementById("gsiPanel");
-    if (gsi) { gsi.style.display = "block"; body.querySelector("#eltGsiHost").appendChild(gsi); }
+    if (gsi) { gsi.style.display = "none"; if (gsi.parentNode !== document.body) document.body.appendChild(gsi); }
     const rev = document.getElementById("reviewPanel");
     if (rev) { rev.style.display = "block"; body.querySelector("#eltRevHost").appendChild(rev); }
 
@@ -1237,6 +1239,7 @@
   }
 
   function launchFree(kind, subj, g) {
+    if (kind === "test" || kind === "game") window.__lsDemoHubLaunch = { kind: kind, until: Date.now() + 4000 };
     if (kind === "test" && englishDiscovery(subj, g)) { openWissenDemo(true); return; }
     const prev = window.__lsDemoLaunchOrig;
     if (typeof prev === "function") prev(kind, subj, g);
@@ -1403,7 +1406,7 @@
     });
     body.querySelectorAll("[data-dh]").forEach(function (b) {
       b.onclick = function (e) {
-        if (b.dataset.dh === "solutions") { e.stopPropagation(); limit("pdf"); return; }
+        if (b.dataset.dh === "solutions") { e.stopPropagation(); e.preventDefault(); limit("pdf"); return; }
         onHubAction(b.dataset.dh);
       };
       if (b.dataset.dh === "sheet") {
@@ -1529,21 +1532,266 @@
       openDemoHub();
     }, true);
 
-    document.addEventListener("click", function (e) {
-      if (!e.target || !e.target.closest) return;
-      const testBtn = e.target.closest("#gTests .card, [data-tid]");
-      if (testBtn && readFlag(DEMO_TEST_KEY)) {
-        const card = testBtn.closest(".card") || testBtn;
-        const pill = card.querySelector && card.querySelector(".pill");
-        const gm = pill && pillGradeMatch(pill);
-        const g = Number((card.dataset && card.dataset.grade) || (gm && gm[1]) || demoGrade());
-        if (!allowed(g)) {
-          // allow the first demo test only while it is the launch itself; after used, lock further tests
-          if (card.classList && card.classList.contains("ls-demo-active-test")) return;
-        }
-      }
-    }, true);
   }
+
+  // =========================================================================
+  // CROSS-TAB DEMO GUARDS (Tests / Spiele tabs) + DEMO-PDF WATERMARK
+  // Free users: exactly 1 global Demo-Test and 1 global Mini-Spiel, shared with the Demo-Hub.
+  // LernSchatz Plus / review access (allowed(g)) stays 100% unrestricted.
+  // =========================================================================
+  function hubLaunchPass(kind) {
+    const p = window.__lsDemoHubLaunch;
+    if (p && p.kind === kind && Date.now() < p.until) { window.__lsDemoHubLaunch = null; return true; }
+    return false;
+  }
+  function isPlusUser(g) {
+    if (allowed(g)) return true;
+    try { if (window.LernSchatzBillingUI && typeof window.LernSchatzBillingUI.reviewAccessUntil === "function" && window.LernSchatzBillingUI.reviewAccessUntil() > Date.now()) return true; } catch (_) {}
+    return false;
+  }
+  function gradeOfCard(el, fallback) {
+    const card = (el.closest && el.closest(".card")) || el;
+    const pill = card.querySelector && card.querySelector(".pill");
+    const gm = pill && pillGradeMatch(pill);
+    const g = Number((card.dataset && card.dataset.grade) || (pill && pill.dataset && pill.dataset.grade) || (gm && gm[1]) || fallback);
+    return g >= 1 && g <= 4 ? g : demoGrade();
+  }
+  function lockGradeIfOpen(g) {
+    if (!demoLocked()) lockDemoGrade(g);
+  }
+
+  // Capture on window runs before the document-level handlers in levels-profile.js / index.html.
+  // Registered on 'load' so it runs AFTER icon-life.js, which delays & re-dispatches game-button clicks.
+  function installCrossTabGuard() {
+  if (window.__lsCrossTabGuard) return;
+  window.__lsCrossTabGuard = true;
+  window.addEventListener("click", function (e) {
+    if (!e.target || !e.target.closest) return;
+    const tBtn = e.target.closest("#gTests [data-tid]");
+    const gBtn = tBtn ? null : e.target.closest("#gGames [data-lvgame], #gGames [data-gp]");
+    if (!tBtn && !gBtn) return;
+    const kind = tBtn ? "test" : "game";
+    let g;
+    if (tBtn) {
+      g = gradeOfCard(tBtn, demoGrade());
+    } else {
+      const parts = String(gBtn.dataset.lvgame || gBtn.dataset.gp || "").split("|");
+      g = Number(parts[1]) || gradeOfCard(gBtn, demoGrade());
+    }
+    if (isPlusUser(g)) return;
+    if (hubLaunchPass(kind)) return; // the Demo-Hub already counted this launch
+    const key = kind === "test" ? DEMO_TEST_KEY : DEMO_GAME_KEY;
+    if (readFlag(key)) {
+      e.stopPropagation();
+      e.preventDefault();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      limit(kind === "test" ? "tests" : "games");
+      return;
+    }
+    // Not yet used: only count launches that will really start (free demo item of the demo grade).
+    let willStart = false;
+    if (tBtn) {
+      willStart = typeof window.LS_IS_FREE_ITEM === "function" ? !!window.LS_IS_FREE_ITEM(tBtn, g) : true;
+    } else if (gBtn.dataset.lvgame) {
+      const parts = String(gBtn.dataset.lvgame).split("|");
+      willStart = typeof window.LS_IS_FREE_GAME === "function" ? !!window.LS_IS_FREE_GAME(parts[0], g, parts.slice(2).join("|")) : true;
+    } else {
+      willStart = !demoLocked() || Number(g) === demoGrade();
+    }
+    if (!willStart) return;
+    writeFlag(key);
+    lockGradeIfOpen(g);
+    saveDemoProgress(kind, (tBtn && tBtn.closest(".card") && tBtn.closest(".card").dataset.subj) || "", g);
+  }, true);
+  }
+  if (document.readyState === "complete") installCrossTabGuard(); else window.addEventListener("load", installCrossTabGuard);
+
+  // ---- Demo-PDF watermark -------------------------------------------------
+  const DEMO_WM_TEXT = "LernSchatz · Demo-PDF";
+  function pdfLatin(str) {
+    return String(str == null ? "" : str)
+      .replace(/[\u2018\u2019\u2032]/g, "'").replace(/[\u201C\u201D\u2033]/g, '"')
+      .replace(/[\u2013\u2014]/g, "-").replace(/\u2026/g, "...").replace(/\u00A0/g, " ")
+      .replace(/[\u2192\u2794]/g, "->").replace(/[\u2713\u2714]/g, "v")
+      .replace(/\[\[(kreis|dreieck|quadrat|rechteck)\]\]/gi, function (_, k) { return "(" + k.charAt(0).toUpperCase() + k.slice(1) + ")"; })
+      .replace(/\[\[[^\]]*\]\]/g, "");
+  }
+  function pdfEsc(str) {
+    let out = "";
+    const txt = pdfLatin(str);
+    for (let i = 0; i < txt.length; i++) {
+      const c = txt.charCodeAt(i);
+      const ch = txt[i];
+      if (ch === "\\" || ch === "(" || ch === ")") out += "\\" + ch;
+      else if (c >= 32 && c <= 126) out += ch;
+      else if (c >= 160 && c <= 255) out += "\\" + c.toString(8).padStart(3, "0");
+      else out += "?";
+    }
+    return out;
+  }
+  function pdfWrap(text, maxChars) {
+    const out = [];
+    String(text).replace(/\r/g, "").split("\n").forEach(function (para) {
+      let cur = "";
+      para.split(/\s+/).forEach(function (w) {
+        if (!w) return;
+        const cand = cur ? cur + " " + w : w;
+        if (cand.length <= maxChars) cur = cand;
+        else { if (cur) out.push(cur); cur = w; }
+      });
+      out.push(cur);
+    });
+    return out;
+  }
+  function buildDemoPdf(title, subtitle, tasks) {
+    const W = 595, H = 842, MX = 42;
+    const pages = [];
+    let ops = [];
+    let y = 0;
+    function watermark() {
+      // subtle diagonal watermark + footer, muted opacity ~0.22
+      ops.push("q /GSwm gs 0.62 0.62 0.66 rg BT /F2 46 Tf 0.7071 0.7071 -0.7071 0.7071 95 250 Tm (" + pdfEsc(DEMO_WM_TEXT) + ") Tj ET Q");
+      ops.push("q /GSwm gs 0.45 0.45 0.5 rg BT /F1 9 Tf 1 0 0 1 " + MX + " 22 Tm (" + pdfEsc(DEMO_WM_TEXT) + ") Tj ET Q");
+    }
+    function startPage(first) {
+      ops = [];
+      watermark();
+      if (first) {
+        ops.push("0.059 0.463 0.431 rg 0 774 595 68 re f");
+        ops.push("1 1 1 rg BT /F2 15 Tf " + MX + " 814 Td (" + pdfEsc("LernSchatz  -  " + subtitle) + ") Tj ET");
+        ops.push("1 1 1 rg BT /F1 11.5 Tf " + MX + " 793 Td (" + pdfEsc(title) + ") Tj ET");
+        y = 748;
+        ops.push("0.2 0.25 0.33 rg BT /F1 10.5 Tf " + MX + " " + y + " Td (Name: ______________________________     Datum: ________________) Tj ET");
+        y -= 26;
+      } else {
+        ops.push("0.059 0.463 0.431 rg 0 808 595 34 re f");
+        ops.push("1 1 1 rg BT /F1 11.5 Tf " + MX + " 820 Td (" + pdfEsc(title) + ") Tj ET");
+        y = 786;
+      }
+    }
+    function endPage() {
+      ops.push("0.39 0.45 0.55 rg BT /F1 9 Tf " + (W - MX - 70) + " 22 Td (Seite " + (pages.length + 1) + ") Tj ET");
+      pages.push(ops.join("\n"));
+    }
+    startPage(true);
+    tasks.forEach(function (task, i) {
+      const lines = pdfWrap((i + 1) + ". " + String(task), 88);
+      const need = lines.length * 15 + 20;
+      if (y - need < 48) { endPage(); startPage(false); }
+      lines.forEach(function (ln) {
+        ops.push("0.06 0.09 0.16 rg BT /F1 11 Tf " + MX + " " + y + " Td (" + pdfEsc(ln) + ") Tj ET");
+        y -= 15;
+      });
+      y -= 4;
+      ops.push("0.8 0.84 0.88 RG 0.8 w " + MX + " " + y + " m " + (W - MX) + " " + y + " l S");
+      y -= 16;
+    });
+    endPage();
+
+    const objs = [];
+    const nPages = pages.length;
+    const pageIds = pages.map(function (_, i) { return 7 + i * 2; });
+    objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+    objs[2] = "<< /Type /Pages /Kids [" + pageIds.map(function (id) { return id + " 0 R"; }).join(" ") + "] /Count " + nPages + " >>";
+    objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+    objs[5] = "<< /Type /ExtGState /ca 0.22 /CA 0.22 >>";
+    objs[6] = "<< /Producer (LernSchatz) >>";
+    pages.forEach(function (content, i) {
+      const pid = pageIds[i];
+      objs[pid] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W + " " + H + "] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /ExtGState << /GSwm 5 0 R >> >> /Contents " + (pid + 1) + " 0 R >>";
+      objs[pid + 1] = "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream";
+    });
+    let pdf = "%PDF-1.4\n";
+    const offsets = [];
+    for (let i = 1; i < objs.length; i++) {
+      offsets[i] = pdf.length;
+      pdf += i + " 0 obj\n" + objs[i] + "\nendobj\n";
+    }
+    const xref = pdf.length;
+    pdf += "xref\n0 " + objs.length + "\n0000000000 65535 f \n";
+    for (let i = 1; i < objs.length; i++) pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+    pdf += "trailer\n<< /Size " + objs.length + " /Root 1 0 R /Info 6 0 R >>\nstartxref\n" + xref + "\n%%EOF\n";
+    const bytes = new Uint8Array(pdf.length);
+    for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 0xff;
+    return bytes;
+  }
+  function demoSheetTasks(w) {
+    return Array.isArray(w.tasks) ? w.tasks.map(function (t) { return typeof t === "string" ? t : (t && (t.q || t.text)) || String(t); }) : [];
+  }
+  function downloadBytes(name, bytes) {
+    const b = new Blob([bytes], { type: "application/pdf" });
+    const u = URL.createObjectURL(b);
+    const a = document.createElement("a");
+    a.href = u; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 1500);
+    toast("\uD83D\uDCC4 " + name);
+  }
+
+  // Native app: MainActivity.savePdf draws the PDF itself and JS cannot add opacity there,
+  // so the demo copy gets "Demo-PDF" in its header line ("LernSchatz  •  Klasse n  ·  Demo-PDF").
+  let demoNativePdf = false;
+  (function wrapNativeSavePdf() {
+    function install() {
+      const b = window.LernSchatzBilling;
+      if (!b || typeof b.savePdf !== "function" || b.__lsDemoWm) return;
+      const orig = b.savePdf.bind(b);
+      b.savePdf = function (fileName, title, subtitle, tasksJson) {
+        if (demoNativePdf) {
+          demoNativePdf = false;
+          subtitle = (subtitle ? subtitle + "  ·  " : "") + "Demo-PDF";
+        }
+        return orig(fileName, title, subtitle, tasksJson);
+      };
+      b.__lsDemoWm = true;
+    }
+    install();
+    window.addEventListener("load", install);
+  })();
+
+  (function wrapDemoPdfWatermark() {
+    function install() {
+      if (window.__lsDemoPdfWatermark || typeof window.LS_DL_PDF !== "function") return;
+      const prev = window.LS_DL_PDF; // already wrapped by the demo-limit guard above
+      window.LS_DL_PDF = function (sheetId, opts) {
+        const sheets = Array.isArray(window.LS_SHEETS) ? window.LS_SHEETS : [];
+        const sh = sheets.find(function (w) { return String(w.id) === String(sheetId); });
+        const g = sh ? Number(sh.g) : getFreeGrade();
+        const wantsSolutions = opts && (opts.solutions || opts.withSolutions);
+        const native = !!(window.LernSchatzBilling && typeof window.LernSchatzBilling.savePdf === "function");
+        if (sh && !isPlusUser(g) && !wantsSolutions) {
+          let used = "";
+          try { used = localStorage.getItem(DEMO_PDF_KEY) || ""; } catch (_) {}
+          // Same rule as the limit guard: allowed only for the first demo PDF (or the same one again).
+          if (!used || used === String(sheetId) || used === "demo") {
+            if (native) {
+              demoNativePdf = true;
+              try { return prev.apply(this, arguments); } finally { demoNativePdf = false; }
+            }
+            try {
+              downloadBytes(sh.id + ".pdf", buildDemoPdf(sh.s + " Kl." + sh.g + " - " + sh.topic, "Klasse " + sh.g, demoSheetTasks(sh)));
+              if (!used) localStorage.setItem(DEMO_PDF_KEY, String(sheetId));
+              return;
+            } catch (_) {}
+          }
+        }
+        return prev.apply(this, arguments);
+      };
+      window.__lsDemoPdfWatermark = true;
+    }
+    install();
+    window.addEventListener("load", install);
+  })();
+
+  window.LernSchatzDemo = {
+    isPlus: isPlusUser,
+    testUsed: function () { return readFlag(DEMO_TEST_KEY); },
+    gameUsed: function () { return readFlag(DEMO_GAME_KEY); },
+    pdfUsed: pdfUsed,
+    buildDemoPdf: buildDemoPdf,
+    watermarkText: DEMO_WM_TEXT
+  };
 
   const DEMO_HUB_CSS = [
     "#freeModal .ls-sub-card{max-height:calc(100dvh - 16px);display:flex;flex-direction:column;overflow:hidden}",

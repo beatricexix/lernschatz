@@ -4,6 +4,4 @@
     <string name="title_activity_main">LernSchatz</string>
     <string name="package_name">com.lernschatz.app</string>
     <string name="custom_url_scheme">com.lernschatz.app</string>
-    <!-- Google Sign-In: Web OAuth client ID (NOT the Android client ID). Replace the placeholder with the real value from Google Cloud Console. -->
-    <string name="default_web_client_id" translatable="false">596834504054-kfqh2qocecn5f5cihg9roji38p7a7gqa.apps.googleusercontent.com</string>
 </resources>

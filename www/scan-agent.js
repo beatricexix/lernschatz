@@ -535,6 +535,15 @@
   // ---------------- Pro / Quota Management ----------------
   function isProUser() {
     try {
+      var ui = window.LernSchatzBillingUI;
+      if (ui) {
+        if (typeof ui.reviewAccessUntil === "function" && ui.reviewAccessUntil() > Date.now()) return true;
+        if (typeof ui.hasGradeAccess === "function" && [1, 2, 3, 4].some(function (g) { return !!ui.hasGradeAccess(g); })) return true;
+        if (typeof ui.getState === "function") {
+          var st = ui.getState();
+          if (st && ((Array.isArray(st.activeSubs) && st.activeSubs.length > 0) || (Array.isArray(st.ownedGrades) && st.ownedGrades.length > 0))) return true;
+        }
+      }
       if (document.body.classList.contains("ls-pro")) return true;
       var keys = ["ls_entitlements", "ls_pro", "ls_active_subs", "ls_billing_entitlements"];
       for (var i = 0; i < keys.length; i++) {

@@ -63,6 +63,7 @@ import org.json.JSONObject;
 public class MainActivity extends BridgeActivity implements PurchasesUpdatedListener {
     private BillingClient billingClient;
     private GoogleAuthBridge authBridge;
+    private CloudSyncBridge cloudSyncBridge;
     private ScannerBridge scannerBridge;
     private TTSBridge ttsBridge;
     private OfflineAiBridge offlineAiBridge;
@@ -291,6 +292,9 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
             getBridge().getWebView().addJavascriptInterface(authBridge, "LernSchatzAuth");
             // stable alias: the JS wrapper replaces window.LernSchatzAuth with its own API object
             getBridge().getWebView().addJavascriptInterface(authBridge, "LernSchatzAuthNative");
+            cloudSyncBridge = new CloudSyncBridge(this, getBridge().getWebView());
+            authBridge.setCloudSyncBridge(cloudSyncBridge);
+            getBridge().getWebView().addJavascriptInterface(cloudSyncBridge, "LernSchatzCloudSync");
             scannerBridge = new ScannerBridge(this);
             getBridge().getWebView().addJavascriptInterface(scannerBridge, "LernSchatzScanner");
             // Native Text-to-Speech for "Anhören" / Tap-to-Listen / read-aloud (WebView speechSynthesis is unreliable)
@@ -325,6 +329,7 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
     public void onPause() {
         // leaving the app / switching apps: silence any running Anhören / Tap-to-Listen speech
         if (ttsBridge != null) ttsBridge.stop();
+        if (cloudSyncBridge != null) cloudSyncBridge.flushPending();
         super.onPause();
     }
 
@@ -333,6 +338,7 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
         destroyed = true;
         billingHandler.removeCallbacksAndMessages(null);
         if (authBridge != null) authBridge.cancelPending();
+        if (cloudSyncBridge != null) cloudSyncBridge.destroy();
         if (scannerBridge != null) scannerBridge.destroy();
         if (ttsBridge != null) ttsBridge.shutdown();
         if (offlineAiBridge != null) offlineAiBridge.destroy();

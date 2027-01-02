@@ -1424,11 +1424,16 @@ C({ subject: "HSU", grade: 4, category: LB[1], title: "Demokratie & Gemeinde",
     }
     var unlockedGrade = false;
     try {
-      var st = window.LernSchatzBillingUI && typeof window.LernSchatzBillingUI.getStatus === "function" ? window.LernSchatzBillingUI.getStatus() : null;
-      if (st) {
-        var subs = Array.isArray(st.activeSubs) ? st.activeSubs.map(Number) : [];
-        var owned = Array.isArray(st.ownedGrades) ? st.ownedGrades.map(Number) : [];
-        unlockedGrade = subs.indexOf(Number(grade)) !== -1 || owned.indexOf(Number(grade)) !== -1;
+      var ui = window.LernSchatzBillingUI;
+      if (ui) {
+        if (typeof ui.reviewAccessUntil === "function" && ui.reviewAccessUntil() > Date.now()) unlockedGrade = true;
+        else if (typeof ui.hasGradeAccess === "function" && ui.hasGradeAccess(Number(grade))) unlockedGrade = true;
+        else if (typeof ui.getState === "function") {
+          var st = ui.getState();
+          var subs = Array.isArray(st && st.activeSubs) ? st.activeSubs.map(Number) : [];
+          var owned = Array.isArray(st && st.ownedGrades) ? st.ownedGrades.map(Number) : [];
+          unlockedGrade = subs.indexOf(Number(grade)) !== -1 || owned.indexOf(Number(grade)) !== -1;
+        }
       }
     } catch (_) {}
     var FREE_WISSEN_CARDS = 3;
@@ -1579,9 +1584,11 @@ C({ subject: "HSU", grade: 4, category: LB[1], title: "Demokratie & Gemeinde",
     document.head.appendChild(st);
     render();
     label();
-    window.addEventListener("lernschatz:authchange", function () {
-      var p = document.getElementById("p-wissen");
-      if (p && p.style.display !== "none") render();
+    ["lernschatz:authchange", "lernschatz:accountchange"].forEach(function (evName) {
+      window.addEventListener(evName, function () {
+        var p = document.getElementById("p-wissen");
+        if (p && p.style.display !== "none") render();
+      });
     });
     document.addEventListener("click", function (e) {
       var lockedCard = e.target.closest && e.target.closest("details.wz-card.wz-locked");
