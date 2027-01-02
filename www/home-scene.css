@@ -4,7 +4,7 @@
 /* ---------- Scene background (Home only) ---------- */
 html body.ls-scene-home, html body.ls-scene-home.ny-theme{
   background-color:#b9d8f2 !important;
-  background-image:url("img/home-bg-roblox.jpg") !important;
+  background-image:url("img/home-bg-mars.jpg") !important;
   background-size:cover !important;
   background-position:center top !important;
   background-repeat:no-repeat !important;
@@ -309,7 +309,7 @@ body.ls-scene-home #p-home .ls-cont3d{
 }
 html body.ls-scene-home,
 html body.ls-scene-home.ny-theme{
-  background-image:url("img/home-bg-roblox.jpg") !important;
+  background-image:url("img/home-bg-mars.jpg") !important;
   background-size:cover !important;
   background-position:center center !important;
 }
@@ -369,7 +369,7 @@ html body.home-scene-active.ny-theme::before{
   inset:0 !important;
   width:100% !important;
   height:100% !important;
-  background-image:url("img/home-bg-roblox.jpg") !important;
+  background-image:url("img/home-bg-mars.jpg") !important;
   background-size:cover !important;
   background-position:center center !important;
   background-repeat:no-repeat !important;
