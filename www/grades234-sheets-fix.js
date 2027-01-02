@@ -1780,4 +1780,62 @@
     var pn4 = 0;
     var pt4 = setInterval(function () { if (lsAuditPatch4() || ++pn4 > 300) clearInterval(pt4); }, 50);
   }
+  /* ===== ATH-10: paper-only Solve prompts -> screen-solvable prompts ===== */
+  function lsPaperFix() {
+    var arr = window.LS_SHEETS;
+    if (!arr || !arr.forEach) return false;
+    if (!arr.__lsAuditPatched4) return false;
+    if (arr.__lsPaperFixed) return true;
+    var byId = {};
+    arr.forEach(function (w) { byId[w.id] = w; });
+    var touched = {};
+    function blk(id, bi) { var w = byId[id]; return w && w.structured ? w.structured[bi - 1] : null; }
+    function setTitle(id, bi, t) { var b = blk(id, bi); if (b && b.title !== t) { b.title = t; touched[id] = true; } }
+    function setItem(id, bi, ii, text, answer, alt) {
+      var b = blk(id, bi);
+      if (!b || !b.items[ii - 1]) return;
+      var it = b.items[ii - 1];
+      it.parts = [text, ""];
+      if (answer === null) it.blanks = [{ answer: "", type: "open" }];
+      else { var o = { answer: String(answer) }; if (alt && alt.length) o.alt = alt.slice(); it.blanks = [o]; }
+      touched[id] = true;
+    }
+    /* Mathe 1 */
+    setItem("ws-3", 1, 1, "Tippe auf den Kreis. \u2192 ", "Kreis", ["kreis"]);
+    setTitle("ws-81", 7, "Welche Zahlen bis 20 sind gerade? Schreibe alle geraden Zahlen bis 20 der Reihe nach:");
+    /* Deutsch 1 + 2: Silben */
+    setTitle("ws-21", 4, "Wie viele Silben hat das Wort?");
+    setTitle("ws-104", 1, "Wie viele Silben hat das Wort? Schreibe die Anzahl:");
+    setTitle("ws-28", 10, "Wie viele Silben hat das Wort? Schreibe die Anzahl der Silben.");
+    setTitle("ws-24", 6, "Welches Wort passt? Schreibe das passende Wort (kalt, nass, s\u00fc\u00df, rund).");
+    /* Englisch: Draw ... */
+    setItem("ws-128", 10, 3, "Write two things in your room: ", null);
+    setItem("ws-129", 10, 3, "Write the English word for a smiling face: ", "happy");
+    setItem("ws-55", 10, 2, "Write one sentence about a house: ", null);
+    /* HSU: Zeichne ... in dein Heft */
+    setItem("ws-61", 14, 1, "Bei welchem Wetter brauchst du einen Regenschirm? Schreibe es auf: ", "Regen", ["bei Regen", "Regenwetter"]);
+    setItem("ws-62", 14, 1, "Mit welchem Sinn f\u00fchlst du, ob etwas weich oder rau ist? Schreibe ihn auf: ", "Tastsinn", ["F\u00fchlen", "Tasten", "der Tastsinn", "Haut"]);
+    setItem("ws-63", 11, 1, "Welches Symbol passt zum Winter: eine Schneeflocke oder eine Bl\u00fcte? Schreibe es auf: ", "Schneeflocke", ["eine Schneeflocke", "die Schneeflocke"]);
+    setItem("ws-64", 11, 1, "Welche Notrufnummer rufst du an, wenn auf dem Schulweg ein Unfall passiert? Schreibe sie auf: ", "112", ["110"]);
+    setItem("ws-66", 14, 1, "Wo muss ein Turm aus Bausteinen breit sein, damit er stabil steht: unten oder oben? Schreibe es auf: ", "unten");
+    setItem("ws-67", 14, 1, "Welcher Teil einer Blume nimmt Wasser aus der Erde auf? Schreibe ihn auf: ", "Wurzel", ["die Wurzel"]);
+    setItem("ws-69", 14, 1, "Was f\u00e4llt aus den Wolken wieder auf die Erde? Schreibe es auf: ", "Regen", ["Schnee", "Niederschlag"]);
+    setItem("ws-70", 14, 1, "Nenne 3 Dinge, die ein Kartensymbol zeigen kann (zum Beispiel Kirche, Wald oder Br\u00fccke): ", null);
+    setItem("ws-71", 15, 1, "Was frisst ein Reh im Wald? Schreibe es auf: ", "Pflanzen", ["Gr\u00e4ser", "Bl\u00e4tter", "Gras", "Kr\u00e4uter"]);
+    setItem("ws-72", 12, 1, "Wie muss ein Stromkreis sein, damit die Lampe leuchtet: geschlossen oder unterbrochen? Schreibe es auf: ", "geschlossen");
+    setItem("ws-73", 14, 1, "Wie viele Himmelsrichtungen zeigt eine Windrose mit Haupt- und Nebenrichtungen zusammen? Schreibe die Zahl: ", "8", ["acht"]);
+    setItem("ws-74", 11, 1, "Schreibe 3 wichtige Ereignisse aus deinem Leben auf: ", null);
+    setItem("ws-74", 14, 1, "Welches Spiel spielst du gern? Schreibe es auf: ", null);
+    setItem("ws-77", 14, 1, "In welchem Regierungsbezirk liegt die Landeshauptstadt M\u00fcnchen? Schreibe ihn auf: ", "Oberbayern", ["Regierungsbezirk Oberbayern"]);
+    setItem("ws-79", 14, 1, "Welche Energie nutzt eine Solarzelle auf dem Hausdach, um Strom zu erzeugen? Schreibe sie auf: ", "Sonnenenergie", ["Sonnenlicht", "Lichtenergie", "Sonne", "Solarenergie"]);
+    setItem("ws-80", 14, 1, "Womit beleuchteten die Menschen um 1920 ihre Wohnungen, bevor es \u00fcberall elektrischen Strom gab? Schreibe es auf: ", "Petroleumlampe", ["Kerze", "Kerzen", "Gaslampe", "\u00d6llampe", "mit Kerzen"]);
+    Object.keys(touched).forEach(function (id) { var w = byId[id]; w.tasks = w.structured.map(taskText); });
+    try { Object.defineProperty(arr, "__lsPaperFixed", { value: true }); } catch (_) { arr.__lsPaperFixed = true; }
+    if (typeof window.LS_RENDER_SHEETS === "function") { try { window.LS_RENDER_SHEETS(); } catch (_) {} }
+    return true;
+  }
+  if (!lsPaperFix()) {
+    var pnP = 0;
+    var ptP = setInterval(function () { if (lsPaperFix() || ++pnP > 400) clearInterval(ptP); }, 50);
+  }
 })();
