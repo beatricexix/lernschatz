@@ -78,12 +78,72 @@
     } catch (_) {}
   }
 
+  var wasHome = false;
+
+  function lockHomeScroll() {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    [".wrap", "#home", "#p-home", "#lsHomeShell", "#lsHomeScroll"].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (el) { el.scrollTop = 0; el.scrollLeft = 0; }
+    });
+  }
+
   function sync() {
+    if (!document.body) return;
     arrangeHeader();
     var home = isHomeVisible();
     document.body.classList.toggle("ls-scene-home", home);
+    document.documentElement.classList.toggle("home-scene-active", home);
+    document.body.classList.toggle("home-scene-active", home);
+    if (home && !wasHome) lockHomeScroll();
+    wasHome = home;
     syncNativeBottom(home);
   }
+
+  var overlaySelector = '.modal, .overlay, .popup, .sheet, .dialog, dialog[open], [role="dialog"], [role="alertdialog"], [aria-modal="true"], [role="listbox"], [role="menu"], .dropdown, select, textarea, #lsTermsGate, #lsGradePick, #lsScanModal, #lsTestModal, .ls-sub-modal, .v7-overlay, .lsf-pg.is-fixed';
+
+  function isLockedHomeElement(el) {
+    return el === document.documentElement || el === document.body ||
+      el.classList.contains("wrap") || ["home", "p-home", "lsHomeShell", "lsHomeScroll"].indexOf(el.id) !== -1;
+  }
+
+  function allowsOverlayScrolling(target) {
+    var el = target && target.nodeType === 1 ? target : target && target.parentElement;
+    while (el && el !== document.documentElement && el !== document.body) {
+      if (!isLockedHomeElement(el)) {
+        var s = getComputedStyle(el);
+        if (!el.hidden && s.display !== "none" && s.visibility !== "hidden" && el.getAttribute("aria-hidden") !== "true") {
+          if (el.matches(overlaySelector)) return true;
+          // Custom fixed overlays opened from Home (excluding navigation and toasts).
+          if (s.position === "fixed" && !el.closest(".nav, .toast, #lsMonsterLayer")) return true;
+          if ((s.overflowY === "auto" || s.overflowY === "scroll") && el.scrollHeight > el.clientHeight) return true;
+          if ((s.overflowX === "auto" || s.overflowX === "scroll") && el.scrollWidth > el.clientWidth) return true;
+        }
+      }
+      el = el.parentElement;
+    }
+    return false;
+  }
+
+  function preventHomeScrolling(e) {
+    if (!document.body || !document.body.classList.contains("home-scene-active")) return;
+    if (!isHomeVisible()) { sync(); return; }
+    if (allowsOverlayScrolling(e.target)) return;
+    if (e.cancelable) e.preventDefault();
+  }
+
+  document.addEventListener("touchmove", preventHomeScrolling, { passive: false });
+  document.addEventListener("wheel", preventHomeScrolling, { passive: false });
+  document.addEventListener("scroll", function (e) {
+    if (!document.body || !document.body.classList.contains("home-scene-active") || !isHomeVisible()) return;
+    var el = e.target === document ? document.scrollingElement : e.target;
+    if (el && el.nodeType === 1 && isLockedHomeElement(el)) {
+      if (el.scrollTop) el.scrollTop = 0;
+      if (el.scrollLeft) el.scrollLeft = 0;
+    }
+  }, true);
 
   function init() {
     sync();
@@ -95,7 +155,7 @@
     window.addEventListener("resize", function () { setTimeout(sync, 0); });
     var ph = document.getElementById("p-home");
     if (ph && window.MutationObserver) {
-      new MutationObserver(function () { sync(); }).observe(ph, { attributes: true, attributeFilter: ["style", "class"] });
+      new MutationObserver(function () { sync(); }).observe(ph, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
     }
   }
 

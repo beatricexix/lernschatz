@@ -4,7 +4,7 @@
 /* ---------- Scene background (Home only) ---------- */
 html body.ls-scene-home, html body.ls-scene-home.ny-theme{
   background-color:#b9d8f2 !important;
-  background-image:url("img/home-bg.gif") !important;
+  background-image:url("img/home-bg-roblox.jpg") !important;
   background-size:cover !important;
   background-position:center top !important;
   background-repeat:no-repeat !important;
@@ -309,7 +309,7 @@ body.ls-scene-home #p-home .ls-cont3d{
 }
 html body.ls-scene-home,
 html body.ls-scene-home.ny-theme{
-  background-image:url("img/home-bg.gif") !important;
+  background-image:url("img/home-bg-roblox.jpg") !important;
   background-size:cover !important;
   background-position:center center !important;
 }
@@ -335,4 +335,72 @@ html body.ls-scene-home.ls-home-edge #lsTermsGate{
 }
 html body.ls-scene-home.ls-home-edge #lsGradePick{
   padding-bottom:calc(16px + var(--ls-home-bottom-inset,0px)) !important;
+}
+
+/* ---------- Fixed background and locked Home viewport ---------- */
+html.home-scene-active,
+html body.home-scene-active,
+html body.home-scene-active.ny-theme{
+  overflow:hidden !important;
+  height:100% !important;
+  max-height:100dvh !important;
+  overscroll-behavior:none !important;
+  position:fixed !important;
+  inset:0 !important;
+  width:100% !important;
+  min-height:0 !important;
+  margin:0 !important;
+  box-sizing:border-box !important;
+}
+html body.home-scene-active,
+html body.home-scene-active.ny-theme{
+  display:flex !important;
+  flex-direction:column !important;
+  padding-bottom:0 !important;
+  background-image:none !important;
+  background-color:#b9d8f2 !important;
+  isolation:isolate;
+}
+html body.home-scene-active::before,
+html body.home-scene-active.ny-theme::before{
+  content:"" !important;
+  display:block !important;
+  position:fixed !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  background-image:url("img/home-bg-roblox.jpg") !important;
+  background-size:cover !important;
+  background-position:center center !important;
+  background-repeat:no-repeat !important;
+  pointer-events:none !important;
+  z-index:-1 !important;
+  transform:none !important;
+  animation:none !important;
+  transition:none !important;
+}
+html body.home-scene-active > header{flex:0 0 auto !important}
+html body.home-scene-active > .wrap{
+  flex:1 1 auto !important;
+  height:100% !important;
+  min-height:0 !important;
+  max-height:100% !important;
+  margin:0 auto !important;
+  width:100% !important;
+  overflow:hidden !important;
+  overscroll-behavior:none !important;
+  touch-action:manipulation !important;
+}
+html body.home-scene-active #home,
+html body.home-scene-active #p-home,
+html body.home-scene-active #lsHomeShell,
+html body.home-scene-active #lsHomeScroll{
+  height:100% !important;
+  min-height:0 !important;
+  max-height:100% !important;
+  overflow:hidden !important;
+  overscroll-behavior:none !important;
+  touch-action:manipulation !important;
+  -webkit-overflow-scrolling:auto !important;
+  box-sizing:border-box !important;
 }
