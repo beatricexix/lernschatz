@@ -70,6 +70,8 @@
     try {
       var inset = home ? (Number(bridge.getBottomInset()) || 0) : 0;
       document.body.style.setProperty("--ls-home-bottom-inset", inset + "px");
+      var topInset = home && typeof bridge.getTopInset === "function" ? (Number(bridge.getTopInset()) || 0) : 0;
+      document.body.style.setProperty("--ls-home-top-inset", topInset + "px");
       document.body.classList.toggle("ls-home-edge", home);
       if (lastNativeHome !== home) {
         bridge.setHomeVisible(home);

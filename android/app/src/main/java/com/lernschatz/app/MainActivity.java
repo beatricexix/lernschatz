@@ -132,7 +132,7 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
         INAPP_MAP.put("inapp_klasse_4", 4);
     }
 
-    // On Home, let the animated background continue behind the system navigation area.
+    // On Home, let the background continue behind the status and system navigation areas.
     // The web menu keeps its icons above that area.
     private boolean homeBottomExtended = false;
     private volatile int homeInsetLeft = 0;
@@ -143,7 +143,7 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
     private void applyHomeInsets() {
         View content = findViewById(android.R.id.content);
         if (content != null) {
-            content.setPadding(homeInsetLeft, homeInsetTop, homeInsetRight,
+            content.setPadding(homeInsetLeft, homeBottomExtended ? 0 : homeInsetTop, homeInsetRight,
                     homeBottomExtended ? 0 : homeInsetBottom);
         }
     }
@@ -156,6 +156,11 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
         @JavascriptInterface
         public float getBottomInset() {
             return homeInsetBottom / getResources().getDisplayMetrics().density;
+        }
+
+        @JavascriptInterface
+        public float getTopInset() {
+            return homeInsetTop / getResources().getDisplayMetrics().density;
         }
 
         @JavascriptInterface
@@ -187,6 +192,23 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+                | android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 29) {
+            getWindow().setStatusBarContrastEnforced(false);
+        }
+        if (Build.VERSION.SDK_INT >= 28) {
+            android.view.WindowManager.LayoutParams attrs = getWindow().getAttributes();
+            attrs.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30
+                    ? android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    : android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(attrs);
+        }
+
         // Edge-to-edge safe insets for Android 15+ (API 35+) and display cutouts
         View content = findViewById(android.R.id.content);
         if (content != null) {
@@ -209,12 +231,13 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
                 );
                 int previousBottom = homeInsetBottom;
+                int previousTop = homeInsetTop;
                 homeInsetLeft = bars.left;
                 homeInsetTop = bars.top;
                 homeInsetRight = bars.right;
                 homeInsetBottom = bars.bottom;
-                v.setPadding(bars.left, bars.top, bars.right, homeBottomExtended ? 0 : bars.bottom);
-                if (previousBottom != bars.bottom && getBridge() != null && getBridge().getWebView() != null) {
+                v.setPadding(bars.left, homeBottomExtended ? 0 : bars.top, bars.right, homeBottomExtended ? 0 : bars.bottom);
+                if ((previousBottom != bars.bottom || previousTop != bars.top) && getBridge() != null && getBridge().getWebView() != null) {
                     getBridge().getWebView().evaluateJavascript(
                         "(function(){try{window.dispatchEvent(new Event('lernschatz:insets'));}catch(e){}})()", null);
                 }

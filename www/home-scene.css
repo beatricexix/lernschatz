@@ -408,3 +408,108 @@ html body.home-scene-active #lsHomeScroll{
 
 body.ls-scene-home header .hdr{column-gap:6px !important;}
 body.ls-scene-home header .ls-lang-bar{padding:3px 6px !important;}
+
+/* ---------- Full-screen Mars sky on Home ---------- */
+html body.ls-scene-home::before,
+html body.ls-scene-home.ny-theme::before,
+html body.home-scene-active::before,
+html body.home-scene-active.ny-theme::before{
+  content:"" !important;
+  display:block !important;
+  position:fixed !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  background:url('img/home-bg-mars.jpg') !important;
+  background-size:cover !important;
+  background-position:center center !important;
+  background-repeat:no-repeat !important;
+  pointer-events:none !important;
+  z-index:-1 !important;
+  opacity:1 !important;
+}
+html body.ls-scene-home > header,
+html body.ls-scene-home.ny-theme > header,
+html body.home-scene-active > header,
+html body.home-scene-active.ny-theme > header,
+html body.ls-scene-home .topbar,
+html body.home-scene-active .topbar,
+html body.ls-scene-home > header .hdr,
+html body.ls-scene-home > header .ls-scene-left,
+html body.ls-scene-home > header #legalFooter{
+  background:transparent !important;
+  background-image:none !important;
+  border:0 !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+html body.ls-scene-home > header,
+html body.ls-scene-home.ny-theme > header,
+html body.home-scene-active > header,
+html body.home-scene-active.ny-theme > header{
+  margin-top:0 !important;
+  padding-top:calc(8px + max(env(safe-area-inset-top,0px),var(--ls-home-top-inset,0px))) !important;
+}
+html body.ls-scene-home > header::before,
+html body.ls-scene-home > header::after,
+html body.home-scene-active > header::before,
+html body.home-scene-active > header::after,
+html body.ls-scene-home > header .hdr::before,
+html body.ls-scene-home > header .hdr::after,
+html body.ls-scene-home > header #legalFooter::before,
+html body.ls-scene-home > header #legalFooter::after{
+  content:none !important;
+  display:none !important;
+  background:transparent !important;
+  border:0 !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+html body.ls-scene-home > header,
+html body.ls-scene-home.ny-theme > header,
+html body.home-scene-active > header,
+html body.ls-scene-home > header #legalFooter,
+html body.ls-scene-home > header #legalFooter *,
+html body.ls-scene-home > header .hdr .ls-scene-left strong,
+html body.ls-scene-home > header .hdr .ls-scene-left strong *,
+html body.home-scene-active > header #legalFooter,
+html body.home-scene-active > header #legalFooter *,
+html body.home-scene-active > header .hdr .ls-scene-left strong{
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  text-shadow:0 1px 4px rgba(0,0,0,0.8) !important;
+}
+html body.ls-scene-home.ls-home-edge #lsTermsGate{
+  padding-top:calc(14px + max(env(safe-area-inset-top,0px),var(--ls-home-top-inset,0px))) !important;
+}
+html body.ls-scene-home.ls-home-edge #lsGradePick{
+  padding-top:calc(16px + max(env(safe-area-inset-top,0px),var(--ls-home-top-inset,0px))) !important;
+}
+
+
+
+/* Keep the Home title clear of the language selector on narrow screens. */
+@media (max-width:480px){
+ html body.ls-scene-home > header .hdr{
+   grid-template-columns:minmax(0,1fr) auto auto !important;
+ }
+ html body.ls-scene-home > header .hdr > .ls-scene-left{display:contents !important}
+ html body.ls-scene-home > header .hdr #legalFooter{
+   grid-column:1 !important;grid-row:1 !important;
+   white-space:normal !important;
+ }
+ html body.ls-scene-home > header .hdr > .ls-lang-bar{grid-column:2 !important;grid-row:1 !important}
+ html body.ls-scene-home > header .hdr > .badges{grid-column:3 !important;grid-row:1 !important}
+ html body.ls-scene-home > header .hdr > .ls-scene-left strong,
+ html body.ls-scene-home > header .hdr .ls-scene-left strong{
+   grid-column:1 / -1 !important;grid-row:2 !important;
+   max-width:100%;white-space:normal !important;line-height:1.2;
+ }
+}
+html body.ls-scene-home > header .ls-lang-bar,
+html body.ls-scene-home > header .ls-lang-bar *,
+html body.ls-scene-home > header .badges,
+html body.ls-scene-home > header .badges *{
+ -webkit-text-fill-color:currentColor;
+}
