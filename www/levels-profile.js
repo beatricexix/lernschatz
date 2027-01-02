@@ -2422,42 +2422,41 @@
         '<div class="sp-opts">' + shuffled.map(function (x, i) { return '<button type="button" class="opt sp-opt" data-c="' + i + '">' + esc(x) + '</button>'; }).join("") + '</div>' +
         '<div class="ls-fb-slot" id="lsGameFb"></div>';
 
+      const wrongLabels = {"de":"Falsch!","en":"Wrong!","fr":"Incorrect !","ro":"Greșit!","tr":"Yanlış!","pl":"Niepoprawnie!","ru":"Неправильно!","ar":"خطأ!","it":"Sbagliato!","es":"¡Incorrecto!","uk":"Неправильно!","fa":"نادرست!","sr":"Netačno!"};
+      let advanced = false;
+      function renderFeedback(correct) {
+        const fb = document.getElementById("lsGameFb");
+        if (!fb) return;
+        const label = correct ? "\u2705 " + tx("correctToast") : "\u274c " + (wrongLabels[lang()] || wrongLabels.de);
+        fb.innerHTML =
+          '<div class="ls-fb-box' + (correct ? '' : ' ls-fb-wrong') + '" role="status">' +
+            '<div class="ls-fb-ans">' + esc(label) + '</div>' +
+            '<button type="button" class="btn sp-play ls-fb-next" id="lsFbNext">Weiter \u25b6</button>' +
+          '</div>';
+        document.getElementById("lsFbNext").onclick = function () {
+          if (advanced) return;
+          advanced = true;
+          box.querySelectorAll(".opt").forEach(function (x) { x.disabled = true; });
+          try { if (window.LSGameAudio && window.LSGameAudio.stop) window.LSGameAudio.stop(); } catch (_) {}
+          try { if (window.LernSchatzTTS && window.LernSchatzTTS.stop) window.LernSchatzTTS.stop(); } catch (_) {}
+          playSfx("tap", 0.35);
+          n++;
+          show();
+        };
+      }
       box.querySelectorAll(".opt").forEach(function (b) {
         b.onclick = function () {
-          if (b.classList.contains("bad")) return;
+          if (advanced || b.disabled || b.classList.contains("bad")) return;
           if (shuffled[Number(b.dataset.c)] !== right) {
             first = false;
             b.classList.add("bad");
-            toast("Noch einmal!");
+            renderFeedback(false);
             return;
           }
           if (first) ok++;
           b.classList.add("ok");
           box.querySelectorAll(".opt").forEach(function (x) { x.disabled = true; });
-          toast(tx("correctToast"));
-          var expText = (itemObj && itemObj.explain) || (window.LSPracticeExplain ? window.LSPracticeExplain({ q: q, correctText: right }, subj, g, title) : "");
-          var fb = document.getElementById("lsGameFb");
-          if (fb && expText) {
-            fb.innerHTML =
-              '<div class="ls-fb-box">' +
-                '<div class="ls-fb-ans">✅ Richtige Antwort: <strong>' + esc(right) + '</strong></div>' +
-                '<div class="ls-fb-exp">' + esc(expText) + '</div>' +
-                '<button type="button" class="btn sp-play ls-fb-next" id="lsFbNext">Weiter ▶</button>' +
-              '</div>';
-            var nxtBtn = document.getElementById("lsFbNext");
-            if (nxtBtn) {
-              nxtBtn.onclick = function () {
-                try { if (window.LSGameAudio && window.LSGameAudio.stop) window.LSGameAudio.stop(); } catch (_) {}
-                try { if (window.LernSchatzTTS && window.LernSchatzTTS.stop) window.LernSchatzTTS.stop(); } catch (_) {}
-                playSfx("tap", 0.35);
-                n++;
-                show();
-              };
-            }
-          } else {
-            n++;
-            setTimeout(show, 420);
-          }
+          renderFeedback(true);
         };
       });
       box.scrollTop = 0;
@@ -2525,7 +2524,9 @@
     ".ls-fb-box{margin-top:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(180deg,#ecfdf5,#f0fdfa);border:2px solid #6ee7b7;text-align:left;box-shadow:0 4px 12px rgba(16,185,129,.12)}",
     ".ls-fb-ans{font-size:.92rem;font-weight:800;color:#065f46;margin-bottom:4px}",
     ".ls-fb-exp{font-size:.86rem;line-height:1.4;color:#1e293b;margin-bottom:10px}",
-    ".ls-fb-next{width:100%;justify-content:center;padding:10px 14px;font-size:.95rem}"
+    ".ls-fb-next{width:100%;justify-content:center;padding:10px 14px;font-size:.95rem;margin-top:10px}",
+    ".ls-fb-box.ls-fb-wrong{background:linear-gradient(180deg,#fef2f2,#fff1f2);border-color:#fca5a5;box-shadow:0 4px 12px rgba(239,68,68,.10)}",
+    ".ls-fb-wrong .ls-fb-ans{color:#991b1b}"
   ].join("\n");
 
   function injectCss() {

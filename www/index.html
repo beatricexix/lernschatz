@@ -847,15 +847,30 @@
       const [q,...o]=list[n].split("|"), right=o[0];
       mix(o); let first=true;
       const pct = Math.round((n/list.length)*100);
-      box.innerHTML = '<div class="sp-progress"><span>'+(n+1)+' / '+list.length+'</span><div class="sp-bar"><i style="width:'+pct+'%"></i></div><span class="sp-ok">⭐ '+ok+'</span></div><p class="sp-q">'+esc(q)+'</p><div class="sp-opts">'+o.map((x,i)=>'<button type="button" class="opt sp-opt" data-c="'+i+'">'+esc(x)+'</button>').join("")+'</div>';
+      box.innerHTML = '<div class="sp-progress"><span>'+(n+1)+' / '+list.length+'</span><div class="sp-bar"><i style="width:'+pct+'%"></i></div><span class="sp-ok">⭐ '+ok+'</span></div><p class="sp-q">'+esc(q)+'</p><div class="sp-opts">'+o.map((x,i)=>'<button type="button" class="opt sp-opt" data-c="'+i+'">'+esc(x)+'</button>').join("")+'</div><div class="ls-fb-slot" id="lsGameFb"></div>';
+      let advanced=false;
+      let gameLang="de"; try { gameLang=localStorage.getItem("ls_lang")||navigator.language.slice(0,2); } catch(_){}
+      const wrongLabels={"de":"Falsch!","en":"Wrong!","fr":"Incorrect !","ro":"Greșit!","tr":"Yanlış!","pl":"Niepoprawnie!","ru":"Неправильно!","ar":"خطأ!","it":"Sbagliato!","es":"¡Incorrecto!","uk":"Неправильно!","fa":"نادرست!","sr":"Netačno!"};
+      function renderFeedback(correct){
+        const fb=document.getElementById("lsGameFb");
+        const label=correct ? "\u2705 "+spText("correctToast","Richtig!") : "\u274c "+(wrongLabels[gameLang]||wrongLabels.de);
+        fb.innerHTML='<div class="ls-fb-box'+(correct?'':' ls-fb-wrong')+'" role="status"><div class="ls-fb-ans">'+esc(label)+'</div><button type="button" class="btn sp-play ls-fb-next" id="lsFbNext">Weiter \u25b6</button></div>';
+        document.getElementById("lsFbNext").onclick=()=>{
+          if(advanced) return;
+          advanced=true;
+          box.querySelectorAll(".opt").forEach(x=>{x.disabled=true;});
+          try{if(window.LSGameAudio&&window.LSGameAudio.stop)window.LSGameAudio.stop();}catch(_){}
+          try{if(window.LernSchatzTTS&&window.LernSchatzTTS.stop)window.LernSchatzTTS.stop();}catch(_){}
+          n++; show();
+        };
+      }
       box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
-        if(b.classList.contains("bad")) return;
-        if(o[b.dataset.c]!==right){ first=false; b.classList.add("bad"); toast("Noch einmal!"); return; }
+        if(advanced||b.disabled||b.classList.contains("bad")) return;
+        if(o[b.dataset.c]!==right){ first=false; b.classList.add("bad"); renderFeedback(false); return; }
         if(first) ok++;
         b.classList.add("ok");
-        box.querySelectorAll(".opt").forEach(x=>{ x.disabled = true; });
-        n++; toast(spText("correctToast", "Richtig!"));
-        setTimeout(show, 420);
+        box.querySelectorAll(".opt").forEach(x=>{ x.disabled=true; });
+        renderFeedback(true);
       });
       box.scrollTop = 0;
     }
