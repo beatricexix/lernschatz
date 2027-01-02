@@ -482,9 +482,10 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
         }
     }
 
-    // Picks the offer token of base plan "monatlich": prefer the plain base plan (no offerId),
-    // then any offer on that base plan, then the first offer.
-    private static ProductDetails.SubscriptionOfferDetails pickMonthlyOffer(ProductDetails details) {
+    private static final String INTRO_OFFER_ID = "intro-50-m1";
+
+    // Picks the plain base plan ("monatlich", no offerId) for regular recurring price display.
+    private static ProductDetails.SubscriptionOfferDetails pickBaseMonthlyOffer(ProductDetails details) {
         List<ProductDetails.SubscriptionOfferDetails> offers = details.getSubscriptionOfferDetails();
         if (offers == null || offers.isEmpty()) return null;
         ProductDetails.SubscriptionOfferDetails anyMonthly = null;
@@ -497,10 +498,45 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
         return anyMonthly != null ? anyMonthly : offers.get(0);
     }
 
+    // Picks the best purchase offer for base plan "monatlich":
+    // 1) Explicit eligible "intro-50-m1" offer,
+    // 2) Any eligible discounted introductory offer on "monatlich" (first phase cheaper than recurring phase),
+    // 3) Fallback to plain base plan (offerId == null) if user is not eligible for intro.
+    private static ProductDetails.SubscriptionOfferDetails pickMonthlyOffer(ProductDetails details) {
+        List<ProductDetails.SubscriptionOfferDetails> offers = details.getSubscriptionOfferDetails();
+        if (offers == null || offers.isEmpty()) return null;
+        ProductDetails.SubscriptionOfferDetails discountedIntro = null;
+        ProductDetails.SubscriptionOfferDetails plainBase = null;
+        ProductDetails.SubscriptionOfferDetails anyMonthly = null;
+        for (ProductDetails.SubscriptionOfferDetails o : offers) {
+            if (!BASE_PLAN_MONTHLY.equals(o.getBasePlanId())) continue;
+            if (anyMonthly == null) anyMonthly = o;
+            if (INTRO_OFFER_ID.equals(o.getOfferId())) {
+                return o;
+            }
+            if (discountedIntro == null && o.getPricingPhases() != null) {
+                List<ProductDetails.PricingPhase> phases = o.getPricingPhases().getPricingPhaseList();
+                if (phases != null && phases.size() > 1) {
+                    ProductDetails.PricingPhase first = phases.get(0);
+                    ProductDetails.PricingPhase last = phases.get(phases.size() - 1);
+                    if (first.getPriceAmountMicros() < last.getPriceAmountMicros()) {
+                        discountedIntro = o;
+                    }
+                }
+            }
+            if (o.getOfferId() == null && plainBase == null) {
+                plainBase = o;
+            }
+        }
+        if (discountedIntro != null) return discountedIntro;
+        if (plainBase != null) return plainBase;
+        return anyMonthly != null ? anyMonthly : offers.get(0);
+    }
+
     private static void collectSubPrices(List<ProductDetails> detailsList, JSONObject prices, JSONObject offers) {
         if (detailsList == null) return;
         for (ProductDetails d : detailsList) {
-            ProductDetails.SubscriptionOfferDetails base = pickMonthlyOffer(d);
+            ProductDetails.SubscriptionOfferDetails base = pickBaseMonthlyOffer(d);
             if (base == null || base.getPricingPhases() == null) continue;
             List<ProductDetails.PricingPhase> basePhases = base.getPricingPhases().getPricingPhaseList();
             if (basePhases == null || basePhases.isEmpty()) continue;
@@ -705,19 +741,44 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
         activeSubProductId = snapshot[0][1];
     }
 
-    private String replacementTokenFor(String productId) {
-        String[][] snapshot = activeSubPurchases;
-        if (snapshot != null) {
-            for (String[] entry : snapshot) {
-                if (entry == null || entry.length < 2 || entry[0] == null || entry[1] == null) continue;
-                if (!productId.equals(entry[1])) return entry[0];
+    private static int skuPriceRank(String sku) {
+        if (sku == null) return 0;
+        switch (sku) {
+            case "sub_single_k1": case "sub_klasse_1": return 899;
+            case "sub_single_k2": case "sub_klasse_2": return 1099;
+            case "sub_single_k3": case "sub_klasse_3": return 1299;
+            case "sub_single_k4": case "sub_klasse_4": return 1499;
+            case "sub_family_2_low": return 1500;
+            case "sub_family_3_low": return 1999;
+            case "sub_family_2_high": case "sub_familie_2": return 2000;
+            case "sub_family_4_low": return 2499;
+            case "sub_family_3_high": case "sub_familie_3": return 2500;
+            case "sub_family_5_low": return 2999;
+            case "sub_family_4_high": case "sub_familie_4": return 3000;
+            case "sub_family_5_high": case "sub_familie_5": return 3500;
+            case "sub_familie_6plus": return 4000;
+            default: return 0;
+        }
+    }
+
+    private String[] replacementInfoFor(String productId) {
+        if (productId == null) return null;
+        String[][] entries = activeSubPurchases;
+        if (entries != null) {
+            for (String[] entry : entries) {
+                if (entry == null || entry.length < 2 || entry[0] == null || entry[0].isEmpty()) continue;
+                if (!productId.equals(entry[1])) return new String[] { entry[0], entry[1] };
             }
-            if (snapshot.length > 0) return null;
         }
         String token = activeSubPurchaseToken;
         String sku = activeSubProductId;
-        if (token != null && sku != null && !productId.equals(sku)) return token;
+        if (token != null && sku != null && !productId.equals(sku)) return new String[] { token, sku };
         return null;
+    }
+
+    private String replacementTokenFor(String productId) {
+        String[] info = replacementInfoFor(productId);
+        return info != null ? info[0] : null;
     }
 
     private void startPurchase(final String productId, final String type, final int attempt) {
@@ -763,30 +824,56 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
                 BillingFlowParams.ProductDetailsParams.Builder prodBuilder =
                     BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(details);
 
+                String selectedOfferId = "none";
+                String offerTokenPrefix = "none";
+                String availableOfferIds = "none";
                 if (BillingClient.ProductType.SUBS.equals(productType)) {
+                    List<ProductDetails.SubscriptionOfferDetails> allOffers = details.getSubscriptionOfferDetails();
+                    if (allOffers != null && !allOffers.isEmpty()) {
+                        StringBuilder sbIds = new StringBuilder();
+                        for (int oi = 0; oi < allOffers.size(); oi++) {
+                            if (oi > 0) sbIds.append(",");
+                            String oid = allOffers.get(oi).getOfferId();
+                            sbIds.append(oid != null ? oid : "base");
+                        }
+                        availableOfferIds = sbIds.toString();
+                    }
                     ProductDetails.SubscriptionOfferDetails offer = pickMonthlyOffer(details);
                     if (offer == null) {
                         notifyPurchaseUnavailable();
                         return;
                     }
-                    prodBuilder.setOfferToken(offer.getOfferToken());
+                    String tok = offer.getOfferToken();
+                    selectedOfferId = offer.getOfferId() != null ? offer.getOfferId() : "base";
+                    offerTokenPrefix = (tok != null && tok.length() > 16) ? tok.substring(0, 16) : String.valueOf(tok);
+                    prodBuilder.setOfferToken(tok);
                 }
 
                 BillingFlowParams.Builder flowBuilder = BillingFlowParams.newBuilder()
                     .setProductDetailsParamsList(Collections.singletonList(prodBuilder.build()));
 
                 if (BillingClient.ProductType.SUBS.equals(productType)) {
-                    String oldToken = replacementTokenFor(productId);
-                    if (oldToken != null) {
+                    String[] repInfo = replacementInfoFor(productId);
+                    if (repInfo != null && repInfo[0] != null) {
+                        int oldRank = skuPriceRank(repInfo[1]);
+                        int newRank = skuPriceRank(productId);
+                        int mode = (oldRank > 0 && newRank > 0 && newRank < oldRank)
+                            ? BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED
+                            : BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.WITH_TIME_PRORATION;
+                        Log.i(BILLING_TAG, "Subscription replacement: " + repInfo[1] + " -> " + productId
+                            + " mode=" + (mode == BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.DEFERRED ? "DEFERRED" : "WITH_TIME_PRORATION"));
                         flowBuilder.setSubscriptionUpdateParams(
                             BillingFlowParams.SubscriptionUpdateParams.newBuilder()
-                                .setOldPurchaseToken(oldToken)
-                                .setSubscriptionReplacementMode(
-                                    BillingFlowParams.SubscriptionUpdateParams.ReplacementMode.WITH_TIME_PRORATION)
+                                .setOldPurchaseToken(repInfo[0])
+                                .setSubscriptionReplacementMode(mode)
                                 .build());
                     }
                 }
 
+                Log.i(BILLING_TAG, "launchBillingFlow productId=" + productId
+                    + " selectedOfferId=" + selectedOfferId
+                    + " availableOfferIds=[" + availableOfferIds + "]"
+                    + " offerTokenPrefix=" + offerTokenPrefix);
                 BillingFlowParams flowParams = flowBuilder.build();
 
                 runOnUiThread(() -> {

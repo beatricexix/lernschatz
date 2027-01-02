@@ -16,7 +16,7 @@
   var EXTRA_CHILD_CENTS = 500;
 
   function formatEuroDE(cents) {
-    return (cents / 100).toFixed(2).replace(".", ",") + " €";
+    return (cents / 100).toFixed(2).replace(".", ",") + "\u00A0€";
   }
 
   function getSubscriptionQuote(grades) {
@@ -73,28 +73,34 @@
   // Localized copy across all 13 app languages
   var T = {
     de: {
-      titleOne: "Abo für dein Kind", titleMany: "Abo für deine Kinder",
-      sub: "Monatlich kündbar über Google Play",
+      titleOne: "LernSchatz Plus – für dein Kind", titleMany: "LernSchatz Plus – für deine Kinder",
+      sub: "Alle Inhalte freischalten · monatlich kündbar",
       kids: "Wie viele Kinder?", child: ["Kind", "Kinder"], childSlot: "Kind {i}",
-      gradesOne: "Klasse wählen", gradesMany: "Klasse je Kind wählen",
+      gradesOne: "Klasse wählen", gradesMany: "Klassen wählen",
       multiHint: "Preis richtet sich nach Kinderanzahl und höchster Klasse.",
       grade: "Klasse", gradeShort: "Kl.",
       profile: "Jedes Kind: eigenes Profil",
       sibFrom: "Geschwister-Rabatt ab 2 Kindern", sibOn: "Geschwister-Rabatt aktiv",
-      single: "Einzel-Abo", family: "Familien-Paket",
+      single: "Einzel-Abo", family: "Familien-Abo",
+      promoPill: "1. Monat -50 %",
       saveBadge: "Sparst {p} ({pct} %)",
       perChild: "~{p} / Kind",
       unlockedSingle: "Freigeschaltet: Klasse {g}",
       unlockedFamily: "Freigeschaltet: {list}",
       insteadOf: "statt {p} einzeln",
-      introLine: "1. Monat nur {intro} {discount}, danach {reg} / {m}",
-      ctaIntro: "Jetzt abonnieren · 1. Monat {intro}", ctaAfter: "danach {reg} / {m} · jederzeit kündbar",
+      introLine: "1.\u00A0Monat nur {intro} {discount}, danach {reg}\u00A0/\u00A0{m}",
+      ctaIntro: "Jetzt mit -50 % starten", ctaSub: "1. Monat nur {intro}", ctaAfter: "danach {reg}\u00A0/\u00A0{m} · jederzeit kündbar",
       ben: ["Arbeitsblätter", "Spiele", "Tests", "Wissen"],
-      trust4: ["Ohne Werbung", "Orientiert am LehrplanPLUS", "Jederzeit kündbar", "PDF-Druck & Offline"],
+      trust4: ["Ohne Werbung", "Orientiert am LehrplanPLUS", "PDF-Druck inklusive", "Jederzeit kündbar"],
+      pillGrade1: "Perfekt für den Schulstart in Klasse 1",
+      pillGrade2: "Ideal für Zahlenraum bis 100 & Einmaleins",
+      pillGrade3: "Stark in Mathe, Deutsch, Englisch & HSU (Klasse 3)",
       pillGrade4: "Ideal für die Übertrittsvorbereitung in Klasse 4",
+      pillMultiWith4: "Ideal für Grundschule & Übertrittsvorbereitung",
+      pillMultiNo4: "Ideal für die Grundschule (Bayern)",
       pillOther: "Ideal für die Grundschule (Klasse {g})",
-      cta: "Jetzt abonnieren", free: "Kostenlos weitermachen",
-      legal: "Monatliches Abo, verlängert sich automatisch, jederzeit in Google Play kündbar. Kauf nur durch Eltern.",
+      cta: "Jetzt mit -50 % starten", free: "Erst kostenlos reinschauen",
+      legal: "Intro-Angebot gilt für den 1. Monat, danach automatische Verlängerung zum regulären Monatspreis. Jederzeit in Google Play kündbar. Kauf nur durch Eltern.",
       upgradeNote: "Beim Wechsel in eine höhere Preisklasse erfolgt eine Anpassung nur nach Zustimmung der Eltern.",
       secure: "Sicher über Google Play", vat: "Alle Preise inkl. MwSt.",
       agb: "AGB", privacy: "Datenschutz", month: "Monat", close: "Schließen",
@@ -748,7 +754,7 @@
     } catch (_) {}
     return moneyCents(fallbackCents);
   }
-  function playIntroFor(productId) {
+  function playIntroFor(productId, fallbackRegularCents) {
     try {
       var ui = window.LernSchatzBillingUI;
       if (ui && typeof ui.getPlayOffers === "function") {
@@ -756,6 +762,10 @@
         if (o && typeof o.introPrice === "string" && o.introPrice.trim()) return o.introPrice.trim();
       }
     } catch (_) {}
+    // Outside Android Play Billing (browser preview), compute 50% intro preview from catalog cents
+    if (!window.LernSchatzBilling && typeof fallbackRegularCents === "number" && fallbackRegularCents > 0) {
+      return moneyCents(Math.floor(fallbackRegularCents / 2));
+    }
     return "";
   }
 
@@ -815,12 +825,20 @@
   }
 
   function pillText(t, quote) {
-    if (quote.maxGrade === 4) return t.pillGrade4;
     var uniq = [];
     quote.grades.slice().sort(function (a, b) { return a - b; }).forEach(function (g) {
       if (uniq.indexOf(g) < 0) uniq.push(g);
     });
-    return t.pillOther.replace("{g}", uniq.map(num).join(", "));
+    if (uniq.length > 1) {
+      if (uniq.indexOf(4) >= 0) return t.pillMultiWith4 || t.pillGrade4;
+      return t.pillMultiNo4 || t.pillOther.replace("{g}", uniq.map(num).join(", "));
+    }
+    var g = uniq[0] || quote.maxGrade || 1;
+    if (g === 1 && t.pillGrade1) return t.pillGrade1;
+    if (g === 2 && t.pillGrade2) return t.pillGrade2;
+    if (g === 3 && t.pillGrade3) return t.pillGrade3;
+    if (g === 4) return t.pillGrade4;
+    return t.pillOther.replace("{g}", num(g));
   }
 
   function renderFluffy() {
@@ -849,7 +867,7 @@
 
     var quote = computePlan();
     var displayPrice = playPriceFor(quote.productId, quote.priceCents);
-    var introPrice = playIntroFor(quote.productId);
+    var introPrice = playIntroFor(quote.productId, quote.priceCents);
     var introDiscountPct = introPrice ? introDiscount(quote.productId, introPrice, displayPrice) : 50;
     var introText = introPrice ? t.introLine.replace("{discount}", "(-" + num(introDiscountPct) + "\u00A0%)").replace("{intro}", introPrice).replace("{reg}", displayPrice).replace("{m}", t.month) : "";
 
@@ -934,37 +952,38 @@
       unlockedTxt = t.unlockedFamily.split("{list}").map(escM).join(slotList);
     }
 
+    var promoTxt = t.promoPill || ("1. Monat -" + num(introDiscountPct) + " %");
     html += '<div class="lsf-price">';
     html += '<div class="lsf-price-top"><span class="lsf-plan"><bdi>' + esc(planName) + '</bdi></span>' +
+      (introPrice ? '<span class="lsf-promo-pill"><bdi>' + escM(promoTxt) + '</bdi></span>' : '') +
       '<span class="lsf-save"' + (saveTxt ? "" : " hidden") + '><bdi>' + escM(saveTxt) + '</bdi></span></div>';
-    html += '<div class="lsf-price-main"><span class="lsf-amt"><bdi>' + esc(displayPrice) + '</bdi></span>' +
-      '<span class="lsf-per">/ <bdi>' + esc(t.month) + '</bdi></span>' +
-      '<span class="lsf-each"' + (eachTxt ? "" : " hidden") + '><bdi>' + escM(eachTxt) + '</bdi></span></div>';
-    if (introText) html += '<div class="lsf-intro"><bdi>' + escM(introText) + '</bdi></div>';
+    if (introText) {
+      html += '<div class="lsf-intro-hero"><bdi>' + escM(introText).replace(/(\d+[,.]\d+[\s\u00A0]*€(?:[\s\u00A0]*\/[\s\u00A0]*[^\s,<·]+)?)/g, '<span class="lsf-nowrap">$1</span>') + '</bdi></div>';
+    } else {
+      html += '<div class="lsf-price-main"><span class="lsf-amt lsf-nowrap"><bdi>' + esc(String(displayPrice).replace(/s+/g, "\u00A0")) + '</bdi></span>' +
+        '<span class="lsf-per">/ <bdi>' + esc(t.month) + '</bdi></span>' +
+        '<span class="lsf-each"' + (eachTxt ? "" : " hidden") + '><bdi>' + escM(eachTxt) + '</bdi></span></div>';
+    }
     html += '<div class="lsf-covers"><bdi>' + (quote.isFamily ? unlockedTxt : escM(unlockedTxt)) + '</bdi></div>';
-    if (quote.isFamily) {
-      html += '<div class="smf-sum-regular"><bdi>' + escM(t.insteadOf.replace("{p}", moneyCents(quote.regularTotalCents))) + '</bdi></div>';
+    if (quote.isFamily && eachTxt) {
+      html += '<div class="smf-sum-regular"><bdi>' + escM(eachTxt) + ' · ' + escM(t.insteadOf.replace("{p}", moneyCents(quote.regularTotalCents))) + '</bdi></div>';
     }
     html += '</div>';
 
     // Benefits strip + 2x2 SVG trust badges + purple highlight pill
     html += '<div class="lsf-benefits">' + t.ben.map(function (b) { return '<span><i>✓</i><bdi>' + esc(b) + '</bdi></span>'; }).join("") + '</div>';
-    var tIcons = [SVG.shield, SVG.book, SVG.cal, SVG.print];
+    var tIcons = [SVG.shield, SVG.book, SVG.print, SVG.cal];
     html += '<div class="lsf-trust">' + t.trust4.map(function (b, bi) { return '<span>' + tIcons[bi] + '<bdi>' + esc(b) + '</bdi></span>'; }).join("") + '</div>';
     html += '<div class="lsf-uebertritt"><bdi>' + esc(pillText(t, quote)) + '</bdi></div>';
 
-    // Primary CTA
-    var ctaLabel = introPrice
-      ? t.ctaIntro.replace("{intro}", introPrice)
-      : (t.cta + " · " + displayPrice + " / " + t.month);
+    // Primary CTA (main label + small sub-line inside button)
+    var ctaMain = introPrice ? (t.ctaIntro ? t.ctaIntro.replace("{intro}", introPrice) : t.cta) : (t.cta + " · " + displayPrice + " / " + t.month);
+    var ctaSub = introPrice && t.ctaSub ? t.ctaSub.replace("{intro}", introPrice) : "";
     html += '<button type="button" class="lsf-cta" id="lsfCta" data-sub="' + esc(quote.productId) + '" data-grades="' + quote.grades.join(",") + '" data-children="' + quote.childCount + '">' +
-      '<img src="img/fluffy/ui-star.webp" alt=""><span><bdi>' + escM(ctaLabel) + '</bdi></span></button>';
-
-    // Renewal price directly beneath the CTA when an intro offer is active
-    if (introPrice) {
-      var afterText = t.ctaAfter.replace("{reg}", displayPrice).replace("{m}", t.month);
-      html += '<div class="lsf-cta-intro"><bdi>' + escM(afterText) + '</bdi></div>';
-    }
+      '<img src="img/fluffy/ui-star.webp" alt="">' +
+      '<span class="lsf-cta-txt"><span class="lsf-cta-main"><bdi>' + escM(ctaMain) + '</bdi></span>' +
+      (ctaSub ? '<span class="lsf-cta-sub"><bdi>' + escM(ctaSub) + '</bdi></span>' : '') +
+      '</span></button>';
 
     setHtml(subs, html);
 
@@ -1269,6 +1288,11 @@
       var url = gate.url;
       var cb = gate.cb;
       gate.wrong = 0;
+      try {
+        if (window.LernSchatzAnalytics) {
+          window.LernSchatzAnalytics.track("parental_gate_passed", { target: cb ? "paywall" : (url ? "legal" : sku) });
+        }
+      } catch (_) {}
       closeGate();
       if (cb) { cb(); return; }
       if (url) { openLegalUrl(url); return; }
@@ -1336,6 +1360,15 @@
     e.preventDefault();
     e.stopPropagation();
     if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    try {
+      if (window.LernSchatzAnalytics) {
+        window.LernSchatzAnalytics.track("intro_subscribe_click", {
+          sku: b.getAttribute("data-sub") || "",
+          kids_count: Number(b.getAttribute("data-children") || state.children || 1),
+          grades: b.getAttribute("data-grades") || ""
+        });
+      }
+    } catch (_) {}
     openGate(b.getAttribute("data-sub"));
   }, true);
 
@@ -1458,7 +1491,15 @@
       wasOpen = true;
       try { initSelection(); render(); }
       catch (e) { try { console.warn("fluffy sub modal", e); } catch (_) {} }
-      if (opening) resetModalScrollOnOpen(m);
+      if (opening) {
+        resetModalScrollOnOpen(m);
+        try {
+          if (window.LernSchatzAnalytics) {
+            var qv = computePlan();
+            window.LernSchatzAnalytics.track("paywall_view", { kids_count: qv.childCount, grades: qv.grades.join(",") });
+          }
+        } catch (_) {}
+      }
     }
   }
 
@@ -1512,6 +1553,7 @@
   }
 
   window.LSFluffySub = {
+    openGate: openGate,
     SINGLE_PRICE_CENTS: SINGLE_PRICE_CENTS,
     FAMILY_BASE_CENTS: FAMILY_BASE_CENTS,
     EXTRA_CHILD_CENTS: EXTRA_CHILD_CENTS,

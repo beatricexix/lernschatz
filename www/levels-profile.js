@@ -2211,7 +2211,7 @@
     const freeOnly = !allowed(g) && typeof window.LS_IS_FREE_GAME === "function" && window.LS_IS_FREE_GAME(subj, g, title);
     if (!allowed(g) && !freeOnly) {
       toast((typeof window.LSt === "function" ? window.LSt(17) : "Abo für Klasse {k} nötig").replace("{k}", g));
-      if (typeof window.LS_OPEN_SUB_MODAL === "function") window.LS_OPEN_SUB_MODAL(g);
+      if (typeof window.LS_OPEN_DEMO_LIMIT_MODAL === "function") window.LS_OPEN_DEMO_LIMIT_MODAL("games", g); else if (typeof window.LS_OPEN_SUB_MODAL === "function") window.LS_OPEN_SUB_MODAL(g);
       return;
     }
     openLevelSelectModal(subj, g, title);
@@ -2277,7 +2277,7 @@
         if (lv > maxUnlocked) {
           if (!paid) {
             closeLevelModal();
-            if (typeof window.LS_OPEN_SUB_MODAL === "function") window.LS_OPEN_SUB_MODAL(g);
+            if (typeof window.LS_OPEN_DEMO_LIMIT_MODAL === "function") window.LS_OPEN_DEMO_LIMIT_MODAL("games", g); else if (typeof window.LS_OPEN_SUB_MODAL === "function") window.LS_OPEN_SUB_MODAL(g);
             return;
           }
           btn.classList.remove("ls-shake");
@@ -2326,7 +2326,7 @@
     // Free users may only play level 1 of the free game; higher levels open the subscription offer
     if (!allowed(g) && Number(lv) > 1) {
       if (typeof window.LS_CLOSE_GAME === "function") window.LS_CLOSE_GAME();
-      if (typeof window.LS_OPEN_SUB_MODAL === "function") window.LS_OPEN_SUB_MODAL(g);
+      if (typeof window.LS_OPEN_DEMO_LIMIT_MODAL === "function") window.LS_OPEN_DEMO_LIMIT_MODAL("games", g); else if (typeof window.LS_OPEN_SUB_MODAL === "function") window.LS_OPEN_SUB_MODAL(g);
       return;
     }
     const list = questionsFor(subj, g, title, lv);

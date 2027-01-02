@@ -12,13 +12,13 @@
       gradeChip: "Kl.",
       continueTitle: "Weiterlernen", continueSub: "Level {lv} • {xp} XP • ⭐ {st} Sterne",
       continueBtn: "▶ Jetzt spielen",
-      tileFree: "Gratis testen", tileFreeSub: "1 Blatt, 1 Test & 1 Spiel je Fach",
+      tileFree: "Kostenlos starten", tileFreeSub: "1 Blatt, 1 Test & 1 Spiel je Fach",
       tileAbo: "Abo & Klassen", tileAboSub: "Alle Klassen 1–4 freischalten",
       tileReminder: "Lern-Erinnerung", tileReminderSub: "Tägliche Uhrzeit einstellen",
       tileParents: "Tipps für Eltern", tileParentsSub: "Hilfreiche Ideen für zu Hause",
       subModalTitle: "Abo für deine Klasse", subModalSub: "Monatlich kündbar über Google Play",
       subFreeBtn: "Kostenlos weitermachen",
-      freeModalTitle: "Gratis testen", freeModalSub: "Wähle eine Klasse: pro Fach 1 Blatt + Lösung, 1 Check-Test & 1 Spiel (Level 1) gratis!",
+      freeModalTitle: "Kostenlos starten", freeModalSub: "Wähle eine Klasse: pro Fach 1 Blatt + Lösung, 1 Check-Test & 1 Spiel (Level 1) gratis!",
       freeBadge: "Gratis", freeSheetBtn: "✏ Blatt & Lösung", freeTestBtn: "📋 Check-Test", freeGameBtn: "🎮 Spiel Lv.1",
       close: "Schließen", unlocked: "Freigeschaltet"
     },
@@ -29,13 +29,13 @@
       gradeChip: "Gr.",
       continueTitle: "Continue learning", continueSub: "Level {lv} • {xp} XP • ⭐ {st} stars",
       continueBtn: "▶ Play now",
-      tileFree: "Try for free", tileFreeSub: "1 sheet, 1 test & 1 game per subject",
+      tileFree: "Start for free", tileFreeSub: "1 sheet, 1 test & 1 game per subject",
       tileAbo: "Plans & Grades", tileAboSub: "Unlock all grades 1–4",
       tileReminder: "Daily Reminder", tileReminderSub: "Set your study time",
       tileParents: "Tips for Parents", tileParentsSub: "Helpful ideas for home",
       subModalTitle: "Subscription for your grade", subModalSub: "Cancel anytime on Google Play",
       subFreeBtn: "Continue for free",
-      freeModalTitle: "Try for free", freeModalSub: "Pick a grade: per subject 1 worksheet + solution, 1 check-test & 1 game (Level 1) free!",
+      freeModalTitle: "Start for free", freeModalSub: "Pick a grade: per subject 1 worksheet + solution, 1 check-test & 1 game (Level 1) free!",
       freeBadge: "Free", freeSheetBtn: "✏ Sheet & Solution", freeTestBtn: "📋 Check-Test", freeGameBtn: "🎮 Game Lv.1",
       close: "Close", unlocked: "Unlocked"
     },
@@ -653,7 +653,7 @@
       btn.onclick = function () {
         const k = btn.dataset.htile;
         if (k === "free") openFreeModal();
-        else if (k === "abo") openSubModal();
+        else if (k === "abo") { if (typeof window.LS_PARENT_GATE === "function") window.LS_PARENT_GATE(function () { openSubModal(); }); else openSubModal(); }
         else if (k === "rem") openRemModal();
         else if (k === "par") openParentsModal();
       };

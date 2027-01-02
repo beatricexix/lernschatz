@@ -247,10 +247,12 @@
   }
   function getFreeGrade() {
     try {
+      const demo = Number(localStorage.getItem("ls_demo_grade_v1"));
+      if (demo >= 1 && demo <= 4) return demo;
       const v = Number(localStorage.getItem(FREE_GRADE_KEY) || localStorage.getItem("ls_spiele_grade"));
       if (v >= 1 && v <= 4) return v;
     } catch (_) {}
-    return 1;
+    return 3;
   }
 
   function loadLocalProfile() {
@@ -287,15 +289,41 @@
   }
 
   // =========================================================================
-  // PARENT GATE MODAL (#parentGateModal) — Random multiplication every time!
+  // PARENT GATE MODAL (#parentGateModal) — Above-Grade-4 adult challenges
   // =========================================================================
   let gateCallback = null;
   let gateAns = 0;
+  let gateWrongCount = 0;
+  const GATE_WORDS_DE = [
+    ["siebenunddreißig plus achtundzwanzig", 65],
+    ["vierundvierzig plus neunundzwanzig", 73],
+    ["dreiundfünfzig minus siebzehn", 36],
+    ["achtundsechzig minus neunzehn", 49],
+    ["sechsunddreißig plus siebenundvierzig", 83],
+    ["zweiundsiebzig minus achtundzwanzig", 44],
+    ["neunundvierzig plus vierunddreißig", 83],
+    ["einundachtzig minus sechsunddreißig", 45],
+    ["dreiundsechzig minus achtundzwanzig", 35],
+    ["siebenundfünfzig plus sechsundzwanzig", 83]
+  ];
   function newGateQuestion() {
-    const a = 6 + Math.floor(Math.random() * 6); // 6..11
-    const b = 6 + Math.floor(Math.random() * 6); // 6..11
-    gateAns = a * b;
-    return a + " × " + b + " = ?";
+    const kind = Math.floor(Math.random() * 3);
+    if (kind === 0) {
+      const a = 12 + Math.floor(Math.random() * 8); // 12..19
+      const b = 12 + Math.floor(Math.random() * 6); // 12..17
+      gateAns = a * b;
+      return a + " × " + b + " = ?";
+    }
+    if (kind === 1) {
+      const a = 42 + Math.floor(Math.random() * 48); // 42..89
+      const b = 45 + Math.floor(Math.random() * 45); // 45..89
+      const c = 14 + Math.floor(Math.random() * 26); // 14..39
+      gateAns = a + b - c;
+      return a + " + " + b + " − " + c + " = ?";
+    }
+    const pick = GATE_WORDS_DE[Math.floor(Math.random() * GATE_WORDS_DE.length)];
+    gateAns = pick[1];
+    return pick[0] + " = ?";
   }
 
   function openParentGate(onPass) {
@@ -329,22 +357,32 @@
     body.innerHTML =
       '<p class="ls-pg-prompt">' + esc(tx("gatePrompt")) + '</p>' +
       '<div class="ls-pg-q" id="pgQ">' + esc(qText) + '</div>' +
-      '<input id="pgInp" class="ls-onb-inp" type="number" inputmode="numeric" autocomplete="off" placeholder="' + esc(tx("gatePh")) + '" style="text-align:center;font-size:1.3rem">' +
+      '<input id="pgInp" class="ls-onb-inp" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="' + esc(tx("gatePh")) + '" style="text-align:center;font-size:1.3rem">' +
       '<p class="ls-pg-err" id="pgErr" style="display:none"></p>' +
       '<button type="button" class="ls-onb-go" id="pgGo" style="margin-top:12px">' + esc(tx("gateCheck")) + '</button>';
 
+    gateWrongCount = 0;
     function check() {
       const inp = document.getElementById("pgInp");
-      const val = Number((inp ? inp.value : "").trim());
+      const raw = (inp ? inp.value : "").replace(/[^0-9-]/g, "").trim();
+      const val = raw ? Number(raw) : NaN;
       if (val === gateAns) {
+        gateWrongCount = 0;
+        try { if (typeof window.LS_TRACK === "function") window.LS_TRACK("parental_gate_passed", { source: "parent_gate" }); } catch (_) {}
         const cb = gateCallback;
         closeParentGate();
         if (typeof cb === "function") setTimeout(cb, 80);
       } else {
+        gateWrongCount++;
         const err = document.getElementById("pgErr");
-        if (err) { err.textContent = tx("gateWrong"); err.style.display = "block"; }
-        const qEl = document.getElementById("pgQ");
-        if (qEl) qEl.textContent = newGateQuestion();
+        if (gateWrongCount >= 2) {
+          gateWrongCount = 0;
+          const qEl = document.getElementById("pgQ");
+          if (qEl) qEl.textContent = newGateQuestion();
+          if (err) { err.textContent = "Neue Aufgabe – bitte versuche es noch einmal."; err.style.display = "block"; }
+        } else {
+          if (err) { err.textContent = "Fast! Bitte versuche es noch einmal."; err.style.display = "block"; }
+        }
         if (inp) { inp.value = ""; inp.focus(); }
       }
     }
@@ -457,6 +495,127 @@
   window.LS_OPEN_ELTERN = function () { openParentGate(openElternbereich); };
 
   // =========================================================================
+  // CALM FREE-LIMIT MINI-DIALOG (demo_limit_hit -> Parental Gate -> Paywall)
+  // =========================================================================
+  const DEMO_LIMIT_COPY = {
+    worksheets: {
+      title: "Dieser Bereich gehört zu LernSchatz Plus",
+      text: "Du hast den Gratis-Bereich schon entdeckt. Möchtest du alle Themen freischalten?"
+    },
+    wissen: {
+      title: "Dieser Bereich gehört zu LernSchatz Plus",
+      text: "Du hast den Gratis-Bereich schon entdeckt. Möchtest du alle Themen freischalten?"
+    },
+    games: {
+      title: "Dieser Bereich gehört zu LernSchatz Plus",
+      text: "Du hast den Gratis-Bereich schon entdeckt. Möchtest du alle Themen freischalten?"
+    },
+    tests: {
+      title: "Alle Proben & Übertritt-Tests",
+      text: "Im Gratis-Bereich gibt es 1 Demo-Test. Mit LernSchatz Plus kannst du alle Proben üben."
+    },
+    pdf: {
+      title: "Unbegrenzter PDF-Druck",
+      text: "Die Demo-PDF ist kostenlos. Für alle Arbeitsblätter und Lösungen frag bitte deine Eltern."
+    }
+  };
+
+  function closeDemoLimitModal() {
+    const m = document.getElementById("lsDemoLimitModal");
+    if (!m || !m.classList.contains("open")) return false;
+    m.classList.remove("open");
+    unlockScroll();
+    return true;
+  }
+
+  function openDemoLimitModal(section, highlightGrade) {
+    const sec = DEMO_LIMIT_COPY[section] ? section : "worksheets";
+    const copy = DEMO_LIMIT_COPY[sec];
+    try {
+      if (window.LernSchatzAnalytics && typeof window.LernSchatzAnalytics.track === "function") {
+        window.LernSchatzAnalytics.track("demo_limit_hit", { section: sec });
+      }
+    } catch (_) {}
+
+    let m = document.getElementById("lsDemoLimitModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "lsDemoLimitModal";
+      m.className = "ls-sub-modal ls-demo-limit-modal";
+      m.setAttribute("role", "dialog");
+      m.setAttribute("aria-modal", "true");
+      m.innerHTML =
+        '<div class="ls-sub-card ls-dlm-card">' +
+          '<div class="ls-dlm-top">' +
+            '<span class="ls-dlm-ico" aria-hidden="true">' +
+              '<svg viewBox="0 0 24 24" width="26" height="26"><rect x="4.5" y="10.5" width="15" height="10" rx="3" fill="#ffe6b0" stroke="#b7791f" stroke-width="1.7"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" fill="none" stroke="#b7791f" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15.4" r="1.6" fill="#b7791f"/></svg>' +
+            '</span>' +
+            '<button type="button" class="ls-dlm-x" id="lsDlmX" aria-label="Schließen">✕</button>' +
+          '</div>' +
+          '<h3 class="ls-dlm-title" id="lsDlmT"></h3>' +
+          '<p class="ls-dlm-text" id="lsDlmP"></p>' +
+          '<div class="ls-dlm-actions">' +
+            '<button type="button" class="ls-dlm-pri" id="lsDlmPri">Für Eltern freischalten</button>' +
+            '<button type="button" class="ls-dlm-sec" id="lsDlmSec">Weiter im Gratis-Bereich</button>' +
+          '</div>' +
+        '</div>';
+      m.addEventListener("click", function (ev) { if (ev.target === m) closeDemoLimitModal(); });
+      document.body.appendChild(m);
+    }
+
+    m.querySelector("#lsDlmT").textContent = copy.title;
+    m.querySelector("#lsDlmP").textContent = copy.text;
+    m.querySelector("#lsDlmX").onclick = closeDemoLimitModal;
+    m.querySelector("#lsDlmSec").onclick = closeDemoLimitModal;
+    m.querySelector("#lsDlmPri").onclick = function () {
+      closeDemoLimitModal();
+      const proceed = function () {
+        if (typeof window.LS_OPEN_SUB_MODAL === "function") window.LS_OPEN_SUB_MODAL(highlightGrade);
+      };
+      openParentGate(function () {
+        try {
+          if (window.LernSchatzAnalytics) window.LernSchatzAnalytics.track("parental_gate_passed", { target: "paywall" });
+        } catch (_) {}
+        proceed();
+      });
+    };
+
+    m.classList.add("open");
+    document.documentElement.classList.add("sp-lock");
+    document.body.classList.add("sp-lock");
+  }
+  window.LS_OPEN_DEMO_LIMIT_MODAL = openDemoLimitModal;
+  window.LS_CLOSE_DEMO_LIMIT_MODAL = closeDemoLimitModal;
+
+  // PDF demo limit guard: 1 permanent free demo PDF; 2nd PDF or Lösungen triggers calm PDF mini-dialog
+  const DEMO_PDF_KEY = "ls_demo_pdf_used_v1";
+  (function wrapPdfDownload() {
+    function install() {
+      if (window.__lsPdfGuarded || typeof window.LS_DL_PDF !== "function") return;
+      const origDlPdf = window.LS_DL_PDF;
+      window.LS_DL_PDF = function (sheetId, opts) {
+        const sheets = Array.isArray(window.LS_SHEETS) ? window.LS_SHEETS : [];
+        const sh = sheets.find(function (w) { return String(w.id) === String(sheetId); });
+        const g = sh ? Number(sh.g) : getFreeGrade();
+        if (!allowed(g)) {
+          let used = "";
+          try { used = localStorage.getItem(DEMO_PDF_KEY) || ""; } catch (_) {}
+          const wantsSolutions = opts && (opts.solutions || opts.withSolutions);
+          if (wantsSolutions || used) {
+            openDemoLimitModal("pdf", g);
+            return;
+          }
+          try { localStorage.setItem(DEMO_PDF_KEY, String(sheetId)); } catch (_) {}
+        }
+        return origDlPdf.apply(this, arguments);
+      };
+      window.__lsPdfGuarded = true;
+    }
+    install();
+    window.addEventListener("load", install);
+  })();
+
+  // =========================================================================
   // GATE ALL PURCHASE BUTTONS ([data-sub]) BEHIND PARENT GATE!
   // Billing logic (window.LernSchatzBilling.purchase) stays 100% untouched!
   // =========================================================================
@@ -482,6 +641,8 @@
   // - Neutral one-line monthly auto-renewal notice (no pressure copy)
   // - Hide direct "Abo verwalten / kündigen" link from #subModal (it lives behind Parent Gate in Elternbereich!)
   function polishSubModalForFamilies() {
+    const subM = document.getElementById("subModal");
+    if (subM && subM.classList.contains("lsf-on")) return;
     const fb = document.getElementById("lsSubFreeBtn");
     if (fb) {
       fb.textContent = tx("continueFree");
@@ -751,8 +912,8 @@
       gt.querySelectorAll(".card").forEach(function (card, idx) {
         const pill = card.querySelector(".pill");
         const m = pill && pillGradeMatch(pill);
-        if (!m) return;
-        const g = Number(m[1]);
+        const g = Number(card.dataset.grade || (m && m[1]) || 0);
+        if (!g) return;
         const unlocked = allowed(g) || (g === fg && idx === 0);
         const isFree = !allowed(g) && g === fg && idx === 0;
         card.classList.toggle("ls-card-locked", !unlocked);
@@ -780,7 +941,8 @@
     if (!allowed(g) && !isFreeSheet(pv.dataset.pv, g)) {
       e.stopPropagation();
       e.preventDefault();
-      if (typeof window.LS_OPEN_SUB_MODAL === "function") window.LS_OPEN_SUB_MODAL(g);
+      if (typeof window.LS_OPEN_DEMO_LIMIT_MODAL === "function") window.LS_OPEN_DEMO_LIMIT_MODAL("pdf", g);
+      else if (typeof window.LS_OPEN_SUB_MODAL === "function") window.LS_OPEN_SUB_MODAL(g);
     }
   }, true);
 
@@ -799,6 +961,12 @@
         }, 120);
       }, 80);
     } else if (kind === "test") {
+      if (subj === "Englisch" && (Number(g) === 1 || Number(g) === 2)) {
+        hubSubject = "Englisch";
+        if (!demoLocked()) { try { localStorage.setItem(DEMO_GRADE_KEY, String(g)); } catch (_) {} }
+        openWissenDemo(true);
+        return;
+      }
       const b = document.querySelector('.nav button[data-t="tests"]');
       if (b) b.click();
       setTimeout(function () {
@@ -851,6 +1019,15 @@
     ".ls-elt-danger:active{transform:translateY(2px)}",
 
     "#gSheets .card,#gTests .card{position:relative}",
+    ".ls-demo-limit-modal .ls-dlm-card{max-width:380px;padding:20px 18px 18px;border-radius:26px;background:linear-gradient(180deg,#fffdf9 0%,#fdf2f8 100%);border:3px solid #fff;box-shadow:0 22px 54px rgba(15,23,42,.34);text-align:center}",
+    ".ls-dlm-top{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:10px}",
+    ".ls-dlm-ico{width:50px;height:50px;border-radius:16px;background:#fef3c7;border:2px solid #fde68a;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(183,121,31,.14)}",
+    ".ls-dlm-x{position:absolute;right:0;top:0;width:32px;height:32px;border-radius:50%;border:1.5px solid #e2e8f0;background:#fff;color:#475569;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}",
+    ".ls-dlm-title{margin:0 0 8px;font-size:1.12rem;line-height:1.28;font-weight:900;color:#1e293b}",
+    ".ls-dlm-text{margin:0 0 18px;font-size:.92rem;line-height:1.45;color:#475569;font-weight:600}",
+    ".ls-dlm-actions{display:flex;flex-direction:column;gap:9px}",
+    ".ls-dlm-pri{width:100%;padding:13px 16px;border-radius:16px;border:0;background:linear-gradient(180deg,#25b8a7 0%,#0f8f80 100%);color:#fff;font-size:.98rem;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #0a6b60,0 10px 20px rgba(15,143,128,.25)}",
+    ".ls-dlm-sec{width:100%;padding:10px 14px;border-radius:14px;border:1.5px solid #cbd5e1;background:transparent;color:#475569;font-size:.88rem;font-weight:700;cursor:pointer}",
     ".ls-card-locked{opacity:.88;background:linear-gradient(180deg,#f8fafc,#eef2f7) !important;border-color:#cbd5e1 !important}",
     ".ls-lock-badge{position:absolute;top:10px;right:10px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;pointer-events:none}",
     ".ls-lock-badge img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.22))}",
@@ -861,11 +1038,12 @@
     const prev = window.LernSchatzBack;
     window.LernSchatzBack = function () {
       if (closeParentGate()) return true;
+      if (closeDemoLimitModal()) return true;
       if (closeElternbereich()) return true;
       return typeof prev === "function" ? prev() : false;
     };
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") { closeParentGate(); closeElternbereich(); }
+      if (e.key === "Escape") { closeDemoLimitModal(); closeParentGate(); closeElternbereich(); }
     });
   }
 
@@ -907,4 +1085,519 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
+
+  // =========================================================================
+  // KOSTENLOS STARTEN — Demo-Hub (replaces the old Start-for-free popup)
+  // =========================================================================
+  const DEMO_GRADE_KEY = "ls_demo_grade_v1";
+  const DEMO_LOCK_KEY = "ls_demo_grade_locked_v1";
+  const DEMO_TEST_KEY = "ls_demo_test_used_v1";
+  const DEMO_GAME_KEY = "ls_demo_game_used_v1";
+  const DEMO_PLAN_KEY = "ls_demo_planner_used_v1";
+  const DEMO_SHEET_KEY = "ls_demo_sheets_v1";
+  const DEMO_PROGRESS_KEY = "ls_demo_progress_v1";
+
+  const HUB_COPY = {
+    de: {
+      title: "Kostenlos starten",
+      sub: "Teste LernSchatz ohne Karte & ohne Zeitlimit:",
+      grade: "Kl.",
+      caption: "Demo für 1 Klasse · alle weiteren mit Plus",
+      subjects: { Deutsch: "Deutsch", Mathe: "Mathe", HSU: "HSU", Englisch: "Englisch" },
+      optional: "Optional · spielend entdecken",
+      sheet: "Arbeitsblatt-Demo",
+      sheetSub: "1 Basis-Thema je Fach · ohne Lösungen",
+      wissen: "Wissen-Karten",
+      wissenSub: "Erste 2–3 Karten je Fach · inkl. Erklärung für Eltern",
+      test: "1 Demo-Test",
+      testSub: "Mit Endpunktzahl · weitere Tests 🔒",
+      game: "1 Mini-Spiel",
+      gameSub: "Kurze Level-1-Runde · weitere Spiele 🔒",
+      pdf: "1 Demo-PDF",
+      pdfSub: "Inkl. Wasserzeichen · 2. PDF 🔒",
+      plan: "Proben-Planer testen (Tag 1 gratis)",
+      planSub: "Tag 1 aktiv · Tage 2–5 🔒",
+      used: "Genutzt",
+      solutions: "Lösungen",
+      plusTitle: "In LernSchatz Plus enthalten",
+      plusText: "Alle Themen & Klassen · Alle Proben & Übertrittsvorbereitung · Unbegrenzter PDF-Druck mit Lösungen · Eltern-Bericht",
+      plusCta: "Alle Inhalte freischalten (-50 %)",
+      later: "Später",
+      close: "Schließen"
+    },
+    en: {
+      title: "Start for free",
+      sub: "Try LernSchatz — no card, no time limit:",
+      grade: "Gr.",
+      caption: "Demo for 1 grade · all others with Plus",
+      subjects: { Deutsch: "German", Mathe: "Maths", HSU: "HSU", Englisch: "English" },
+      optional: "Optional · discover through play",
+      sheet: "Worksheet demo",
+      sheetSub: "1 basic topic per subject · no solutions",
+      wissen: "Knowledge cards",
+      wissenSub: "First 2–3 cards per subject · incl. explanation for parents",
+      test: "1 demo test",
+      testSub: "Final score only · more tests 🔒",
+      game: "1 mini game",
+      gameSub: "Short Level 1 round · more games 🔒",
+      pdf: "1 demo PDF",
+      pdfSub: "Incl. watermark · 2nd PDF 🔒",
+      plan: "Try Proben-Planer (Day 1 free)",
+      planSub: "Day 1 active · Days 2–5 🔒",
+      used: "Used",
+      solutions: "Solutions",
+      plusTitle: "Included in LernSchatz Plus",
+      plusText: "All topics & grades · All tests & transfer preparation · Unlimited PDF printing with solutions · Parent report",
+      plusCta: "Unlock all content (-50%)",
+      later: "Later",
+      close: "Close"
+    }
+  };
+
+  function hubLang() {
+    let l = "de";
+    try { l = localStorage.getItem("ls_lang") || "de"; } catch (_) {}
+    l = String(l || "de").slice(0, 2).toLowerCase();
+    return l === "en" ? "en" : "de";
+  }
+  function hubTx() { return HUB_COPY[hubLang()] || HUB_COPY.de; }
+
+  function readFlag(key) {
+    try { return localStorage.getItem(key) === "1"; } catch (_) { return false; }
+  }
+  function writeFlag(key) {
+    try { localStorage.setItem(key, "1"); } catch (_) {}
+  }
+  function demoGrade() {
+    try {
+      const v = Number(localStorage.getItem(DEMO_GRADE_KEY));
+      if (v >= 1 && v <= 4) return v;
+    } catch (_) {}
+    let g = 3;
+    try {
+      const cur = Number(localStorage.getItem("ls_spiele_grade") || localStorage.getItem(FREE_GRADE_KEY));
+      if (cur >= 1 && cur <= 4) g = cur;
+    } catch (_) {}
+    try { localStorage.setItem(DEMO_GRADE_KEY, String(g)); } catch (_) {}
+    return g;
+  }
+  function demoLocked() { return readFlag(DEMO_LOCK_KEY); }
+  function lockDemoGrade(g) {
+    try {
+      localStorage.setItem(DEMO_GRADE_KEY, String(g));
+      localStorage.setItem(DEMO_LOCK_KEY, "1");
+      localStorage.setItem(FREE_GRADE_KEY, String(g));
+    } catch (_) {}
+  }
+  function pdfUsed() {
+    try { return !!(localStorage.getItem(DEMO_PDF_KEY) || ""); } catch (_) { return false; }
+  }
+  function markPdfUsed() {
+    try { if (!localStorage.getItem(DEMO_PDF_KEY)) localStorage.setItem(DEMO_PDF_KEY, "demo"); } catch (_) {}
+  }
+  function sheetsUsed() {
+    try { return JSON.parse(localStorage.getItem(DEMO_SHEET_KEY) || "{}") || {}; } catch (_) { return {}; }
+  }
+  function markSheet(subj) {
+    const s = sheetsUsed();
+    s[subj] = 1;
+    try { localStorage.setItem(DEMO_SHEET_KEY, JSON.stringify(s)); } catch (_) {}
+  }
+  function saveDemoProgress(kind, subj, g) {
+    try {
+      const p = JSON.parse(localStorage.getItem(DEMO_PROGRESS_KEY) || "{}") || {};
+      p[kind] = { subj: subj || "", grade: g, at: Date.now() };
+      localStorage.setItem(DEMO_PROGRESS_KEY, JSON.stringify(p));
+    } catch (_) {}
+  }
+
+  let hubSubject = "Deutsch";
+
+  function limit(section) {
+    openDemoLimitModal(section || "worksheets", demoGrade());
+  }
+
+  function closeDemoHub() {
+    const m = document.getElementById("freeModal");
+    if (m) m.classList.remove("open");
+    unlockScroll();
+  }
+
+  function gateThenPlus() {
+    const g = demoGrade();
+    closeDemoHub();
+    const proceed = function () {
+      if (typeof window.LS_OPEN_SUB_MODAL === "function") window.LS_OPEN_SUB_MODAL(g);
+    };
+    if (window.LSFluffySubGate && typeof window.LSFluffySubGate.openForCallback === "function") {
+      window.LSFluffySubGate.openForCallback(proceed);
+      return;
+    }
+    openParentGate(proceed);
+  }
+
+  function launchFree(kind, subj, g) {
+    if (kind === "test" && englishDiscovery(subj, g)) { openWissenDemo(true); return; }
+    const prev = window.__lsDemoLaunchOrig;
+    if (typeof prev === "function") prev(kind, subj, g);
+    else if (typeof window.LS_LAUNCH_FREE === "function") window.LS_LAUNCH_FREE(kind, subj, g);
+  }
+
+  let wissenOpenTimer = null;
+  function openWissenDemo(discovery) {
+    clearTimeout(wissenOpenTimer);
+    const b = document.querySelector('.nav button[data-t="wissen"]');
+    const g = demoGrade();
+    const subj = hubSubject || "Deutsch";
+    const old = document.getElementById("lsDhEnglishNote");
+    if (old) old.remove();
+    let navClicked = false;
+    let attempts = 0;
+    function step() {
+      const p = document.getElementById("p-wissen");
+      const wg = document.querySelector('#fWzGrade [data-wg="' + g + '"]');
+      const ws = document.querySelector('#fWzSubj [data-ws="' + subj + '"]');
+      const visible = p && getComputedStyle(p).display !== "none";
+      // Navigation animations temporarily ignore further clicks; retry each step.
+      if (!visible && b && (!navClicked || attempts % 6 === 0)) {
+        navClicked = true;
+        b.click();
+      } else if (visible && wg && !wg.classList.contains("active")) {
+        wg.click();
+      } else if (visible && ws && !ws.classList.contains("active")) {
+        ws.click();
+      } else if (visible) {
+        if (!discovery) return;
+        const prev = document.getElementById("lsDhEnglishNote");
+        if (prev) prev.remove();
+        const note = document.createElement("div");
+        note.id = "lsDhEnglishNote";
+        note.setAttribute("role", "status");
+        note.textContent = hubLang() === "en"
+          ? "English Gr. 1–2: play and listen only (no written test)"
+          : "Englisch Kl. 1–2: nur spielend & zum Anhören (kein schriftlicher Test)";
+        const card = p.querySelector("details.wz-card:not(.wz-locked)");
+        if (card && card.parentNode) {
+          card.parentNode.insertBefore(note, card);
+          card.open = true;
+          note.scrollIntoView({ block: "center", behavior: "smooth" });
+        } else p.prepend(note);
+        return;
+      }
+      attempts++;
+      if (attempts < 30) wissenOpenTimer = setTimeout(step, 180);
+    }
+    step();
+  }
+  function englishDiscovery(subj, g) {
+    return subj === "Englisch" && (Number(g) === 1 || Number(g) === 2);
+  }
+
+  const SUBJ_ICON = {
+    Deutsch: "img/games/subj-deutsch.webp",
+    Mathe: "img/games/subj-mathe.webp",
+    HSU: "img/games/subj-hsu.webp",
+    Englisch: "img/games/subj-englisch.webp"
+  };
+
+  const HUB_LOCK = '<svg class="ls-dh-lock" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
+  function hubHtml(text) {
+    return esc(text).replace(/🔒/g, function () { return HUB_LOCK; });
+  }
+
+  function rowHtml(id, icon, title, sub, locked) {
+    const t = hubTx();
+    const subtitle = locked ? sub.split("🔒").join("").trim() : sub;
+    const start = id === "sheet" ? '<div role="button" tabindex="0" class="ls-dh-row ls-dh-sheet"' : '<button type="button" class="ls-dh-row' + (locked ? " is-locked" : "") + '"';
+    const end = id === "sheet" ? "</div>" : "</button>";
+    return start + ' data-dh="' + id + '">' +
+      '<span class="ls-dh-ico" aria-hidden="true">' + icon + '</span>' +
+      '<span class="ls-dh-txt"><span class="ls-dh-heading"><strong>' + esc(title) + '</strong>' +
+      (id === "sheet" ? '<button type="button" class="ls-dh-sol" data-dh="solutions">' + HUB_LOCK + '<span>' + esc(t.solutions) + '</span></button>' : '') +
+      '</span><small>' + hubHtml(subtitle) + '</small></span>' +
+      (locked ? '<span class="ls-dh-used">' + HUB_LOCK + '<span>' + esc(t.used) + '</span></span>' : '<span class="ls-dh-go" aria-hidden="true">›</span>') +
+    end;
+  }
+
+  const ICO = {
+    sheet: '<svg viewBox="0 0 32 32" width="28" height="28"><rect x="7" y="4" width="18" height="24" rx="3" fill="#fff7e8" stroke="#d9a15c" stroke-width="1.6"/><path d="M11 11h10M11 16h10M11 21h6" stroke="#c9843a" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    wissen: '<svg viewBox="0 0 32 32" width="28" height="28"><path d="M6 8c3-1.4 6.2-1.2 10 1.2C19.8 6.8 23 6.6 26 8v16c-3-1.4-6.2-1.2-10 1.2C12.2 22.8 9 22.6 6 24z" fill="#efe4ff" stroke="#8b6bc7" stroke-width="1.6" stroke-linejoin="round"/><path d="M16 9.2v16" stroke="#8b6bc7" stroke-width="1.5"/></svg>',
+    test: '<svg viewBox="0 0 32 32" width="28" height="28"><rect x="7" y="5" width="18" height="22" rx="3" fill="#e8fbf6" stroke="#2aa89a" stroke-width="1.6"/><path d="M11 16l3 3 7-7" fill="none" stroke="#0f8f80" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    game: '<svg viewBox="0 0 32 32" width="28" height="28"><rect x="4" y="11" width="24" height="13" rx="6" fill="#ffe4ef" stroke="#d46a96" stroke-width="1.6"/><path d="M10 17.5h5M12.5 15v5" stroke="#b44d78" stroke-width="1.6" stroke-linecap="round"/><circle cx="21" cy="16.5" r="1.3" fill="#b44d78"/><circle cx="24" cy="19" r="1.3" fill="#b44d78"/></svg>',
+    pdf: '<svg viewBox="0 0 32 32" width="28" height="28"><path d="M9 4h10l6 6v18H9z" fill="#fff1f1" stroke="#d36b6b" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 4v6h6" fill="#ffd6d6" stroke="#d36b6b" stroke-width="1.4"/><path d="M12 20h10" stroke="#c25555" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    plan: '<svg viewBox="0 0 32 32" width="28" height="28"><rect x="5" y="7" width="22" height="20" rx="3" fill="#eef6ff" stroke="#5b8ec9" stroke-width="1.6"/><path d="M5 12h22M11 5v4M21 5v4" stroke="#5b8ec9" stroke-width="1.6" stroke-linecap="round"/><path d="M10 18h4v4h-4z" fill="#8eb6e6"/></svg>'
+  };
+
+  function renderDemoHub() {
+    const m = document.getElementById("freeModal");
+    if (!m) return;
+    const t = hubTx();
+    const g = demoGrade();
+    const lockedGrade = demoLocked();
+    const testUsed = readFlag(DEMO_TEST_KEY);
+    const gameUsed = readFlag(DEMO_GAME_KEY);
+    const pdfDone = pdfUsed();
+    const title = m.querySelector("#freeModalT");
+    const sub = m.querySelector("#freeModalS");
+    if (title) title.textContent = t.title;
+    if (sub) sub.textContent = t.sub;
+    const x = m.querySelector("#freeModalX");
+    if (x) x.setAttribute("aria-label", t.close);
+
+    let grades = '<div class="ls-dh-grades" role="tablist">';
+    for (let k = 1; k <= 4; k++) {
+      const otherLocked = lockedGrade && k !== g;
+      grades += '<button type="button" class="ls-dh-grade' + (k === g ? " is-on" : "") + (otherLocked ? " is-locked" : "") + '" data-dh-grade="' + k + '" aria-pressed="' + (k === g ? "true" : "false") + '">' +
+        esc(t.grade + " " + k) + (otherLocked ? " " + HUB_LOCK : "") + '</button>';
+    }
+    grades += '</div><p class="ls-dh-caption">' + esc(t.caption) + '</p>';
+
+    let pills = '<div class="ls-dh-subjects">';
+    ["Deutsch", "Mathe", "HSU", "Englisch"].forEach(function (s) {
+      const opt = (s === "Englisch" && g <= 2) ? '<em>' + esc(t.optional) + '</em>' : "";
+      pills += '<button type="button" class="ls-dh-subj' + (s === hubSubject ? " is-on" : "") + '" data-dh-subj="' + s + '">' +
+        '<img src="' + SUBJ_ICON[s] + '" alt="">' +
+        '<span>' + esc(t.subjects[s]) + '</span>' + opt +
+      '</button>';
+    });
+    pills += '</div>';
+
+    const body = m.querySelector("#freeModalB");
+    if (!body) return;
+    body.innerHTML =
+      '<div class="ls-dh">' +
+        grades + pills +
+        '<div class="ls-dh-list">' +
+          rowHtml("sheet", ICO.sheet, t.sheet, t.sheetSub, false) +
+          rowHtml("wissen", ICO.wissen, t.wissen, t.wissenSub, false) +
+          rowHtml("test", ICO.test, t.test, t.testSub, testUsed) +
+          rowHtml("game", ICO.game, t.game, t.gameSub, gameUsed) +
+          rowHtml("pdf", ICO.pdf, t.pdf, t.pdfSub, pdfDone) +
+          rowHtml("plan", ICO.plan, t.plan, t.planSub, false) +
+        '</div>' +
+        '<div class="ls-dh-plus">' +
+          '<strong>' + HUB_LOCK + ' ' + esc(t.plusTitle) + '</strong>' +
+          '<p>' + esc(t.plusText) + '</p>' +
+          '<button type="button" class="ls-dh-plus-cta" data-dh="plus">' + esc(t.plusCta) + '</button>' +
+        '</div>' +
+        '<button type="button" class="ls-dh-later" data-dh="later">' + esc(t.later) + '</button>' +
+      '</div>';
+
+    body.querySelectorAll("[data-dh-grade]").forEach(function (b) {
+      b.onclick = function () {
+        const k = Number(b.dataset.dhGrade);
+        if (demoLocked() && k !== demoGrade()) { limit("worksheets"); return; }
+        try {
+          localStorage.setItem(DEMO_GRADE_KEY, String(k));
+          localStorage.setItem(FREE_GRADE_KEY, String(k));
+          localStorage.setItem("ls_spiele_grade", String(k));
+        } catch (_) {}
+        renderDemoHub();
+      };
+    });
+    body.querySelectorAll("[data-dh-subj]").forEach(function (b) {
+      b.onclick = function () {
+        hubSubject = b.dataset.dhSubj;
+        renderDemoHub();
+      };
+    });
+    body.querySelectorAll("[data-dh]").forEach(function (b) {
+      b.onclick = function (e) {
+        if (b.dataset.dh === "solutions") { e.stopPropagation(); limit("pdf"); return; }
+        onHubAction(b.dataset.dh);
+      };
+      if (b.dataset.dh === "sheet") {
+        b.onkeydown = function (e) {
+          if (e.target === b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); b.click(); }
+        };
+      }
+    });
+    if (x) x.onclick = function (e) { e.preventDefault(); closeDemoHub(); };
+  }
+
+  function onHubAction(kind) {
+    const g = demoGrade();
+    const subj = hubSubject || "Deutsch";
+    if (kind === "later") { closeDemoHub(); return; }
+    if (kind === "plus") { gateThenPlus(); return; }
+    if (kind === "sheet") {
+      lockDemoGrade(g);
+      markSheet(subj);
+      saveDemoProgress("sheet", subj, g);
+      closeDemoHub();
+      launchFree("sheet", subj, g);
+      return;
+    }
+    if (kind === "wissen") {
+      lockDemoGrade(g);
+      saveDemoProgress("wissen", subj, g);
+      closeDemoHub();
+      openWissenDemo();
+      return;
+    }
+    if (kind === "test") {
+      if (englishDiscovery(subj, g)) {
+        lockDemoGrade(g);
+        saveDemoProgress("wissen", subj, g);
+        closeDemoHub();
+        openWissenDemo(true);
+        return;
+      }
+      if (readFlag(DEMO_TEST_KEY)) { limit("tests"); return; }
+      writeFlag(DEMO_TEST_KEY);
+      lockDemoGrade(g);
+      saveDemoProgress("test", subj, g);
+      closeDemoHub();
+      launchFree("test", subj, g);
+      return;
+    }
+    if (kind === "game") {
+      if (readFlag(DEMO_GAME_KEY)) { limit("games"); return; }
+      writeFlag(DEMO_GAME_KEY);
+      lockDemoGrade(g);
+      saveDemoProgress("game", subj, g);
+      closeDemoHub();
+      launchFree("game", subj, g);
+      return;
+    }
+    if (kind === "pdf") {
+      if (pdfUsed()) { limit("pdf"); return; }
+      lockDemoGrade(g);
+      saveDemoProgress("pdf", subj, g);
+      closeDemoHub();
+      const id = firstSheetId(subj, g);
+      if (id && typeof window.LS_DL_PDF === "function") {
+        try { window.LS_DL_PDF(id, { demo: true, watermark: "LernSchatz" }); return; } catch (_) {}
+      }
+      launchFree("sheet", subj, g);
+      return;
+    }
+    if (kind === "plan") {
+      lockDemoGrade(g);
+      writeFlag(DEMO_PLAN_KEY);
+      saveDemoProgress("planner", subj, g);
+      closeDemoHub();
+      if (window.LSProbenPlaner && typeof window.LSProbenPlaner.open === "function") window.LSProbenPlaner.open();
+      return;
+    }
+  }
+
+  function openDemoHub() {
+    let m = document.getElementById("freeModal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "freeModal";
+      m.className = "ls-sub-modal";
+      m.innerHTML = '<div class="ls-sub-card"><div class="ls-sub-h"><div class="ls-sub-tt"><strong id="freeModalT"></strong><span id="freeModalS"></span></div><button type="button" id="freeModalX">✕</button></div><div class="ls-sub-b" id="freeModalB"></div></div>';
+      document.body.appendChild(m);
+    }
+    demoGrade();
+    renderDemoHub();
+    m.classList.add("open");
+    document.documentElement.classList.add("sp-lock");
+    document.body.classList.add("sp-lock");
+    const body = m.querySelector("#freeModalB");
+    if (body) body.scrollTop = 0;
+  }
+
+  function installDemoHub() {
+    if (window.__lsDemoHubInstalled) return;
+    window.__lsDemoHubInstalled = true;
+    if (typeof window.LS_LAUNCH_FREE === "function" && !window.__lsDemoLaunchOrig) {
+      window.__lsDemoLaunchOrig = window.LS_LAUNCH_FREE;
+    }
+    window.LS_OPEN_FREE_MODAL = openDemoHub;
+    window.LSDemoHub = {
+      open: openDemoHub,
+      state: function () {
+        return {
+          grade: demoGrade(),
+          locked: demoLocked(),
+          demoTestUsed: readFlag(DEMO_TEST_KEY),
+          demoGameUsed: readFlag(DEMO_GAME_KEY),
+          demoPdfUsed: pdfUsed(),
+          demoPlannerUsed: readFlag(DEMO_PLAN_KEY)
+        };
+      }
+    };
+    document.addEventListener("click", function (e) {
+      const tile = e.target && e.target.closest ? e.target.closest('[data-htile="free"]') : null;
+      if (!tile) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      openDemoHub();
+    }, true);
+
+    document.addEventListener("click", function (e) {
+      if (!e.target || !e.target.closest) return;
+      const testBtn = e.target.closest("#gTests .card, [data-tid]");
+      if (testBtn && readFlag(DEMO_TEST_KEY)) {
+        const card = testBtn.closest(".card") || testBtn;
+        const pill = card.querySelector && card.querySelector(".pill");
+        const gm = pill && pillGradeMatch(pill);
+        const g = Number((card.dataset && card.dataset.grade) || (gm && gm[1]) || demoGrade());
+        if (!allowed(g)) {
+          // allow the first demo test only while it is the launch itself; after used, lock further tests
+          if (card.classList && card.classList.contains("ls-demo-active-test")) return;
+        }
+      }
+    }, true);
+  }
+
+  const DEMO_HUB_CSS = [
+    "#freeModal .ls-sub-card{max-height:calc(100dvh - 16px);display:flex;flex-direction:column;overflow:hidden}",
+    "#freeModal .ls-sub-b{overflow-y:auto;overflow-x:hidden}",
+    "#freeModal .ls-dh{display:flex;flex-direction:column;gap:8px;padding:2px 2px 6px}",
+    "#freeModal .ls-dh-grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}",
+    "#freeModal .ls-dh-grade{min-height:36px;border:none;border-radius:12px;font:inherit;font-size:.82rem;font-weight:900;color:#6b4a22;background:#fff7ea;box-shadow:0 2px 0 #efd3ad;cursor:pointer}",
+    "#freeModal .ls-dh-grade.is-on{color:#fff;background:linear-gradient(180deg,#2dd4bf,#0f8f80);box-shadow:0 2px 0 #0b5f56}",
+    "#freeModal .ls-dh-grade.is-locked{opacity:.78}",
+    "#freeModal .ls-dh-caption{margin:0;text-align:center;font-size:.68rem;font-weight:800;color:#8a6230}",
+    "#freeModal .ls-dh-subjects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}",
+    "#freeModal .ls-dh-subj{min-width:0;border:none;border-radius:14px;padding:6px 3px 5px;background:#fff;box-shadow:inset 0 0 0 1.5px #f0dcc4;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit}",
+    "#freeModal .ls-dh-subj.is-on{box-shadow:inset 0 0 0 2px #14b8a6;background:#f0fffb}",
+    "#freeModal .ls-dh-subj img{width:34px;height:34px;object-fit:contain}",
+    "#freeModal .ls-dh-subj span{font-size:.72rem;font-weight:900;color:#4a3424;line-height:1.1}",
+    "#freeModal .ls-dh-subj em{font-style:normal;font-size:.52rem;line-height:1.15;font-weight:800;color:#0f6b60;text-align:center}",
+    "#freeModal .ls-dh-list{display:flex;flex-direction:column;gap:6px}",
+    "#freeModal .ls-dh-row{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:6px 8px;border:none;border-radius:14px;background:linear-gradient(180deg,#fff,#fff6ea);box-shadow:0 2px 0 #efd7b8;cursor:pointer;text-align:start;font:inherit}",
+    "#freeModal .ls-dh-row.is-locked{background:#f1ece6;box-shadow:0 1px 0 #e5dcd2;opacity:.72}",
+    "#freeModal .ls-dh-lock{display:inline-block;width:13px;height:13px;flex:0 0 13px;vertical-align:-2px;color:#9a6a3a}",
+    "#freeModal .ls-dh-heading{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}",
+    "#freeModal .ls-dh-used{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;padding:3px 7px;border-radius:999px;background:#e8e0d6;color:#76512e;font-size:.64rem;font-weight:800;white-space:nowrap}",
+    "#freeModal [data-dh='pdf'] small{white-space:nowrap}",
+    "#freeModal .ls-dh-ico{flex:0 0 32px;display:flex;align-items:center;justify-content:center}",
+    "#freeModal .ls-dh-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}",
+    "#freeModal .ls-dh-txt strong{font-size:.86rem;font-weight:900;color:#4a2f18}",
+    "#freeModal .ls-dh-txt small{font-size:.66rem;line-height:1.25;font-weight:700;color:#8a6844}",
+    "#freeModal .ls-dh-go{flex:0 0 auto;font-size:1.05rem;font-weight:900;color:#0f766e}",
+    "#freeModal .ls-dh-sol{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;margin:0;padding:2px 6px;border:0;border-radius:999px;background:#f4e9d9;font:inherit;font-size:.61rem;line-height:1.3;font-weight:800;color:#8a6037;cursor:pointer;white-space:nowrap}",
+    "#lsDhEnglishNote{margin:8px 0;padding:9px 12px;border-radius:12px;background:#effaf6;box-shadow:inset 0 0 0 1px #bce5d8;color:#176b5e;font-size:.8rem;font-weight:800;line-height:1.35}",
+    "#freeModal .ls-dh-plus{padding:8px 10px;border-radius:14px;background:#f7f3ff;box-shadow:inset 0 0 0 1.5px #e2d4f7}",
+    "#freeModal .ls-dh-plus strong{display:block;font-size:.76rem;color:#5b3a86}",
+    "#freeModal .ls-dh-plus p{margin:3px 0 6px;font-size:.66rem;line-height:1.3;font-weight:700;color:#6d5a86}",
+    "#freeModal .ls-dh-plus-cta{width:100%;min-height:36px;border:1.5px solid #d7c4f2;border-radius:12px;background:#fff;color:#5b3a86;font:inherit;font-size:.78rem;font-weight:900;cursor:pointer}",
+    "#freeModal .ls-dh-later{align-self:center;border:none;background:transparent;color:#8a6844;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer;padding:4px 10px}",
+    "#freeModal.open ~ #lsDemoLimitModal, body:has(#freeModal.open) #lsDemoLimitModal{align-items:flex-end;padding-bottom:10px;background:rgba(58,38,30,.12);backdrop-filter:none;-webkit-backdrop-filter:none}",
+    "#freeModal.open ~ #lsDemoLimitModal .ls-dlm-card, body:has(#freeModal.open) #lsDemoLimitModal .ls-dlm-card{margin-bottom:4px;padding:12px 18px}",
+    "body:has(#freeModal.open) #lsDemoLimitModal .ls-dlm-ico{width:36px;height:36px}"
+  ].join("");
+
+  function injectDemoHubCss() {
+    if (document.getElementById("lsDemoHubCss")) return;
+    const st = document.createElement("style");
+    st.id = "lsDemoHubCss";
+    st.textContent = DEMO_HUB_CSS;
+    document.head.appendChild(st);
+  }
+
+  function bootDemoHub() {
+    injectDemoHubCss();
+    installDemoHub();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootDemoHub);
+  else bootDemoHub();
+  window.addEventListener("load", bootDemoHub);
+
 })();

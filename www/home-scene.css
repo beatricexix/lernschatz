@@ -44,13 +44,13 @@ body.ls-scene-home #legalFooter{
   order:-1;
   margin:0 !important;
   text-align:start !important;
-  font-size:.95rem !important;
+  font-size:.76rem !important;
   font-weight:800;
   color:#0f172a !important;
   line-height:1.2;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
+  white-space:nowrap !important;
+  overflow:visible !important;
+  text-overflow:clip !important;
 }
 body.ls-scene-home #legalFooter a{
   color:#0f172a !important;
@@ -404,3 +404,7 @@ html body.home-scene-active #lsHomeScroll{
   -webkit-overflow-scrolling:auto !important;
   box-sizing:border-box !important;
 }
+
+
+body.ls-scene-home header .hdr{column-gap:6px !important;}
+body.ls-scene-home header .ls-lang-bar{padding:3px 6px !important;}

@@ -67,7 +67,7 @@
     ".wz-b-band{background:#ede9fe;color:#5b21b6}",
     ".wz-b-cat{background:#f1f5f9;color:#334155}",
     ".wz-b-lvl{background:#ffedd5;color:#9a3412}",
-    ".wz-b-opt{background:#dcfce7;color:#166534}",
+    ".wz-b-opt{background:#dcfce7;color:#166534}",".wz-b-demo{background:#dcfce7;color:#166534}",".wz-b-lock{background:#fef3c7;color:#92400e}",".wz-card.wz-locked{opacity:.92}",".wz-card.wz-locked>summary{cursor:pointer}",
     ".wz-b-lb{background:#ccfbf1;color:#115e59}",
     ".wz-k .wz-body{padding:6px 14px 14px}",
     ".wz-rule{margin:6px 0 10px;color:#1e293b}",
@@ -1400,6 +1400,7 @@ C({ subject: "HSU", grade: 4, category: LB[1], title: "Demokratie & Gemeinde",
     if (c.visual_html) h += '<div class="wz-visual">' + c.visual_html + "</div>";
     if (c.speak) h += '<button type="button" class="wz-speak" data-wz-speak="' + escAttr(c.speak) + '">' + escHtml(u.listen) + "</button>";
     h += '<div class="wz-merke">💡 ' + c.mascot_tip + "</div>";
+      h += ((window.LSParentExplain && window.LSParentExplain.buttonHtml) ? '<div style="margin:6px 0 2px">' + window.LSParentExplain.buttonHtml(c.title || c.category || "", subj, grade) + '</div>' : '')
     h += '<div class="wz-so"><b>👣 So geht\'s:</b>' + c.example + "</div>";
     if (c.extra_info) h += '<div class="wz-extra"><b>ℹ️ Gut zu wissen:</b> ' + c.extra_info + "</div>";
     h += '<div class="wz-check"><b>❓ Kurz testen?</b><p class="wz-q">' + c.mini_check_question + "</p>";
@@ -1421,8 +1422,29 @@ C({ subject: "HSU", grade: 4, category: LB[1], title: "Demokratie & Gemeinde",
       var msg = (EMPTY[lang()] || EMPTY.de).replace("{s}", subjLabel(subj));
       h += '<div class="wz-empty"><p>' + escHtml(msg) + "</p></div>";
     }
-    list.forEach(function (c, i) { h += renderCard(c, i, u); });
-    h += '<p class="wz-note">Wissen ist für alle kostenlos. Die Karten folgen dem LehrplanPLUS Bayern (Grundschule, Klasse 1–4, Zyklen 1/2 und 3/4).</p>';
+    var unlockedGrade = false;
+    try {
+      var st = window.LernSchatzBillingUI && typeof window.LernSchatzBillingUI.getStatus === "function" ? window.LernSchatzBillingUI.getStatus() : null;
+      if (st) {
+        var subs = Array.isArray(st.activeSubs) ? st.activeSubs.map(Number) : [];
+        var owned = Array.isArray(st.ownedGrades) ? st.ownedGrades.map(Number) : [];
+        unlockedGrade = subs.indexOf(Number(grade)) !== -1 || owned.indexOf(Number(grade)) !== -1;
+      }
+    } catch (_) {}
+    var FREE_WISSEN_CARDS = 3;
+    list.forEach(function (c, i) {
+      var cardHtml = renderCard(c, i, u);
+      if (!unlockedGrade) {
+        if (i < FREE_WISSEN_CARDS) {
+          cardHtml = cardHtml.replace('<div class="wz-badges">', '<div class="wz-badges"><span class="wz-badge wz-b-demo">Gratis-Demo</span>');
+        } else {
+          cardHtml = cardHtml.replace('<details class="wz-card"', '<details class="wz-card wz-locked" data-wz-locked="1" data-wz-grade="' + grade + '"')
+            .replace('<div class="wz-badges">', '<div class="wz-badges"><span class="wz-badge wz-b-lock">LernSchatz Plus</span>');
+        }
+      }
+      h += cardHtml;
+    });
+    h += '<p class="wz-note">Im Gratis-Bereich sind ' + FREE_WISSEN_CARDS + ' Demo-Karten je Fach und Klasse dauerhaft kostenlos. Alle weiteren Karten folgen dem LehrplanPLUS Bayern (Klasse 1–4) mit LernSchatz Plus.</p>';
     root.innerHTML = h + '<div id="wzPractice"></div>';
     /* localize plural buttons */
     if (u.plural !== UI.de.plural) {
@@ -1557,7 +1579,20 @@ C({ subject: "HSU", grade: 4, category: LB[1], title: "Demokratie & Gemeinde",
     document.head.appendChild(st);
     render();
     label();
+    window.addEventListener("lernschatz:authchange", function () {
+      var p = document.getElementById("p-wissen");
+      if (p && p.style.display !== "none") render();
+    });
     document.addEventListener("click", function (e) {
+      var lockedCard = e.target.closest && e.target.closest("details.wz-card.wz-locked");
+      if (lockedCard) {
+        e.preventDefault();
+        e.stopPropagation();
+        var lg = Number(lockedCard.getAttribute("data-wz-grade") || grade || 1);
+        if (typeof window.LS_OPEN_DEMO_LIMIT_MODAL === "function") window.LS_OPEN_DEMO_LIMIT_MODAL("wissen", lg);
+        else if (typeof window.LS_OPEN_SUB_MODAL === "function") window.LS_OPEN_SUB_MODAL(lg);
+        return;
+      }
       var b = e.target.closest && e.target.closest("[data-t]");
       if (b) { try { if (window.LernSchatzTTS && window.LernSchatzTTS.stop) window.LernSchatzTTS.stop(); } catch (_) {} show(b.dataset.t === "wissen"); }
       var opt = e.target.closest && e.target.closest("[data-wz-opt]");

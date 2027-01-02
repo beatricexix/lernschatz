@@ -1,0 +1,57 @@
+/* LernSchatz – Proben-Planer (MON-24, standalone) */
+.lspp-entry{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;margin:12px 0;padding:14px 16px;border:2px solid #f1d9b8;border-radius:22px;background:linear-gradient(135deg,#fff7ea,#ffeede);box-shadow:0 6px 16px rgba(180,120,60,.14);cursor:pointer;text-align:left;font:inherit;color:#4a3422}
+.lspp-entry:active{transform:scale(.985)}
+.lspp-entry-ico{flex:0 0 auto;width:52px;height:52px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;background:#fff;box-shadow:inset 0 -3px 0 #f3dfc4}
+.lspp-entry-txt{flex:1 1 auto;min-width:0}
+.lspp-entry-title{display:block;font-weight:800;font-size:1.05rem;line-height:1.25}
+.lspp-entry-sub{display:block;font-size:.86rem;color:#7a5a3c;margin-top:2px;line-height:1.3}
+.lspp-entry-arrow{flex:0 0 auto;font-size:22px;color:#c98a4b}
+
+.lspp-overlay{position:fixed;inset:0;z-index:9000;display:none;align-items:flex-end;justify-content:center;background:rgba(60,40,20,.45);padding:env(safe-area-inset-top) 0 0}
+.lspp-overlay.open{display:flex}
+.lspp-sheet{width:100%;max-width:560px;max-height:92vh;max-height:92dvh;box-sizing:border-box;display:flex;flex-direction:column;background:#fffaf3;border-radius:26px 26px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);color:#3f2c1c;font-family:inherit}
+@media (min-width:640px){.lspp-overlay{align-items:center;padding:24px}.lspp-sheet{border-radius:26px;max-height:88vh}}
+.lspp-head{display:flex;align-items:center;gap:10px;padding:16px 18px 10px}
+.lspp-head h2{flex:1;margin:0;font-size:1.2rem;line-height:1.25}
+.lspp-close{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:none;background:#f3e4d0;color:#5a3d24;font-size:20px;cursor:pointer}
+.lspp-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px calc(20px + env(safe-area-inset-bottom))}
+.lspp-note{font-size:.85rem;color:#7a5a3c;margin:0 0 12px;line-height:1.4}
+.lspp-label{display:block;font-weight:700;font-size:.92rem;margin:12px 0 6px}
+.lspp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.lspp-chip{min-width:48px;min-height:44px;padding:8px 14px;border-radius:16px;border:2px solid #ecd6b8;background:#fff;color:#4a3422;font:inherit;font-weight:700;cursor:pointer}
+.lspp-chip.on{border-color:#e39a4c;background:#ffe6c7;box-shadow:0 3px 0 #e0a866}
+.lspp-select,.lspp-input{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border-radius:14px;border:2px solid #ecd6b8;background:#fff;font:inherit;color:#3f2c1c}
+.lspp-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lspp-row .lspp-input{flex:1 1 140px;width:auto}
+.lspp-check{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:.95rem;line-height:1.35}
+.lspp-check input{width:22px;height:22px;flex:0 0 auto}
+.lspp-primary{display:block;width:100%;box-sizing:border-box;margin-top:18px;min-height:52px;padding:12px 16px;border:none;border-radius:18px;background:linear-gradient(135deg,#f2a65a,#e8893a);color:#fff;font:inherit;font-weight:800;font-size:1.05rem;box-shadow:0 4px 0 #c26f28;cursor:pointer}
+.lspp-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:8px 14px;border-radius:14px;border:2px solid #e3c9a6;background:#fff;color:#5a3d24;font:inherit;font-weight:700;cursor:pointer}
+.lspp-link{background:none;border:none;color:#9a6a3a;text-decoration:underline;font:inherit;font-size:.88rem;cursor:pointer;padding:8px 0}
+
+.lspp-plan-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.lspp-tag{padding:4px 10px;border-radius:999px;background:#f6e7d2;font-size:.82rem;font-weight:700;color:#6a4728}
+.lspp-days{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.lspp-day{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:18px;background:#fff;border:2px solid #f0dfc8}
+.lspp-day.done{border-color:#b9dcae;background:#f4fbef}
+.lspp-day.locked{opacity:.92;background:#fbf6ef}
+.lspp-daynum{flex:0 0 auto;width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;background:#ffe6c7;color:#8a4f1c}
+.lspp-day.done .lspp-daynum{background:#cdecc2;color:#2f6b25}
+.lspp-daymain{flex:1 1 auto;min-width:0}
+.lspp-daytitle{font-weight:800;line-height:1.3}
+.lspp-daydesc{font-size:.86rem;color:#7a5a3c;margin-top:2px;line-height:1.35}
+.lspp-dayacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.lspp-badge{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:800;vertical-align:middle}
+.lspp-badge.free{background:#dff3d6;color:#2f6b25}
+.lspp-badge.plus{background:#ece2fb;color:#5b3a9a}
+.lspp-plans{margin-top:16px}
+.lspp-planitem{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;text-align:left;margin-top:6px;padding:10px 12px;border-radius:14px;border:2px solid #f0dfc8;background:#fff;font:inherit;color:#3f2c1c;cursor:pointer}
+.lspp-planitem.on{border-color:#e39a4c}
+
+.lspp-fallback{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(60,40,20,.45)}
+.lspp-fallback-box{width:100%;max-width:380px;box-sizing:border-box;background:#fffaf3;border-radius:24px;padding:22px 20px;color:#3f2c1c;box-shadow:0 10px 30px rgba(0,0,0,.2);max-height:88vh;overflow-y:auto}
+.lspp-fallback-box h3{margin:0 0 8px;font-size:1.12rem;line-height:1.3}
+.lspp-fallback-box p{margin:0 0 14px;line-height:1.45}
+.lspp-fallback-actions{display:flex;flex-direction:column;gap:8px}
+.lspp-gate-q{font-weight:800;font-size:1.1rem;margin:6px 0 10px}
+.lspp-err{color:#b23b2a;font-size:.86rem;min-height:1.2em;margin-top:6px}

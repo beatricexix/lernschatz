@@ -488,15 +488,68 @@
     setEntitlementsFromPlay: (activeSubs, ownedGrades, activeSubSkus) => {
       // Not arrays = Play query failed: keep the last known entitlements.
       if (!Array.isArray(activeSubs) || !Array.isArray(ownedGrades)) return;
+      const prevSkus = Array.isArray(playSubSkus) ? playSubSkus.slice() : [];
       playSubs = normalizeSubs(activeSubs);
       playSubSkus = Array.isArray(activeSubSkus) ? normalizeSubSkus(activeSubSkus) : playSubSkus;
       playOwned = Array.isArray(ownedGrades) ? ownedGrades.map(Number) : [];
+      if (playSubSkus.length > 0 && window.LernSchatzAnalytics) {
+        const newlyAdded = playSubSkus.filter(s => !prevSkus.includes(s));
+        if (newlyAdded.length > 0 && sessionStorage.getItem("ls_pending_intro_click") === "1") {
+          try { sessionStorage.removeItem("ls_pending_intro_click"); } catch (_) {}
+          window.LernSchatzAnalytics.track("intro_purchase_success", { sku: newlyAdded[0] });
+        }
+      }
       applyReviewGrant(); // keep a valid review grant across Play refreshes
       saveState();
       renderBillingUI();
       applyPlayPrices();
     }
   };
+
+  // Privacy-safe, Families/DSGVO-compliant aggregate analytics (zero child PII)
+  (function initAnalytics() {
+    const KEY = "ls_analytics_v1";
+    const ALLOWED_KEYS = ["section", "kids_count", "grades", "sku", "target"];
+    function load() {
+      try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) { return {}; }
+    }
+    function save(obj) {
+      try { localStorage.setItem(KEY, JSON.stringify(obj)); } catch (_) {}
+    }
+    function sanitize(params) {
+      const clean = {};
+      if (!params || typeof params !== "object") return clean;
+      for (const k of ALLOWED_KEYS) {
+        if (Object.prototype.hasOwnProperty.call(params, k) && params[k] != null) {
+          const v = params[k];
+          if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") {
+            clean[k] = String(v).slice(0, 64);
+          }
+        }
+      }
+      return clean;
+    }
+    window.LernSchatzAnalytics = {
+      track: function (eventName, params) {
+        if (!eventName || typeof eventName !== "string") return;
+        const clean = sanitize(params);
+        if (eventName === "intro_subscribe_click") {
+          try { sessionStorage.setItem("ls_pending_intro_click", "1"); } catch (_) {}
+        }
+        const data = load();
+        if (!data.counts) data.counts = {};
+        const key = clean.section ? (eventName + ":" + clean.section) : eventName;
+        data.counts[eventName] = (data.counts[eventName] || 0) + 1;
+        if (key !== eventName) data.counts[key] = (data.counts[key] || 0) + 1;
+        data.last = { event: eventName, params: clean, at: new Date().toISOString() };
+        save(data);
+        try { console.info("[LernSchatzAnalytics]", eventName, clean); } catch (_) {}
+        try { if (typeof window.gtag === "function") window.gtag("event", eventName, clean); } catch (_) {}
+      },
+      getSummary: function () { return load(); },
+      reset: function () { try { localStorage.removeItem(KEY); } catch (_) {} }
+    };
+  })();
 
   window.renderShop = renderBillingUI;
   document.addEventListener("DOMContentLoaded", () => { renderBillingUI(); applyPlayPrices(); });
