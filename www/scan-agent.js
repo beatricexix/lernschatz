@@ -475,6 +475,22 @@
     }
   };
 
+  var AUTO_I18N = {
+    de: { autoTitle: 'Automatische KI-Analyse', langField: 'Sprache', topicField: 'Thema', subjField: 'Fach', gradeField: 'Klasse', aiNote: 'Fach, Klasse, Thema und Sprache wurden offline automatisch erkannt.', lang_de: 'Deutsch', lang_en: 'Englisch', lang_ro: 'Rumänisch', lang_fr: 'Französisch', lang_tr: 'Türkisch', lang_pl: 'Polnisch', lang_ru: 'Russisch', lang_ar: 'Arabisch', lang_it: 'Italienisch', lang_es: 'Spanisch', lang_uk: 'Ukrainisch', lang_fa: 'Persisch', lang_sr: 'Serbisch', lang_und: 'Nicht eindeutig', sumMath: 'Dieses Blatt übt {topic} für Klasse {g}.', sumGerman: 'Dieses Blatt übt {topic} für Klasse {g}.', sumEnglish: 'Dieses Blatt übt {topic} für Klasse {g}.', sumHsu: 'Dieses Blatt behandelt {topic} für Klasse {g}.' },
+    en: { autoTitle: 'Automatic AI analysis', langField: 'Language', topicField: 'Topic', subjField: 'Subject', gradeField: 'Grade', aiNote: 'Subject, grade, topic and language were detected automatically, offline.', lang_de: 'German', lang_en: 'English', lang_ro: 'Romanian', lang_fr: 'French', lang_tr: 'Turkish', lang_pl: 'Polish', lang_ru: 'Russian', lang_ar: 'Arabic', lang_it: 'Italian', lang_es: 'Spanish', lang_uk: 'Ukrainian', lang_fa: 'Persian', lang_sr: 'Serbian', lang_und: 'Unclear', sumMath: 'This sheet practises {topic} for grade {g}.', sumGerman: 'This sheet practises {topic} for grade {g}.', sumEnglish: 'This sheet practises {topic} for grade {g}.', sumHsu: 'This sheet covers {topic} for grade {g}.' },
+    ro: { autoTitle: 'Analiză AI automată', langField: 'Limbă', topicField: 'Temă', subjField: 'Materie', gradeField: 'Clasa', aiNote: 'Materia, clasa, tema și limba au fost detectate automat, offline.', lang_de: 'Germană', lang_en: 'Engleză', lang_ro: 'Română', lang_fr: 'Franceză', lang_tr: 'Turcă', lang_pl: 'Poloneză', lang_ru: 'Rusă', lang_ar: 'Arabă', lang_it: 'Italiană', lang_es: 'Spaniolă', lang_uk: 'Ucraineană', lang_fa: 'Persană', lang_sr: 'Sârbă', lang_und: 'Nedeterminată', sumMath: 'Fișa exersează {topic} pentru clasa {g}.', sumGerman: 'Fișa exersează {topic} pentru clasa {g}.', sumEnglish: 'Fișa exersează {topic} pentru clasa {g}.', sumHsu: 'Fișa tratează {topic} pentru clasa {g}.' },
+    fr: { autoTitle: 'Analyse IA automatique', langField: 'Langue', topicField: 'Thème', subjField: 'Matière', gradeField: 'Classe', aiNote: 'Matière, classe, thème et langue détectés automatiquement, hors ligne.', lang_de: 'Allemand', lang_en: 'Anglais', lang_ro: 'Roumain', lang_fr: 'Français', lang_und: 'Indéterminée', sumMath: 'Cette fiche travaille {topic} en classe {g}.', sumGerman: 'Cette fiche travaille {topic} en classe {g}.', sumEnglish: 'Cette fiche travaille {topic} en classe {g}.', sumHsu: 'Cette fiche porte sur {topic} en classe {g}.' },
+    tr: { autoTitle: 'Otomatik yapay zekâ analizi', langField: 'Dil', topicField: 'Konu', subjField: 'Ders', gradeField: 'Sınıf', aiNote: 'Ders, sınıf, konu ve dil çevrimdışı olarak otomatik algılandı.', lang_de: 'Almanca', lang_en: 'İngilizce', lang_tr: 'Türkçe', lang_und: 'Belirsiz', sumMath: 'Bu kağıt {g}. sınıf için {topic} çalıştırıyor.', sumGerman: 'Bu kağıt {g}. sınıf için {topic} çalıştırıyor.', sumEnglish: 'Bu kağıt {g}. sınıf için {topic} çalıştırıyor.', sumHsu: 'Bu kağıt {g}. sınıf için {topic} konusunu işliyor.' },
+    pl: { autoTitle: 'Automatyczna analiza AI', langField: 'Język', topicField: 'Temat', subjField: 'Przedmiot', gradeField: 'Klasa', aiNote: 'Przedmiot, klasa, temat i język zostały wykryte automatycznie, offline.', lang_de: 'Niemiecki', lang_en: 'Angielski', lang_pl: 'Polski', lang_und: 'Nieokreślony', sumMath: 'Ta karta ćwiczy {topic} dla klasy {g}.', sumGerman: 'Ta karta ćwiczy {topic} dla klasy {g}.', sumEnglish: 'Ta karta ćwiczy {topic} dla klasy {g}.', sumHsu: 'Ta karta omawia {topic} dla klasy {g}.' },
+    ru: { autoTitle: 'Автоматический ИИ-анализ', langField: 'Язык', topicField: 'Тема', subjField: 'Предмет', gradeField: 'Класс', aiNote: 'Предмет, класс, тема и язык определены автоматически, офлайн.', lang_de: 'Немецкий', lang_en: 'Английский', lang_ru: 'Русский', lang_und: 'Не определён', sumMath: 'Этот лист тренирует {topic} для {g} класса.', sumGerman: 'Этот лист тренирует {topic} для {g} класса.', sumEnglish: 'Этот лист тренирует {topic} для {g} класса.', sumHsu: 'Этот лист посвящён теме {topic} для {g} класса.' },
+    ar: { autoTitle: 'تحليل ذكاء اصطناعي تلقائي', langField: 'اللغة', topicField: 'الموضوع', subjField: 'المادة', gradeField: 'الصف', aiNote: 'تم اكتشاف المادة والصف والموضوع واللغة تلقائياً بدون إنترنت.', lang_de: 'الألمانية', lang_en: 'الإنجليزية', lang_ar: 'العربية', lang_und: 'غير محددة', sumMath: 'تتدرب هذه الورقة على {topic} للصف {g}.', sumGerman: 'تتدرب هذه الورقة على {topic} للصف {g}.', sumEnglish: 'تتدرب هذه الورقة على {topic} للصف {g}.', sumHsu: 'تتناول هذه الورقة {topic} للصف {g}.' },
+    it: { autoTitle: 'Analisi IA automatica', langField: 'Lingua', topicField: 'Argomento', subjField: 'Materia', gradeField: 'Classe', aiNote: 'Materia, classe, argomento e lingua rilevati automaticamente, offline.', lang_de: 'Tedesco', lang_en: 'Inglese', lang_it: 'Italiano', lang_und: 'Non chiara', sumMath: 'Questo foglio esercita {topic} per la classe {g}.', sumGerman: 'Questo foglio esercita {topic} per la classe {g}.', sumEnglish: 'Questo foglio esercita {topic} per la classe {g}.', sumHsu: 'Questo foglio tratta {topic} per la classe {g}.' },
+    es: { autoTitle: 'Análisis IA automático', langField: 'Idioma', topicField: 'Tema', subjField: 'Materia', gradeField: 'Curso', aiNote: 'Materia, curso, tema e idioma detectados automáticamente, sin conexión.', lang_de: 'Alemán', lang_en: 'Inglés', lang_es: 'Español', lang_und: 'No determinado', sumMath: 'Esta ficha practica {topic} para el curso {g}.', sumGerman: 'Esta ficha practica {topic} para el curso {g}.', sumEnglish: 'Esta ficha practica {topic} para el curso {g}.', sumHsu: 'Esta ficha trata {topic} para el curso {g}.' },
+    uk: { autoTitle: 'Автоматичний ШІ-аналіз', langField: 'Мова', topicField: 'Тема', subjField: 'Предмет', gradeField: 'Клас', aiNote: 'Предмет, клас, тему й мову визначено автоматично, офлайн.', lang_de: 'Німецька', lang_en: 'Англійська', lang_uk: 'Українська', lang_und: 'Не визначено', sumMath: 'Цей аркуш тренує {topic} для {g} класу.', sumGerman: 'Цей аркуш тренує {topic} для {g} класу.', sumEnglish: 'Цей аркуш тренує {topic} для {g} класу.', sumHsu: 'Цей аркуш присвячено темі {topic} для {g} класу.' },
+    fa: { autoTitle: 'تحلیل خودکار هوش مصنوعی', langField: 'زبان', topicField: 'موضوع', subjField: 'درس', gradeField: 'پایه', aiNote: 'درس، پایه، موضوع و زبان به‌صورت خودکار و آفلاین تشخیص داده شد.', lang_de: 'آلمانی', lang_en: 'انگلیسی', lang_fa: 'فارسی', lang_und: 'نامشخص', sumMath: 'این برگه {topic} را برای پایه {g} تمرین می‌کند.', sumGerman: 'این برگه {topic} را برای پایه {g} تمرین می‌کند.', sumEnglish: 'این برگه {topic} را برای پایه {g} تمرین می‌کند.', sumHsu: 'این برگه درباره {topic} برای پایه {g} است.' },
+    sr: { autoTitle: 'Automatska AI analiza', langField: 'Jezik', topicField: 'Tema', subjField: 'Predmet', gradeField: 'Razred', aiNote: 'Predmet, razred, tema i jezik prepoznati su automatski, oflajn.', lang_de: 'Nemački', lang_en: 'Engleski', lang_sr: 'Srpski', lang_und: 'Neodređen', sumMath: 'Ovaj list vežba {topic} za {g}. razred.', sumGerman: 'Ovaj list vežba {topic} za {g}. razred.', sumEnglish: 'Ovaj list vežba {topic} za {g}. razred.', sumHsu: 'Ovaj list obrađuje {topic} za {g}. razred.' }
+  };
+
   function getLang() {
     if (window.LSUI && typeof window.LSUI.lang === "function") return window.LSUI.lang();
     var sel = document.getElementById("lang");
@@ -484,7 +500,8 @@
   function t(key, vars) {
     var l = getLang();
     var dict = I18N[l] || I18N.de;
-    var s = dict[key] || I18N.en[key] || I18N.de[key] || key;
+    var auto = AUTO_I18N[l] || AUTO_I18N.en;
+    var s = dict[key] || auto[key] || AUTO_I18N.en[key] || I18N.en[key] || I18N.de[key] || key;
     if (vars) {
       Object.keys(vars).forEach(function (k) { s = s.replace("{" + k + "}", String(vars[k])); });
     }
@@ -721,68 +738,128 @@
     return pairs;
   }
 
+  function detectLangLocal(text) {
+    var lower = String(text || "").toLowerCase();
+    var en = (lower.match(/\b(?:the|and|is|are|what|this|that|with|from|have|your|my|english|vocabulary|translate|dog|cat|school|hello)\b/g) || []).length;
+    var de = (lower.match(/\b(?:der|die|das|und|ist|ein|eine|nicht|mit|für|klasse|schreibe|setze|deutsch)\b/g) || []).length;
+    if (/[äöüß]/.test(lower)) de += 3;
+    var ro = (lower.match(/\b(?:și|şi|este|clasa|pentru|scrie)\b/g) || []).length;
+    if (ro >= 2 && ro > de && ro > en) return "ro";
+    if (en >= 2 && en > de) return "en";
+    if (de >= 1) return "de";
+    if (en >= 1) return "en";
+    return "und";
+  }
+
+  function countHits(text, re) {
+    var m = String(text || "").match(re);
+    return m ? m.length : 0;
+  }
+
+  function inferGrade(text, subject, mathD, sentences) {
+    var gm = text.match(/(?:klasse|kl\.|grade|clasa|clasă)\s*([1-4])\b|\b([1-4])\.\s*(?:klasse|clasă)|\bgrade\s*([1-4])\b/i);
+    if (gm) return Number(gm[1] || gm[2] || gm[3]);
+    if (subject === "math") return mathD.estGrade || 2;
+    var lens = (sentences || []).map(function (s) { return s.split(/\s+/).length; });
+    var avg = lens.length ? lens.reduce(function (a, b) { return a + b; }, 0) / lens.length : String(text || "").split(/\s+/).length;
+    var longWords = countHits(text, /[A-Za-zÄÖÜäöüß]{9,}/g);
+    if (/\b(?:präteritum|perfekt|satzglieder|passiv|konjunktiv)\b/i.test(text)) return 4;
+    if (avg >= 14 || longWords >= 6) return 4;
+    if (avg >= 10 || longWords >= 3) return 3;
+    if (avg >= 6 || longWords >= 1) return 2;
+    return 1;
+  }
+
   function analyzeText(rawText, overrides) {
     var text = String(rawText || "").trim();
+    var meta = overrides && typeof overrides === "object" ? overrides : {};
     var lower = text.toLowerCase();
     var scores = { math: 0, german: 0, english: 0, hsu: 0 };
+    var detectedLang = String(meta.detectedLang || "").toLowerCase().split("-")[0];
+    if (!detectedLang || detectedLang === "und") detectedLang = detectLangLocal(text);
 
     var mathD = parseMathDetails(text);
-    scores.math += mathD.eqs.length * 4 + (mathD.ops.word ? 3 : 0) + (mathD.ops.fraction ? 4 : 0) + (mathD.ops.compare ? 2 : 0);
-    if (/\b(?:mathe|mathematik|rechnen|einmaleins|addiere|subtrahiere|multipliziere|dividiere|ergebnis|zahlenraum|sachaufgabe|plus|minus|geteilt)\b/i.test(text)) scores.math += 6;
+    scores.math += mathD.eqs.length * 4 + (mathD.ops.word ? 3 : 0) + (mathD.ops.fraction ? 5 : 0) + (mathD.ops.compare ? 2 : 0);
+    if (/\b(?:mathe|mathematik|rechnen|einmaleins|addiere|subtrahiere|multipliziere|dividiere|ergebnis|zahlenraum|sachaufgabe|plus|minus|geteilt)\b/i.test(text)) scores.math += 8;
+    if (/\b(?:dreieck|kreis|rechteck|quadrat|würfel|umfang|fläche|geometrie|winkel|symmetrie)\b/i.test(text)) scores.math += 6;
+    if (/(?:€|\bcm\b|\bkm\b|\bkg\b|\bliter\b|\bmeter\b)/i.test(text)) scores.math += 2;
 
     var deTopics = [];
-    if (/\b(?:der|die|das)\b.*\b(?:der|die|das)\b/i.test(text) || /\b(?:artikel|begleiter|nomen|hauptwort)\b/i.test(text)) { scores.german += 5; deTopics.push("Artikel (der/die/das)"); }
-    if (/\b(?:verb|verben|tunwort|präteritum|perfekt|zeitform|konjugiere)\b/i.test(text)) { scores.german += 5; deTopics.push("Verben & Zeiten"); }
+    if (/\b(?:der|die|das)\b.*\b(?:der|die|das)\b/i.test(text) || /\b(?:artikel|begleiter|nomen|hauptwort)\b/i.test(text)) { scores.german += 6; deTopics.push("Artikel (der/die/das)"); }
+    if (/\b(?:verb|verben|tunwort|präteritum|perfekt|zeitform|konjugiere|konjugation)\b/i.test(text)) { scores.german += 6; deTopics.push("Verben & Zeiten"); }
     if (/\b(?:mehrzahl|einzahl|plural|singular)\b/i.test(text)) { scores.german += 5; deTopics.push("Einzahl & Mehrzahl"); }
-    if (/\b(?:rechtschreibung|diktat|silben|wortarten|adjektiv|satzzeichen|satzglieder|ie\/i|ck\/k|tz\/z|äu\/eu|deutsch)\b/i.test(text)) { scores.german += 6; deTopics.push("Rechtschreibung"); }
+    if (/\b(?:rechtschreibung|diktat|silben|wortarten|adjektiv|satzzeichen|satzglieder|ie\/i|ck\/k|tz\/z|äu\/eu)\b/i.test(text)) { scores.german += 6; deTopics.push("Rechtschreibung"); }
+    if (/\bdeutsch\b/i.test(text)) { scores.german += 7; if (!deTopics.length) deTopics.push("Deutsch"); }
     if (/[äöüß]/.test(lower)) scores.german += 2;
+    var caps = countHits(text, /\b[A-ZÄÖÜ][a-zäöüß]{2,}/g);
+    if (caps >= 4 && detectedLang !== "en") scores.german += 2;
 
     var enPairs = parseVocabPairs(text);
-    var enWords = (lower.match(/\b(?:english|englisch|vocabulary|vokabeln|translate|übersetze|colours|colors|animals|school|family|hello|what is|my name|red|blue|green|yellow|dog|cat|house|book|pencil|teacher|apple|monday|tuesday|friday)\b/g) || []).length;
+    var enWords = countHits(lower, /\b(?:english|englisch|vocabulary|translate|colours|colors|animals|hello|what is|my name|monday|tuesday|friday|the|and|is|are)\b/g);
     scores.english += enWords * 2 + enPairs.length * 3;
+    if (/\b(?:english|englisch|vocabulary)\b/i.test(text)) scores.english += 8;
+    if (detectedLang === "en") scores.english += 8;
+    if (/\bvokabeln\b/i.test(text) && (detectedLang === "en" || enPairs.length)) scores.english += 4;
     var enTopics = [];
-    if (enPairs.length) enTopics.push("Vokabeln (" + enPairs.length + " Paare)");
+    if (enPairs.length) enTopics.push("Englisch Vokabeln (" + enPairs.length + " Paare)");
     if (/\b(?:red|blue|green|yellow|purple|color|colour|farbe)\b/i.test(text)) enTopics.push("Colors");
     if (/\b(?:dog|cat|bird|horse|mouse|animal|tier)\b/i.test(text)) enTopics.push("Animals");
     if (/\b(?:book|pen|pencil|ruler|school|teacher|bag)\b/i.test(text)) enTopics.push("School");
-    if (!enTopics.length) enTopics.push("English Vocabulary");
+    if (!enTopics.length) enTopics.push("Englisch Vokabeln");
 
     var hsuTopics = [];
-    if (/\b(?:uhr|uhrzeit|minute|stunde|viertel|halb)\b/i.test(text)) { scores.hsu += 5; hsuTopics.push("time"); }
-    if (/\b(?:monat|jahreszeit|frühling|sommer|herbst|winter|kalender|wochentag)\b/i.test(text)) { scores.hsu += 5; hsuTopics.push("calendar"); }
+    if (/\b(?:uhr|uhrzeit|minute|stunden?|viertel|halb)\b/i.test(text)) { scores.hsu += 5; hsuTopics.push("time"); }
+    if (/\b(?:monat|jahreszeit(?:en)?|frühling|sommer|herbst|winter|kalender|wochentag)\b/i.test(text)) { scores.hsu += 5; hsuTopics.push("calendar"); }
     if (/\b(?:verkehr|ampel|zebrastreifen|fahrrad|helm|schild|straße)\b/i.test(text)) { scores.hsu += 6; hsuTopics.push("traffic"); }
-    if (/\b(?:pflanze|baum|blatt|wurzel|igel|wald|winterschlaf|wasser|wasserkreislauf|natur)\b/i.test(text)) { scores.hsu += 5; hsuTopics.push("nature"); }
-    if (/\b(?:deutschland|bundesland|bayern|hauptstadt|berlin|münchen|augsburg)\b/i.test(text)) { scores.hsu += 6; hsuTopics.push("germany"); }
-    if (/\b(?:körper|sinne|zähne|ernährung|gesund|obst|gemüse|hsu|sachunterricht|heimat)\b/i.test(text)) { scores.hsu += 5; hsuTopics.push("body"); }
+    if (/\b(?:pflanze|pflanzen|wurzel|igel|wald|winterschlaf|wasserkreislauf|natur)\b/i.test(text)) { scores.hsu += 5; hsuTopics.push("nature"); }
+    if (/\b(?:deutschland|bundesland|bundesländer|bayern|hauptstadt)\b/i.test(text)) { scores.hsu += 6; hsuTopics.push("germany"); }
+    if (/\b(?:körper|sinne|zähne|ernährung|gesund|obst|gemüse)\b/i.test(text)) { scores.hsu += 5; hsuTopics.push("body"); }
+    if (/\b(?:hsu|sachunterricht|heimat- und sachunterricht|heimat und sachunterricht)\b/i.test(text)) { scores.hsu += 10; if (!hsuTopics.length) hsuTopics.push("nature"); }
+
+    if (scores.hsu >= 6 && mathD.eqs.length === 0) scores.hsu += 3;
+    if (scores.math >= 8 && scores.hsu > 0 && mathD.eqs.length >= 2) scores.hsu = Math.max(0, scores.hsu - 4);
 
     var bestSubj = "german";
     var bestScore = -1;
     ["math", "german", "english", "hsu"].forEach(function (s) {
       if (scores[s] > bestScore) { bestScore = scores[s]; bestSubj = s; }
     });
-    if (bestScore === 0) bestSubj = "german";
-
-    var grade = bestSubj === "math" ? mathD.estGrade : 2;
-    var gm = text.match(/(?:klasse|kl\.|grade|clasa)\s*([1-4])\b|\b([1-4])\.\s*klasse/i);
-    if (gm) grade = Number(gm[1] || gm[2]);
+    if (bestScore <= 0) bestSubj = detectedLang === "en" ? "english" : "german";
 
     var extractedWords = (text.match(/[A-ZÄÖÜ][a-zäöüß]{2,}/g) || []).filter(function (w, idx, arr) {
       return arr.indexOf(w) === idx;
     });
     var sentences = text.split(/(?<=[.!?])\s+|\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) {
-      return s.split(/\s+/).length >= 4 && s.length >= 16 && s.length <= 160;
+      return s.split(/\s+/).length >= 4 && s.length >= 16 && s.length <= 180;
     });
 
-    var finalSubj = (overrides && overrides.subject) || bestSubj;
+    var grade = inferGrade(text, bestSubj, mathD, sentences);
+    var hsuLabel = { time: "HSU · Uhrzeit", calendar: "HSU · Jahreszeiten & Kalender", traffic: "HSU · Verkehr", nature: "HSU · Tiere & Pflanzen", germany: "HSU · Deutschland & Bundesländer", body: "HSU · Körper & Ernährung" };
+    var topics;
+    if (bestSubj === "math") {
+      var bits = [];
+      if (mathD.ops.add) bits.push("Plus");
+      if (mathD.ops.sub) bits.push("Minus");
+      if (mathD.ops.mul) bits.push("Einmaleins");
+      if (mathD.ops.div) bits.push("Division");
+      if (mathD.ops.fraction) bits.push("Brüche");
+      if (mathD.ops.word) bits.push("Sachaufgaben");
+      topics = [bits.length ? bits.join(" & ") + " bis " + mathD.range : "Rechnen bis " + mathD.range];
+    } else if (bestSubj === "english") topics = enTopics;
+    else if (bestSubj === "hsu") topics = (hsuTopics.length ? hsuTopics : ["nature"]).map(function (k) { return hsuLabel[k] || k; });
+    else topics = deTopics.length ? deTopics : ["Deutsch & Lesen"];
+
     var analysis = {
-      subject: finalSubj,
-      grade: (overrides && overrides.grade) || grade,
+      subject: bestSubj,
+      grade: grade,
       scores: scores,
-      topics: finalSubj === "math" ? mathD.topics : finalSubj === "german" ? (deTopics.length ? deTopics : ["Deutsch & Lesen"]) : finalSubj === "english" ? enTopics : (hsuTopics.length ? hsuTopics : ["Sachunterricht"]),
-      extractedCount: finalSubj === "math" ? Math.max(mathD.count, 1) : finalSubj === "english" ? Math.max(enPairs.length, enWords, 1) : Math.max(extractedWords.length, sentences.length, 1),
+      detectedLang: detectedLang || "und",
+      topics: topics,
+      extractedCount: bestSubj === "math" ? Math.max(mathD.count, 1) : bestSubj === "english" ? Math.max(enPairs.length, enWords, 1) : Math.max(extractedWords.length, sentences.length, 1),
       details: { math: mathD, enPairs: enPairs, deTopics: deTopics, hsuTopics: hsuTopics, words: extractedWords, sentences: sentences },
       rawText: text
     };
+    analysis.summaryKey = bestSubj === "math" ? "sumMath" : bestSubj === "english" ? "sumEnglish" : bestSubj === "hsu" ? "sumHsu" : "sumGerman";
 
     customAnalyzers.forEach(function (plg) {
       try {
@@ -790,7 +867,6 @@
         if (extra && typeof extra === "object") Object.assign(analysis, extra);
       } catch (_) {}
     });
-
     return analysis;
   }
 
@@ -1044,7 +1120,36 @@
     return out;
   }
 
+
+  function genWordOrder(analysis, count) {
+    var sents = (analysis.details && analysis.details.sentences) || [];
+    if (!sents.length) {
+      sents = String(analysis.rawText || "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) {
+        return s.split(/\s+/).length >= 3;
+      });
+    }
+    var out = [];
+    for (var i = 0; i < sents.length && out.length < count; i++) {
+      var words = sents[i].replace(/[.!?]+$/, "").split(/\s+/).filter(Boolean);
+      if (words.length < 3 || words.length > 12) continue;
+      var mixed = shuffle(words);
+      if (mixed.join(" ") === words.join(" ")) mixed = words.slice().reverse();
+      var correct = words.join(" ");
+      var alt = shuffle(words).join(" ");
+      var alt2 = words.slice().reverse().join(" ");
+      out.push({
+        prompt: "Wortstellung — Ordne die Wörter richtig:\n" + mixed.join(" / "),
+        answer: correct,
+        choices: uniqChoices(correct, [alt, alt2, mixed.join(" ")], 3),
+        inputMode: "choice",
+        hint: "Beginne mit „" + words[0] + "“."
+      });
+    }
+    return out;
+  }
+
   function generateExercises(analysis, count, mode) {
+
     var subj = analysis.subject || "german";
     var items = [];
     if (customGenerators[subj]) {
@@ -1061,6 +1166,9 @@
       var extra = genUniversalCloze(analysis, count - items.length);
       items = items.concat(extra);
     }
+    if (items.length < count) {
+      items = items.concat(genWordOrder(analysis, count - items.length));
+    }
     if (mode === "test") {
       items = items.map(function (it) { return Object.assign({}, it, { inputMode: "choice" }); });
     }
@@ -1071,6 +1179,7 @@
   var SAMPLES = {
     math: "Mathematik 2. Klasse – Probe\n1) 24 + 17 = \n2) 53 - 18 = \n3) 6 × 7 = \n4) 48 : 6 = \n5) ___ + 9 = 25\n6) Sachaufgabe: Mia hat 14 Euro und bekommt 8 Euro dazu. Wie viel Euro hat sie insgesamt?",
     german: "Deutsch 3. Klasse – Rechtschreibung & Artikel\nSetze der, die oder das ein:\n___ Hund, ___ Blume, ___ Haus, ___ Apfel, ___ Katze\nSchreibe die Mehrzahl: der Baum, das Buch.\nDie Biene fliegt schnell über die grüne Wiese zur Schule.",
+    hsu: "HSU 3. Klasse – Sachunterricht\nDie Uhrzeit: Wie viele Minuten hat eine Stunde?\nDie Jahreszeiten: Frühling, Sommer, Herbst und Winter.\nIm Verkehr: rote Ampel, Zebrastreifen und Fahrradhelm.\n",
     english: "English Vocabulary Test – Grade 3\nHund = dog\nKatze = cat\nVogel = bird\nApfel = apple\nBuch = book\nrot = red\nblau = blue\nSchule = school"
   };
 
@@ -1217,7 +1326,7 @@
       el.addEventListener("click", function () {
         var found = getSavedSets().find(function (x) { return x.id === el.getAttribute("data-open-set"); });
         if (found) {
-          state.analysis = analyzeText(found.rawText, { subject: found.subject, grade: found.grade });
+          state.analysis = analyzeText(found.rawText, { detectedLang: found.detectedLang });
           state.step = 2; state.error = ""; state.ocrOpen = false;
           renderModal();
         }
@@ -1231,61 +1340,54 @@
     });
   }
 
+  function subjectEmoji(s) {
+    return s === "math" ? "🧮" : s === "english" ? "🇬🇧" : s === "hsu" ? "🌍" : "📖";
+  }
+  function langName(code) {
+    var key = "lang_" + String(code || "und").toLowerCase();
+    var name = t(key);
+    return name === key ? String(code || "und") : name;
+  }
+
   function renderStep2(body) {
     var a = state.analysis;
-    var html = '';
-    html += '<div class="lss-summary-card">';
-    html += '<div class="lss-summary-top"><strong>✨ ' + esc(t("detected")) + '</strong><span class="lss-count-pill">' + esc(t("extracted", { n: a.extractedCount })) + '</span></div>';
-    html += '<div class="lss-summary-sub">' + esc(t("s_" + a.subject)) + ' · ' + esc(t("gLabel", { g: a.grade })) + ' — ' + esc((a.topics || []).join(", ")) + '</div>';
-    html += '</div>';
+    var topic = (a.topics || []).join(", ");
+    var summary = t(a.summaryKey || "sumGerman", { topic: topic, g: a.grade });
+    var html = "";
+    html += '<div class="lss-ai-card">';
+    html += '<div class="lss-ai-kicker">✨ ' + esc(t("autoTitle")) + "</div>";
+    html += '<div class="lss-ai-grid">';
+    html += '<div class="lss-ai-item"><span>' + esc(t("subjField")) + "</span><strong>" + subjectEmoji(a.subject) + " " + esc(t("s_" + a.subject)) + "</strong></div>";
+    html += '<div class="lss-ai-item"><span>' + esc(t("gradeField")) + "</span><strong>" + esc(t("gLabel", { g: a.grade })) + "</strong></div>";
+    html += '<div class="lss-ai-item lss-ai-wide"><span>' + esc(t("topicField")) + "</span><strong>" + esc(topic) + "</strong></div>";
+    html += '<div class="lss-ai-item"><span>' + esc(t("langField")) + "</span><strong>" + esc(langName(a.detectedLang)) + "</strong></div>";
+    html += '<div class="lss-ai-item"><span>' + esc(t("extracted", { n: a.extractedCount })) + "</span><strong>" + esc(String(a.extractedCount)) + "</strong></div>";
+    html += "</div>";
+    html += '<p class="lss-ai-summary">' + esc(summary) + "</p>";
+    html += '<p class="lss-ai-note">' + esc(t("aiNote")) + "</p>";
+    html += "</div>";
 
-    html += '<div class="lss-pick-label">' + esc(t("subjLabel")) + '</div>';
-    html += '<div class="lss-pills">';
-    ["math", "german", "english", "hsu"].forEach(function (s) {
-      html += '<button type="button" class="lss-pill' + (a.subject === s ? ' active' : '') + '" data-subj="' + s + '">' + esc(t("s_" + s)) + '</button>';
-    });
-    html += '</div>';
-
-    html += '<div class="lss-pick-label">' + esc(t("gradeLabel")) + '</div>';
-    html += '<div class="lss-pills">';
-    [1, 2, 3, 4].forEach(function (g) {
-      html += '<button type="button" class="lss-pill' + (a.grade === g ? ' active' : '') + '" data-grade="' + g + '">' + esc(t("gLabel", { g: g })) + '</button>';
-    });
-    html += '</div>';
-
-    html += '<button type="button" class="lss-ocr-toggle" id="lssOcrToggle"><span>📝 ' + esc(t("ocrToggle")) + '</span><span>' + (state.ocrOpen ? '▲' : '▼') + '</span></button>';
-    html += '<div class="lss-ocr-box' + (state.ocrOpen ? ' open' : '') + '" id="lssOcrBox">';
-    html += '<textarea id="lssOcrText" placeholder="' + esc(t("typeHere")) + '">' + esc(a.rawText) + '</textarea>';
-    html += '<button type="button" class="lss-reanalyze" id="lssReanalyzeBtn">🔄 ' + esc(t("reanalyze")) + '</button>';
-    html += '</div>';
+    html += '<button type="button" class="lss-ocr-toggle" id="lssOcrToggle"><span>📝 ' + esc(t("ocrToggle")) + "</span><span>" + (state.ocrOpen ? "▲" : "▼") + "</span></button>";
+    html += '<div class="lss-ocr-box' + (state.ocrOpen ? " open" : "") + '" id="lssOcrBox">';
+    html += '<textarea id="lssOcrText" placeholder="' + esc(t("typeHere")) + '">' + esc(a.rawText) + "</textarea>";
+    html += '<button type="button" class="lss-reanalyze" id="lssReanalyzeBtn">🔄 ' + esc(t("reanalyze")) + "</button>";
+    html += "</div>";
 
     html += '<div class="lss-cta-col">';
-    html += '<button type="button" class="lss-cta lss-cta-practice" id="lssStartPractice">🎯 ' + esc(t("startPractice")) + '</button>';
-    html += '<button type="button" class="lss-cta lss-cta-test" id="lssStartTest">🏆 ' + esc(t("startTest")) + '</button>';
-    html += '<button type="button" class="lss-cta lss-cta-sec" id="lssBackScan">← ' + esc(t("backScan")) + '</button>';
-    html += '</div>';
+    html += '<button type="button" class="lss-cta lss-cta-practice" id="lssStartPractice">🎯 ' + esc(t("startPractice")) + "</button>";
+    html += '<button type="button" class="lss-cta lss-cta-test" id="lssStartTest">🏆 ' + esc(t("startTest")) + "</button>";
+    html += '<button type="button" class="lss-cta lss-cta-sec" id="lssBackScan">← ' + esc(t("backScan")) + "</button>";
+    html += "</div>";
 
     body.innerHTML = html;
 
-    body.querySelectorAll("[data-subj]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        state.analysis = analyzeText(state.analysis.rawText, { subject: b.getAttribute("data-subj"), grade: state.analysis.grade });
-        renderModal();
-      });
-    });
-    body.querySelectorAll("[data-grade]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        state.analysis = analyzeText(state.analysis.rawText, { subject: state.analysis.subject, grade: Number(b.getAttribute("data-grade")) });
-        renderModal();
-      });
-    });
     body.querySelector("#lssOcrToggle").addEventListener("click", function () {
       state.ocrOpen = !state.ocrOpen;
       renderModal();
     });
     body.querySelector("#lssReanalyzeBtn").addEventListener("click", function () {
       var val = body.querySelector("#lssOcrText").value;
-      state.analysis = analyzeText(val);
+      state.analysis = analyzeText(val, { detectedLang: detectLangLocal(val) });
       renderModal();
     });
     body.querySelector("#lssStartPractice").addEventListener("click", function () { startSession("practice"); });
@@ -1302,6 +1404,7 @@
         subject: state.analysis.subject,
         grade: state.analysis.grade,
         extractedCount: state.analysis.extractedCount,
+        detectedLang: state.analysis.detectedLang,
         rawText: state.analysis.rawText,
         savedAt: Date.now()
       });
@@ -1499,12 +1602,12 @@
       renderModal();
       return;
     }
-    openWithText(txt, true);
+    openWithText(txt, true, payload.detectedLang);
   };
 
-  function openWithText(text, countAgainstQuota) {
+  function openWithText(text, countAgainstQuota, detectedLang) {
     if (countAgainstQuota && !isProUser()) incScanUses();
-    state.analysis = analyzeText(text);
+    state.analysis = analyzeText(text, { detectedLang: detectedLang || detectLangLocal(text) });
     state.step = 2;
     state.error = "";
     renderModal();

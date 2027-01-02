@@ -321,3 +321,19 @@ body.ls-scene-home .ls-tiles .ls-tile.ls-t-scan > img{
   font-size:.8rem;color:#7c2d12;font-weight:700;
 }
 .lss-mistake-item b{color:#15803d}
+
+/* Step 2: automatic AI analysis card (no manual subject/grade selectors) */
+.lss-ai-card{
+  padding:14px;border-radius:20px;margin-bottom:12px;
+  background:linear-gradient(145deg,#ecfeff 0%,#f0fdfa 55%,#ffffff 100%);
+  border:1.5px solid #5eead4;
+  box-shadow:0 8px 20px rgba(13,148,136,.10);
+}
+.lss-ai-kicker{font-size:.92rem;font-weight:900;color:#0f766e;margin-bottom:10px}
+.lss-ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lss-ai-item{background:rgba(255,255,255,.86);border:1px solid #ccfbf1;border-radius:14px;padding:8px 10px;min-width:0}
+.lss-ai-item span{display:block;font-size:.68rem;font-weight:800;color:#64748b;margin-bottom:2px}
+.lss-ai-item strong{display:block;font-size:.86rem;font-weight:900;color:#0f172a;line-height:1.25;overflow-wrap:anywhere}
+.lss-ai-wide{grid-column:1 / -1}
+.lss-ai-summary{margin:10px 0 4px;font-size:.84rem;font-weight:800;color:#134e4a;line-height:1.35}
+.lss-ai-note{margin:0;font-size:.72rem;font-weight:700;color:#64748b;line-height:1.3}

@@ -126,27 +126,44 @@
     return gs.map(function (g) { return t.grade + " " + num(g); }).join(", ");
   }
 
+  var rendering = false;
+  function setText(el, value) {
+    if (el.textContent !== value || el.childElementCount) el.textContent = value;
+  }
+  function setHtml(el, value) {
+    if (el._lsfSourceHtml !== value || el._lsfRenderedHtml !== el.innerHTML) {
+      el.innerHTML = value;
+      el._lsfSourceHtml = value;
+      el._lsfRenderedHtml = el.innerHTML;
+    }
+  }
   function render() {
+    if (rendering) return;
+    rendering = true;
+    try { renderFluffy(); } finally { rendering = false; }
+  }
+  function renderFluffy() {
     var m = document.getElementById("subModal");
     if (!m) return;
     var body = m.querySelector("#subModalB");
     var subs = document.getElementById("subs");
     if (!body || !subs) return;
-    m.classList.add("lsf-on");
+    if (!m.classList.contains("lsf-on")) m.classList.add("lsf-on");
     var l = lang();
-    m.dir = (l === "ar" || l === "fa") ? "rtl" : "ltr";
+    var dir = (l === "ar" || l === "fa") ? "rtl" : "ltr";
+    if (m.dir !== dir) m.dir = dir;
     var t = tx();
 
     var tEl = m.querySelector("#subModalT"), sEl = m.querySelector("#subModalS");
-    if (tEl) tEl.textContent = t.title;
-    if (sEl) sEl.textContent = t.sub;
+    if (tEl) setText(tEl, t.title);
+    if (sEl) setText(sEl, t.sub);
     var x = m.querySelector("#subModalX");
-    if (x) x.setAttribute("aria-label", t.close);
+    if (x && x.getAttribute("aria-label") !== t.close) x.setAttribute("aria-label", t.close);
     var icon = m.querySelector(".ls-sub-h img");
     if (icon && icon.getAttribute("src") !== "img/fluffy/home-abo_happy.webp") icon.setAttribute("src", "img/fluffy/home-abo_happy.webp");
 
     if (subs.parentNode !== body) body.appendChild(subs);
-    subs.classList.add("lsf-root");
+    if (!subs.classList.contains("lsf-root")) subs.classList.add("lsf-root");
 
     var plan = computePlan();
     var gs = plan.grades;
@@ -209,7 +226,7 @@
     html += '<button type="button" class="lsf-cta" id="lsfCta" data-sub="' + esc(plan.sku) + '" data-grades="' + gs.join(",") + '" data-children="' + plan.kids + '">' +
       '<img src="img/fluffy/ui-star.webp" alt=""><span>' + '<bdi>' + esc(t.cta + " · " + money(plan.price) + " / " + t.month) + '</bdi>' + '</span></button>';
 
-    subs.innerHTML = html;
+    setHtml(subs, html);
 
     // Free button + footer (reuse existing ids/classes)
     var fb = document.getElementById("lsSubFreeBtn");
@@ -219,15 +236,15 @@
       fb.id = "lsSubFreeBtn";
       body.appendChild(fb);
     }
-    fb.className = "ls-sub-free-btn lsf-free";
-    fb.textContent = t.free;
+    if (fb.className !== "ls-sub-free-btn lsf-free") fb.className = "ls-sub-free-btn lsf-free";
+    setText(fb, t.free);
     fb.onclick = function () { if (typeof window.LS_CLOSE_SUB_MODAL === "function") window.LS_CLOSE_SUB_MODAL(); };
     if (fb.parentNode !== body || fb.previousSibling !== subs) body.appendChild(fb);
 
     var foot = body.querySelector(".ls-sub-foot");
     if (!foot) { foot = document.createElement("div"); foot.className = "ls-sub-foot"; body.appendChild(foot); }
-    foot.classList.add("lsf-foot");
-    foot.innerHTML = '<p>' + '<bdi>' + esc(t.legal) + '</bdi>' + '</p>';
+    if (!foot.classList.contains("lsf-foot")) foot.classList.add("lsf-foot");
+    setHtml(foot, '<p>' + '<bdi>' + esc(t.legal) + '</bdi>' + '</p>');
     if (foot.parentNode !== body || body.lastElementChild !== foot) body.appendChild(foot);
 
     bind(subs);
@@ -304,13 +321,89 @@
     state.menuOpen = false;
   }
 
+  // Home and other entry points can open #subModal directly, bypassing the wrapper.
+  var observedModal = null;
+  var modalObserver = null;
+  var discoveryObserver = null;
+  var wasOpen = false;
+
+  function isFluffy(m) {
+    var body = m.querySelector("#subModalB");
+    var subs = body && body.querySelector("#subs");
+    return m.classList.contains("lsf-on") && !!subs &&
+      !!subs.querySelector(".lsf-config") && !!subs.querySelector("#lsfCta");
+  }
+
+  function syncModal(records) {
+    var m = observedModal;
+    if (!m) return;
+    var isOpen = m.classList.contains("open");
+    if (!isOpen) {
+      wasOpen = false;
+      return;
+    }
+    // A close and reopen before the observer callback are still a new opening.
+    if (records) {
+      for (var i = 0; i < records.length; i++) {
+        var r = records[i];
+        if (r.attributeName === "class" &&
+            String(r.oldValue || "").trim().split(/\s+/).indexOf("open") < 0) {
+          wasOpen = false;
+          break;
+        }
+      }
+    }
+    if (!wasOpen || !isFluffy(m)) {
+      wasOpen = true;
+      try { initSelection(); render(); }
+      catch (e) { try { console.warn("fluffy sub modal", e); } catch (_) {} }
+    }
+  }
+
+  function watchModal() {
+    if (observedModal || typeof window.MutationObserver !== "function") return;
+    var m = document.getElementById("subModal");
+    if (m) {
+      if (discoveryObserver) {
+        discoveryObserver.disconnect();
+        discoveryObserver = null;
+      }
+      observedModal = m;
+      wasOpen = false;
+      modalObserver = new MutationObserver(syncModal);
+      modalObserver.observe(m, {
+        attributes: true,
+        attributeFilter: ["class", "style"],
+        attributeOldValue: true
+      });
+      syncModal();
+      return;
+    }
+    if (document.body && !discoveryObserver) {
+      discoveryObserver = new MutationObserver(function () {
+        if (document.getElementById("subModal")) watchModal();
+      });
+      discoveryObserver.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
   function hook() {
     if (window.__lsFluffySubHooked) return;
     if (typeof window.LS_OPEN_SUB_MODAL !== "function") return;
     var orig = window.LS_OPEN_SUB_MODAL;
     window.LS_OPEN_SUB_MODAL = function (highlightGrade) {
+      watchModal();
       var r = orig.apply(this, arguments);
-      try { initSelection(highlightGrade); render(); } catch (e) { try { console.warn("fluffy sub modal", e); } catch (_) {} }
+      try {
+        watchModal();
+        initSelection(highlightGrade);
+        render();
+        // The explicit opening already applied highlightGrade; consume its pending changes.
+        if (observedModal && modalObserver) {
+          wasOpen = observedModal.classList.contains("open");
+          modalObserver.takeRecords();
+        }
+      } catch (e) { try { console.warn("fluffy sub modal", e); } catch (_) {} }
       return r;
     };
     window.__lsFluffySubHooked = true;
@@ -341,7 +434,12 @@
     }
   }, true);
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hook);
-  else hook();
-  window.addEventListener("load", hook);
+  function start() {
+    hook();
+    watchModal();
+  }
+  watchModal();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+  window.addEventListener("load", start);
 })();

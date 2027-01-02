@@ -524,7 +524,7 @@
    "Schreibe die Zahlen der Größe nach, beginne mit der kleinsten:\na) 7, 3, 5 → ___, ___, ___\nb) 12, 9, 15 → ___, ___, ___\nc) 18, 2, 11 → ___, ___, ___\nd) 6, 20, 13 → ___, ___, ___\ne) 16, 4, 10 → ___, ___, ___\nf) 19, 8, 14 → ___, ___, ___",
    "Schreibe die Zahlen der Größe nach, beginne mit der größten:\na) 4, 9, 6 → ___, ___, ___\nb) 13, 17, 11 → ___, ___, ___\nc) 5, 1, 8 → ___, ___, ___\nd) 20, 12, 16 → ___, ___, ___\ne) 7, 19, 10 → ___, ___, ___\nf) 15, 3, 18 → ___, ___, ___",
    "Welche Zahl ist die kleinste? Welche ist die größte?\na) 3, 8, 5: kleinste ___ , größte ___\nb) 14, 9, 17: kleinste ___ , größte ___\nc) 20, 6, 12: kleinste ___ , größte ___\nd) 11, 2, 7: kleinste ___ , größte ___\ne) 16, 19, 13: kleinste ___ , größte ___\nf) 4, 10, 1: kleinste ___ , größte ___",
-   "Welche Zahl kommt direkt vor und direkt nach der Zahl?\na) ___ , 6 , ___\nb) ___ , 10 , ___\nc) ___ , 14 , ___\nd) ___ , 2 , ___\ne) ___ , 18 , ___\nf) ___ , 20 , ___",
+   "Welche Zahl kommt direkt vor und direkt nach der Zahl?\na) ___ , 6 , ___\nb) ___ , 10 , ___\nc) ___ , 14 , ___\nd) ___ , 2 , ___\ne) ___ , 18 , ___\nf) ___ , 19 , ___",
    "Zahlenstrahl: Welche Zahl fehlt?\na) 5, 6, ___, 8, 9\nb) 11, 12, 13, ___, 15\nc) ___, 3, 4, 5\nd) 16, ___, 18, 19\ne) 8, 9, 10, 11, ___\nf) ___, 19, 20",
    "Ordne ein: Welche Zahl liegt zwischen den beiden Zahlen?\na) 4 und 6 → ___\nb) 9 und 11 → ___\nc) 13 und 15 → ___\nd) 1 und 3 → ___\ne) 16 und 18 → ___\nf) 18 und 20 → ___"
   ],
@@ -943,15 +943,15 @@
      {
       "parts": [
        "",
-       " , 20 , ",
+       " , 19 , ",
        ""
       ],
       "blanks": [
        {
-        "answer": "19"
+        "answer": "18"
        },
        {
-        "answer": "21"
+        "answer": "20"
        }
       ]
      }
@@ -4802,7 +4802,7 @@
   "topic": "Schriftlich addieren",
   "tasks": [
    "Addiere schriftlich:\na) 345 + 278 = ___\nb) 456 + 387 = ___\nc) 529 + 164 = ___\nd) 638 + 295 = ___\ne) 247 + 486 = ___\nf) 375 + 458 = ___",
-   "Addiere schriftlich mit Übertrag:\na) 567 + 389 = ___\nb) 678 + 245 = ___\nc) 489 + 376 = ___\nd) 754 + 168 = ___\ne) 396 + 457 = ___\nf) 825 + 197 = ___",
+   "Addiere schriftlich mit Übertrag:\na) 567 + 389 = ___\nb) 678 + 245 = ___\nc) 489 + 376 = ___\nd) 754 + 168 = ___\ne) 396 + 457 = ___\nf) 725 + 197 = ___",
    "Addiere drei Zahlen schriftlich:\na) 123 + 245 + 367 = ___\nb) 214 + 132 + 408 = ___\nc) 305 + 276 + 119 = ___\nd) 156 + 287 + 345 = ___\ne) 222 + 333 + 444 = ___\nf) 178 + 269 + 354 = ___",
    "Ergänze die fehlende Zahl:\na) 345 + ___ = 623\nb) 456 + ___ = 843\nc) 529 + ___ = 693\nd) 638 + ___ = 933\ne) 247 + ___ = 733\nf) 375 + ___ = 833",
    "Finde den Fehler: Die Aufgabe wurde falsch gerechnet. Schreibe das richtige Ergebnis:\na) 345 + 278 = 613 → richtig: ___\nb) 456 + 387 = 833 → richtig: ___\nc) 529 + 164 = 683 → richtig: ___\nd) 638 + 295 = 923 → richtig: ___\ne) 247 + 486 = 723 → richtig: ___\nf) 375 + 458 = 823 → richtig: ___",
@@ -4940,12 +4940,12 @@
      },
      {
       "parts": [
-       "825 + 197 = ",
+       "725 + 197 = ",
        ""
       ],
       "blanks": [
        {
-        "answer": "1022"
+        "answer": "922"
        }
       ]
      }

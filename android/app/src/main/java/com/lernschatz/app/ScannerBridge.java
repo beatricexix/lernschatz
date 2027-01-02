@@ -19,6 +19,8 @@ import com.google.mlkit.vision.text.Text;
 import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+import com.google.mlkit.nl.languageid.LanguageIdentification;
+import com.google.mlkit.nl.languageid.LanguageIdentifier;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -38,6 +40,7 @@ public class ScannerBridge {
 
     private final MainActivity activity;
     private final TextRecognizer recognizer;
+    private final LanguageIdentifier languageIdentifier;
     private final ActivityResultLauncher<String> cameraPermLauncher;
     private final ActivityResultLauncher<Uri> takePictureLauncher;
     private final ActivityResultLauncher<PickVisualMediaRequest> pickMediaLauncher;
@@ -50,6 +53,7 @@ public class ScannerBridge {
     public ScannerBridge(MainActivity activity) {
         this.activity = activity;
         this.recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+        this.languageIdentifier = LanguageIdentification.getClient();
 
         this.cameraPermLauncher = activity.registerForActivityResult(
             new ActivityResultContracts.RequestPermission(),
@@ -211,7 +215,7 @@ public class ScannerBridge {
                             blocksArr.put(bObj);
                         }
                         payload.put("blocks", blocksArr);
-                        deliverToJs(payload);
+                        identifyLanguageThenDeliver(payload, visionText.getText());
                     } catch (Exception e) {
                         deliverError(source, "json_error", e.getMessage());
                     }
@@ -228,6 +232,33 @@ public class ScannerBridge {
         }
     }
 
+
+    private void identifyLanguageThenDeliver(JSONObject payload, String text) {
+        final String src = text == null ? "" : text.trim();
+        if (src.isEmpty() || languageIdentifier == null) {
+            try { payload.put("detectedLang", "und"); } catch (Exception ignored) {}
+            deliverToJs(payload);
+            return;
+        }
+        try {
+            languageIdentifier.identifyLanguage(src)
+                .addOnSuccessListener(lang -> {
+                    try {
+                        payload.put("detectedLang", (lang == null || lang.isEmpty()) ? "und" : lang);
+                    } catch (Exception ignored) {}
+                    deliverToJs(payload);
+                })
+                .addOnFailureListener(e -> {
+                    Log.w(TAG, "Language identification failed", e);
+                    try { payload.put("detectedLang", "und"); } catch (Exception ignored) {}
+                    deliverToJs(payload);
+                });
+        } catch (Exception e) {
+            Log.w(TAG, "Language identification threw", e);
+            try { payload.put("detectedLang", "und"); } catch (Exception ignored) {}
+            deliverToJs(payload);
+        }
+    }
     private void deliverCancelled(String source) {
         try {
             JSONObject payload = new JSONObject();
@@ -276,5 +307,6 @@ public class ScannerBridge {
         pendingPhotoFile = null;
         pendingPhotoUri = null;
         try { recognizer.close(); } catch (Exception ignored) {}
+        try { if (languageIdentifier != null) languageIdentifier.close(); } catch (Exception ignored) {}
     }
 }

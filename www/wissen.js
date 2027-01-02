@@ -33,7 +33,24 @@
     ".wz-ex li{margin:4px 0}",
     ".wz-lbl{font-weight:800;color:#0f766e}",
     "#p-wissen mark{background:#fde68a;color:#0f172a;border-radius:4px;padding:0 3px;font-weight:700}",
-    ".wz-note{font-size:.8rem;color:#64748b;margin:10px 2px}"
+    ".wz-note{font-size:.8rem;color:#64748b;margin:10px 2px}",
+    ".wz-pr{background:#fff;border:2px solid #99f6e4;border-radius:16px;padding:14px;margin:14px 0 8px}",
+    ".wz-pr h3{margin:0 0 4px;color:#0f766e;font-size:1.15rem}",
+    ".wz-pr .wz-pr-sub{margin:0 0 10px;color:#475569;font-size:.92rem}",
+    ".wz-pr-top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}",
+    ".wz-pr-score{font-weight:800;color:#0f766e;background:#f0fdfa;border-radius:999px;padding:6px 10px}",
+    ".wz-pr-q{font-size:1.12rem;font-weight:800;color:#0f172a;margin:8px 0 12px;line-height:1.4}",
+    ".wz-pr-opts{display:grid;grid-template-columns:1fr;gap:8px}",
+    ".wz-pr-opts button{min-height:48px;border:2px solid #cbd5e1;border-radius:14px;background:#fff;color:#0f172a;font-weight:700;font-size:1rem;text-align:left;padding:10px 12px;cursor:pointer}",
+    ".wz-pr-opts button.ok{background:#dcfce7;border-color:#16a34a;color:#14532d}",
+    ".wz-pr-opts button.bad{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}",
+    ".wz-pr-fb{margin:10px 0 0;padding:8px 10px;border-radius:10px;font-weight:700}",
+    ".wz-pr-fb.ok{background:#dcfce7;color:#14532d}",
+    ".wz-pr-fb.bad{background:#fee2e2;color:#7f1d1d}",
+    ".wz-pr-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}",
+    ".wz-pr-actions button{min-height:48px;border:0;border-radius:14px;background:#0f766e;color:#fff;font-weight:800;font-size:1rem;padding:10px 14px;cursor:pointer}",
+    ".wz-pr-actions button.sec{background:#fff;color:#0f766e;border:2px solid #0f766e}",
+    ".wz-pr-miss{background:#f8fafc;border:1px dashed #94a3b8;border-radius:14px;padding:12px;margin-top:12px;color:#475569}"
   ].join("\n");
 
   /* Einträge: [Name, Definition, So erkennst du es, [Beispiele mit [[Hervorhebung]]]] */
@@ -356,13 +373,134 @@
   }
   function ex(s) { return s.replace(/\[\[/g, "<mark>").replace(/\]\]/g, "</mark>"); }
 
+
+  var PR = {
+    de: { title: "Üben / Practice", sub: "125+ Aufgaben · 500+ pro Fach", score: "Punkte", next: "Weiter", nextSet: "Nächste 10 Aufgaben", again: "Neue 10 Aufgaben", ok: "Richtig!", bad: "Leider falsch.", answer: "Richtige Antwort", hint: "Tipp", qof: "Aufgabe", done: "Dieser Satz ist geschafft.", loading: "Übungen werden geladen …", missing: "Die Übungen sind gerade nicht verfügbar.", start: "Üben starten" },
+    en: { title: "Üben / Practice", sub: "125+ tasks · 500+ per subject", score: "Score", next: "Next", nextSet: "Next 10 tasks", again: "New 10 tasks", ok: "Correct!", bad: "Not quite.", answer: "Correct answer", hint: "Hint", qof: "Task", done: "This set is finished.", loading: "Loading exercises …", missing: "Exercises are not available right now.", start: "Start practice" },
+    ro: { title: "Üben / Practice", sub: "125+ exerciții · 500+ pe materie", score: "Puncte", next: "Mai departe", nextSet: "Următoarele 10 exerciții", again: "Alte 10 exerciții", ok: "Corect!", bad: "Nu e corect.", answer: "Răspunsul corect", hint: "Indiciu", qof: "Exercițiul", done: "Setul acesta s-a terminat.", loading: "Se încarcă exercițiile …", missing: "Exercițiile nu sunt disponibile acum.", start: "Începe exersarea" },
+    fr: { title: "Üben / Practice", sub: "125+ exercices · 500+ par matière", score: "Points", next: "Suivant", nextSet: "10 exercices suivants", again: "10 nouveaux exercices", ok: "Correct !", bad: "Pas tout à fait.", answer: "Bonne réponse", hint: "Indice", qof: "Exercice", done: "Cette série est terminée.", loading: "Chargement des exercices …", missing: "Les exercices ne sont pas disponibles pour le moment.", start: "Commencer" },
+    tr: { title: "Üben / Practice", sub: "125+ görev · ders başına 500+", score: "Puan", next: "İleri", nextSet: "Sonraki 10 görev", again: "Yeni 10 görev", ok: "Doğru!", bad: "Yanlış.", answer: "Doğru cevap", hint: "İpucu", qof: "Görev", done: "Bu set bitti.", loading: "Alıştırmalar yükleniyor …", missing: "Alıştırmalar şu anda yok.", start: "Alıştırmaya başla" },
+    pl: { title: "Üben / Practice", sub: "125+ zadań · 500+ na przedmiot", score: "Punkty", next: "Dalej", nextSet: "Następne 10 zadań", again: "Nowe 10 zadań", ok: "Dobrze!", bad: "Niestety źle.", answer: "Poprawna odpowiedź", hint: "Wskazówka", qof: "Zadanie", done: "Ten zestaw jest skończony.", loading: "Ładowanie ćwiczeń …", missing: "Ćwiczenia są teraz niedostępne.", start: "Zacznij ćwiczyć" },
+    ru: { title: "Üben / Practice", sub: "125+ заданий · 500+ на предмет", score: "Очки", next: "Дальше", nextSet: "Следующие 10 заданий", again: "Новые 10 заданий", ok: "Верно!", bad: "Неверно.", answer: "Правильный ответ", hint: "Подсказка", qof: "Задание", done: "Этот набор закончен.", loading: "Задания загружаются …", missing: "Задания сейчас недоступны.", start: "Начать" },
+    ar: { title: "Üben / Practice", sub: "125+ مهمة · 500+ لكل مادة", score: "النقاط", next: "التالي", nextSet: "المهام العشر التالية", again: "10 مهام جديدة", ok: "صحيح!", bad: "غير صحيح.", answer: "الإجابة الصحيحة", hint: "تلميح", qof: "مهمة", done: "انتهت هذه المجموعة.", loading: "جارٍ تحميل التمارين …", missing: "التمارين غير متاحة الآن.", start: "ابدأ التمرين" },
+    it: { title: "Üben / Practice", sub: "125+ esercizi · 500+ per materia", score: "Punti", next: "Avanti", nextSet: "Prossimi 10 esercizi", again: "Nuovi 10 esercizi", ok: "Giusto!", bad: "Non è giusto.", answer: "Risposta corretta", hint: "Suggerimento", qof: "Esercizio", done: "Questa serie è finita.", loading: "Caricamento esercizi …", missing: "Gli esercizi non sono disponibili ora.", start: "Inizia" },
+    es: { title: "Üben / Practice", sub: "125+ ejercicios · 500+ por materia", score: "Puntos", next: "Siguiente", nextSet: "Siguientes 10 ejercicios", again: "Nuevos 10 ejercicios", ok: "¡Correcto!", bad: "No es correcto.", answer: "Respuesta correcta", hint: "Pista", qof: "Ejercicio", done: "Esta serie ha terminado.", loading: "Cargando ejercicios …", missing: "Los ejercicios no están disponibles ahora.", start: "Empezar" },
+    uk: { title: "Üben / Practice", sub: "125+ завдань · 500+ на предмет", score: "Бали", next: "Далі", nextSet: "Наступні 10 завдань", again: "Нові 10 завдань", ok: "Правильно!", bad: "Неправильно.", answer: "Правильна відповідь", hint: "Підказка", qof: "Завдання", done: "Цей набір завершено.", loading: "Завдання завантажуються …", missing: "Завдання зараз недоступні.", start: "Почати" },
+    fa: { title: "Üben / Practice", sub: "۱۲۵+ تمرین · ۵۰۰+ برای هر درس", score: "امتیاز", next: "بعدی", nextSet: "۱۰ تمرین بعدی", again: "۱۰ تمرین جدید", ok: "درست!", bad: "نادرست.", answer: "پاسخ درست", hint: "راهنما", qof: "تمرین", done: "این مجموعه تمام شد.", loading: "در حال بارگذاری تمرین‌ها …", missing: "تمرین‌ها اکنون در دسترس نیستند.", start: "شروع تمرین" },
+    sr: { title: "Üben / Practice", sub: "125+ zadataka · 500+ po predmetu", score: "Poeni", next: "Dalje", nextSet: "Sledećih 10 zadataka", again: "Novih 10 zadataka", ok: "Tačno!", bad: "Netačno.", answer: "Tačan odgovor", hint: "Savet", qof: "Zadatak", done: "Ovaj set je završen.", loading: "Vežbe se učitavaju …", missing: "Vežbe trenutno nisu dostupne.", start: "Počni vežbanje" }
+  };
+  function prText() { return PR[lang()] || PR.de; }
+  function escHtml(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  var practice = { key: "", set: [], index: 0, score: 0, answered: 0, picked: null, done: false };
+  var bankState = "idle";
+  var bankWaiters = [];
+
+  function bankReady() {
+    var b = window.LS_EXERCISE_BANK;
+    return !!(b && typeof b.getRandomSet === "function");
+  }
+  function ensureBank(cb) {
+    if (bankReady()) { cb(); return; }
+    bankWaiters.push(cb);
+    if (bankState === "loading" || bankState === "missing") {
+      if (bankState === "missing") { var w = bankWaiters.splice(0); w.forEach(function (fn) { fn(); }); }
+      return;
+    }
+    bankState = "loading";
+    var s = document.createElement("script");
+    s.src = "exercise-bank-500.js";
+    s.async = true;
+    s.onload = function () { bankState = bankReady() ? "ready" : "missing"; var w = bankWaiters.splice(0); w.forEach(function (fn) { fn(); }); };
+    s.onerror = function () { bankState = "missing"; var w = bankWaiters.splice(0); w.forEach(function (fn) { fn(); }); };
+    document.head.appendChild(s);
+  }
+  function practiceKey() { return subj + "|" + grade; }
+  function loadSet(force) {
+    var key = practiceKey();
+    if (!force && practice.key === key && practice.set.length) return;
+    practice.key = key;
+    practice.index = 0;
+    practice.score = 0;
+    practice.answered = 0;
+    practice.picked = null;
+    practice.done = false;
+    practice.set = [];
+    if (!bankReady()) return;
+    try { practice.set = window.LS_EXERCISE_BANK.getRandomSet(subj, grade, 10) || []; } catch (_) { practice.set = []; }
+  }
+  function renderPractice() {
+    var box = document.getElementById("wzPractice");
+    if (!box) return;
+    var t = prText();
+    if (!bankReady()) {
+      box.innerHTML = '<div class="wz-pr-miss"><strong>' + escHtml(t.title) + "</strong><p>" + escHtml(bankState === "loading" || bankState === "idle" ? t.loading : t.missing) + "</p></div>";
+      if (bankState === "idle") ensureBank(function () { renderPractice(); });
+      return;
+    }
+    loadSet(false);
+    var poolN = 0;
+    try { poolN = (window.LS_EXERCISE_BANK.getPool(subj, grade) || []).length; } catch (_) {}
+    var h = '<section class="wz-pr" aria-label="' + escHtml(t.title) + '">';
+    h += '<div class="wz-pr-top"><div><h3>' + escHtml(t.title) + "</h3><p class=\"wz-pr-sub\">" + escHtml(subjLabel(subj)) + " · " + escHtml(gradeLabel(grade)) + " · " + escHtml(t.sub) + (poolN ? " · " + poolN : "") + "</p></div>";
+    h += '<div class="wz-pr-score">' + escHtml(t.score) + ": " + practice.score + " / " + practice.answered + "</div></div>";
+    if (!practice.set.length) {
+      h += "<p>" + escHtml(t.missing) + "</p></section>";
+      box.innerHTML = h;
+      return;
+    }
+    if (practice.done || practice.index >= practice.set.length) {
+      h += "<p class=\"wz-pr-q\">" + escHtml(t.done) + "</p>";
+      h += '<div class="wz-pr-actions"><button type="button" data-wz-new="1">' + escHtml(t.nextSet) + "</button></div></section>";
+      box.innerHTML = h;
+      return;
+    }
+    var item = practice.set[practice.index];
+    h += "<p>" + escHtml(t.qof) + " " + (practice.index + 1) + " / " + practice.set.length + (item.topic ? " · " + escHtml(item.topic) : "") + "</p>";
+    h += '<p class="wz-pr-q">' + escHtml(item.q) + "</p>";
+    h += '<div class="wz-pr-opts">';
+    (item.options || []).forEach(function (opt, i) {
+      var cls = "";
+      if (practice.picked != null) {
+        if (String(opt) === String(item.answer)) cls = " ok";
+        else if (String(opt) === String(practice.picked)) cls = " bad";
+      }
+      h += '<button type="button" data-wz-opt="' + i + '"' + (practice.picked != null ? " disabled" : "") + ' class="' + cls.trim() + '">' + escHtml(opt) + "</button>";
+    });
+    h += "</div>";
+    if (practice.picked != null) {
+      var good = String(practice.picked) === String(item.answer);
+      h += '<div class="wz-pr-fb ' + (good ? "ok" : "bad") + '">' + escHtml(good ? t.ok : t.bad);
+      if (!good) h += " " + escHtml(t.answer) + ": " + escHtml(item.answer) + ".";
+      if (item.hint) h += "<br>" + escHtml(t.hint) + ": " + escHtml(item.hint);
+      h += "</div>";
+      h += '<div class="wz-pr-actions"><button type="button" data-wz-next="1">' + escHtml(practice.index + 1 >= practice.set.length ? t.done : t.next) + '</button><button type="button" class="sec" data-wz-new="1">' + escHtml(t.nextSet) + "</button></div>";
+    } else {
+      h += '<div class="wz-pr-actions"><button type="button" class="sec" data-wz-new="1">' + escHtml(t.nextSet) + "</button></div>";
+    }
+    h += "</section>";
+    box.innerHTML = h;
+  }
+  function attachPractice() {
+    var root = document.getElementById("wzBody");
+    if (!root) return;
+    var box = document.getElementById("wzPractice");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "wzPractice";
+      root.appendChild(box);
+    }
+    renderPractice();
+  }
+
   function render() {
     var root = document.getElementById("wzBody");
     if (!root) return;
     var d = DATA[grade];
     renderSelector();
     if (subj !== "Deutsch") {
-      root.innerHTML = '<div class="wz-empty"><img src="img/fluffy/test-subj-' + subj.toLowerCase() + '.webp" alt=""><p>' + escAttr((EMPTY[lang()] || EMPTY.de).replace("{s}", subjLabel(subj))) + "</p></div>";
+      root.innerHTML = '<div id="wzPractice"></div>';
+      attachPractice();
       return;
     }
     var h = '<div class="wz-sum"><h3>Klasse ' + grade + ' – Zusammenfassung</h3><table><thead><tr><th>Wortart / Thema</th><th>Frage</th><th>Beispiel</th></tr></thead><tbody>';
@@ -376,7 +514,8 @@
       h += "</div></details>";
     });
     h += '<p class="wz-note">Deutsch-Wissen ist für alle kostenlos. Die Themen folgen dem Lehrplan für die Grundschule (Klasse 1–4).</p>';
-    root.innerHTML = h;
+    root.innerHTML = h + '<div id="wzPractice"></div>';
+    attachPractice();
   }
 
   function show(on) {
@@ -395,10 +534,29 @@
     document.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest("[data-t]");
       if (b) show(b.dataset.t === "wissen");
+      var opt = e.target.closest && e.target.closest("[data-wz-opt]");
+      if (opt && practice.picked == null && practice.set[practice.index]) {
+        var item = practice.set[practice.index];
+        var chosen = (item.options || [])[Number(opt.getAttribute("data-wz-opt"))];
+        practice.picked = chosen;
+        practice.answered += 1;
+        if (String(chosen) === String(item.answer)) practice.score += 1;
+        renderPractice();
+        return;
+      }
+      var nx = e.target.closest && e.target.closest("[data-wz-next]");
+      if (nx) {
+        if (practice.index + 1 >= practice.set.length) practice.done = true;
+        else { practice.index += 1; practice.picked = null; }
+        renderPractice();
+        return;
+      }
+      var nw = e.target.closest && e.target.closest("[data-wz-new]");
+      if (nw) { loadSet(true); renderPractice(); return; }
       var sb = e.target.closest && e.target.closest("#fWzSubj [data-ws]");
-      if (sb) { subj = sb.dataset.ws; render(); return; }
+      if (sb) { subj = sb.dataset.ws; practice.key = ""; render(); return; }
       var g = e.target.closest && e.target.closest("#fWzGrade [data-wg]");
-      if (g) { grade = Number(g.dataset.wg); render(); syncGrade(grade); }
+      if (g) { grade = Number(g.dataset.wg); practice.key = ""; render(); syncGrade(grade); }
     });
     window.addEventListener("lernschatz:langchange", function () { label(); render(); });
     window.addEventListener("lernschatz:gradechange", function (ev) {
