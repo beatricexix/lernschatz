@@ -255,7 +255,17 @@
     ".wz-bezirke span.hl{background:#fde047;color:#713f12}",
     ".wz-kreuzung{display:flex;align-items:center;gap:10px;margin-top:8px;font-weight:700;font-size:.88rem}",
     ".wz-kreuzung svg{flex:0 0 100px;background:#86efac;border-radius:12px}",
-    ".wz-strom svg{width:100%;max-width:240px;display:block;margin:0 auto 6px}"
+    ".wz-strom svg{width:100%;max-width:240px;display:block;margin:0 auto 6px}",
+    ".wz-say{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,box-shadow .12s ease,background .12s ease;position:relative}",
+    ".wz-pic.wz-say{border-color:#7dd3fc}",
+    ".wz-say:active{transform:scale(.96)}",
+    ".wz-say:focus-visible{outline:3px solid #0284c7;outline-offset:2px}",
+    ".wz-spk{display:inline-block;margin-left:4px;font-size:.78em;opacity:.8;vertical-align:middle}",
+    ".wz-cols .wz-say{border-radius:8px;padding:1px 4px}",
+    ".wz-cols .wz-say:hover,.wz-pic.wz-say:hover{background:#f0f9ff}",
+    ".wz-say.ls-tts-speaking{background:#e0f2fe!important;box-shadow:0 0 0 3px #38bdf8}",
+    ".wz-speak.ls-tts-speaking{background:#dbeafe!important}",
+    ".wz-model.wz-say{cursor:pointer}"
   ].join("\n");
 
 /* ===== LehrplanPLUS Bayern – Wissen-Karten (Renderer) ===== */
@@ -1138,13 +1148,13 @@ C({ subject: "HSU", grade: 4, category: LB[6], title: "Stromkreis & erneuerbare 
   extra_info: "⚠️ Niemals an Steckdosen experimentieren! Versuche nur mit Batterien machen.",
   mini_check_question: "Wann leuchtet das Lämpchen im Stromkreis?", correct_answer: "Wenn der Stromkreis geschlossen ist.", short_explanation: "Strom kann nur fließen, wenn der Kreis geschlossen ist. Ist er unterbrochen, bleibt das Lämpchen aus." });
 
-C({ subject: "HSU", grade: 4, category: LB[5], title: "Bayern, Deutschland & Europa",
-  short_rule: "Bayern ist ein Bundesland von Deutschland. Bayern hat 7 Regierungsbezirke, zum Beispiel Schwaben mit der Stadt Augsburg. Deutschland hat 16 Bundesländer und liegt in Europa.",
-  visual_html: '<div class="wz-bezirke">' + ["Oberbayern", "Niederbayern", "Oberpfalz", "Oberfranken", "Mittelfranken", "Unterfranken", "Schwaben (Augsburg)"].map(function (b, i) { return '<span class="' + (i === 6 ? "hl" : "") + '">' + b + "</span>"; }).join("") + '</div>' + wzChips([["🇩🇪 16 Bundesländer", "c2"], ["Bayern: München ist die Landeshauptstadt", "c3"], ["🇪🇺 Europa", "c4"]]) + '<p class="wz-cap">Nachbarländer Deutschlands: Dänemark, Polen, Tschechien, Österreich, Schweiz, Frankreich, Luxemburg, Belgien, Niederlande</p>',
-  mascot_tip: "Merke dir: Augsburg liegt in Schwaben – einem der 7 Regierungsbezirke Bayerns!",
-  example: wzSteps(["Du wohnst in Augsburg.", "Augsburg liegt im Regierungsbezirk Schwaben.", "Schwaben gehört zu Bayern, Bayern zu Deutschland, Deutschland zu Europa."]),
-  extra_info: "Deutschland hat 9 Nachbarländer.",
-  mini_check_question: "In welchem Regierungsbezirk liegt Augsburg?", correct_answer: "In Schwaben", short_explanation: "Augsburg ist die größte Stadt im Regierungsbezirk Schwaben. Schwaben liegt im Westen von Bayern." });
+C({ subject: "HSU", grade: 4, category: LB[5], title: "Deutschland & Europa – Die 16 Bundesländer",
+  short_rule: "Du wohnst in einem der 16 Bundesländer. Dein Bundesland gehört zu Deutschland. Deutschland hat 16 Bundesländer, jedes mit einer eigenen Landeshauptstadt. Die Hauptstadt von Deutschland ist Berlin. Deutschland liegt mitten in Europa und hat 9 Nachbarländer.",
+  visual_html: '<div class="wz-bezirke">' + [["Baden-Württemberg", "Stuttgart"], ["Bayern", "München"], ["Berlin", "Berlin"], ["Brandenburg", "Potsdam"], ["Bremen", "Bremen"], ["Hamburg", "Hamburg"], ["Hessen", "Wiesbaden"], ["Mecklenburg-Vorpommern", "Schwerin"], ["Niedersachsen", "Hannover"], ["Nordrhein-Westfalen", "Düsseldorf"], ["Rheinland-Pfalz", "Mainz"], ["Saarland", "Saarbrücken"], ["Sachsen", "Dresden"], ["Sachsen-Anhalt", "Magdeburg"], ["Schleswig-Holstein", "Kiel"], ["Thüringen", "Erfurt"]].map(function (b) { return '<span' + (b[0] === "Berlin" ? ' class="hl"' : "") + '>' + b[0] + ' <small>– ' + b[1] + "</small></span>"; }).join("") + '</div><p class="wz-cap">Bundesland – Landeshauptstadt · 🟡 Berlin ist auch die Hauptstadt von Deutschland</p>' + wzChips([["🇩🇪 16 Bundesländer", "c2"], ["🏛️ Hauptstadt: Berlin", "c3"], ["🤝 9 Nachbarländer", "c5"], ["🇪🇺 Europa", "c4"]]) + '<p class="wz-cap">Nachbarländer Deutschlands: Dänemark, Polen, Tschechien, Österreich, Schweiz, Frankreich, Luxemburg, Belgien, Niederlande</p>',
+  mascot_tip: "Merke dir: Deutschland hat 16 Bundesländer. Egal, wo du wohnst – dein Bundesland gehört zu Deutschland, und Berlin ist die Hauptstadt!",
+  example: wzSteps(["Du wohnst in einem der 16 Bundesländer.", "Dein Bundesland gehört zu Deutschland.", "Deutschland liegt mitten in Europa und hat 9 Nachbarländer."]),
+  extra_info: "Deutschland hat 9 Nachbarländer. Berlin, Hamburg und Bremen sind Stadtstaaten – sie sind Stadt und Bundesland zugleich.",
+  mini_check_question: "Wie viele Bundesländer hat Deutschland und wie heißt die Hauptstadt?", correct_answer: "16 Bundesländer, Hauptstadt ist Berlin.", short_explanation: "Deutschland besteht aus 16 Bundesländern. Die Hauptstadt von Deutschland ist Berlin." });
 
 C({ subject: "HSU", grade: 4, category: LB[5], title: "Fahrradprüfung & Verkehrsregeln",
   short_rule: "Ein verkehrssicheres Fahrrad hat zwei Bremsen, Licht, Reflektoren und eine Klingel. Im Straßenverkehr gelten Regeln wie rechts vor links.",
@@ -1420,14 +1430,115 @@ C({ subject: "HSU", grade: 4, category: LB[1], title: "Demokratie & Gemeinde",
       for (var k = 0; k < pb.length; k++) pb[k].textContent = u.plural;
     }
     attachPractice();
+    try { enhanceAudio(list, u); } catch (e) { try { console.warn("[Wissen] audio enhance", e); } catch (_) {} }
   }
 
-  function wzSpeak(text) {
+  /* ===== Audio: Anhoeren + Tap-to-Listen (native Android TTS bridge, Web fallback) ===== */
+  function plain(html) {
+    var d = document.createElement("div");
+    d.innerHTML = String(html == null ? "" : html);
+    return (d.textContent || "").replace(/\s+/g, " ").trim();
+  }
+  function stripEmoji(t) {
+    return String(t || "").replace(/[\u2190-\u2BFF\uFE0F\u200D\u20E3]|[\uD800-\uDBFF][\uDC00-\uDFFF]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function englishPart(t) {
+    t = stripEmoji(t);
+    var m = t.split(/\s+[\u2013\u2014-]\s+/);
+    return (m[0] || t).trim();
+  }
+  function markSay(el, text, lang) {
+    text = String(text || "").trim();
+    if (!el || !text) return;
+    el.setAttribute("data-wz-say", text);
+    el.setAttribute("data-wz-lang", lang);
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("aria-label", "listen: " + text);
+    el.classList.add("wz-say");
+    if (!el.querySelector(".wz-spk")) {
+      var ic = document.createElement("span");
+      ic.className = "wz-spk"; ic.setAttribute("aria-hidden", "true"); ic.textContent = "\uD83D\uDD0A";
+      el.appendChild(ic);
+    }
+  }
+  function cardTiles(cardEl, c) {
+    var en = c.subject === "Englisch";
+    var lang = en ? "en-GB" : "de-DE";
+    var words = [];
+    var pics = cardEl.querySelectorAll(".wz-pic");
+    for (var i = 0; i < pics.length; i++) {
+      var b = pics[i].querySelector("b");
+      var t = b ? stripEmoji(b.textContent) : "";
+      if (!t) continue;
+      if (en) t = englishPart(t);
+      markSay(pics[i], t, lang);
+      words.push(t);
+    }
+    if (en) {
+      var spans = cardEl.querySelectorAll(".wz-cols .wz-col span");
+      for (var j = 0; j < spans.length; j++) {
+        var w = englishPart(spans[j].textContent);
+        if (!w) continue;
+        markSay(spans[j], w, "en-GB");
+        words.push(w);
+      }
+      var models = cardEl.querySelectorAll(".wz-model");
+      for (var k = 0; k < models.length; k++) {
+        var mt = stripEmoji(models[k].textContent);
+        if (mt) { markSay(models[k], mt, "en-GB"); words.push(mt); }
+      }
+    }
+    return words;
+  }
+  function germanListenText(c) {
+    var parts = [stripEmoji(c.title), stripEmoji(plain(c.short_rule)), stripEmoji(plain(c.mascot_tip))];
+    return parts.filter(function (x) { return x; }).map(function (x) { return /[.!?]$/.test(x) ? x : x + "."; }).join(" ");
+  }
+  function enhanceAudio(list, u) {
+    var root = document.getElementById("wzBody");
+    if (!root) return;
+    var cards = root.querySelectorAll("details.wz-card");
+    for (var i = 0; i < cards.length && i < list.length; i++) {
+      var c = list[i], el = cards[i];
+      var en = c.subject === "Englisch";
+      var words = cardTiles(el, c);
+      var btn = el.querySelector(".wz-speak");
+      var text, lang;
+      if (en) {
+        lang = "en-GB";
+        text = words.length ? words.map(function (w) { return /[.!?]$/.test(w) ? w : w + "."; }).join(" ") : (c.speak || "");
+      } else {
+        lang = "de-DE";
+        text = germanListenText(c);
+      }
+      if (!btn && text) {
+        btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wz-speak";
+        btn.textContent = u.listen;
+        var body = el.querySelector(".wz-body");
+        var merke = body && body.querySelector(".wz-merke");
+        if (merke) body.insertBefore(btn, merke); else if (body) body.appendChild(btn);
+      }
+      if (btn && text) {
+        btn.setAttribute("data-wz-speak", text);
+        btn.setAttribute("data-wz-lang", lang);
+      }
+    }
+  }
+  function wzSpeak(text, lang, el) {
     try {
+      if (!text) return;
+      lang = lang || "en-GB";
+      if (window.LernSchatzTTS && typeof window.LernSchatzTTS.speak === "function") {
+        window.LernSchatzTTS.speak(text, lang, 0.88, el || null);
+        return;
+      }
       if (!("speechSynthesis" in window) || !window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") return;
       window.speechSynthesis.cancel();
       var ut = new SpeechSynthesisUtterance(text);
-      ut.lang = "en-GB";
+      ut.lang = lang;
       ut.rate = 0.85;
       window.speechSynthesis.speak(ut);
     } catch (_) {}
@@ -1483,7 +1594,9 @@ C({ subject: "HSU", grade: 4, category: LB[1], title: "Demokratie & Gemeinde",
         return;
       }
       var sp = e.target.closest && e.target.closest("[data-wz-speak]");
-      if (sp) { wzSpeak(sp.getAttribute("data-wz-speak")); return; }
+      if (sp) { wzSpeak(sp.getAttribute("data-wz-speak"), sp.getAttribute("data-wz-lang") || "en-GB", sp); return; }
+      var say = e.target.closest && e.target.closest("[data-wz-say]");
+      if (say) { wzSpeak(say.getAttribute("data-wz-say"), say.getAttribute("data-wz-lang") || "en-GB", say); return; }
       var ey = e.target.closest && e.target.closest("[data-wz-eye]");
       if (ey) {
         var es = ey.querySelector("span");
@@ -1505,6 +1618,13 @@ C({ subject: "HSU", grade: 4, category: LB[1], title: "Demokratie & Gemeinde",
     });
     var sel = document.getElementById("lang");
     if (sel) sel.addEventListener("change", function () { setTimeout(label, 0); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var say = e.target && e.target.closest && e.target.closest("[data-wz-say]");
+      if (!say) return;
+      e.preventDefault();
+      wzSpeak(say.getAttribute("data-wz-say"), say.getAttribute("data-wz-lang") || "en-GB", say);
+    });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();

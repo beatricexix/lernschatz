@@ -60,6 +60,7 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
     private BillingClient billingClient;
     private GoogleAuthBridge authBridge;
     private ScannerBridge scannerBridge;
+    private TTSBridge ttsBridge;
     private volatile boolean billingConnecting = false;
     private static final String BILLING_TAG = "LernSchatzBilling";
     private static final String BASE_PLAN_MONTHLY = "monatlich";
@@ -233,6 +234,12 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
             getBridge().getWebView().addJavascriptInterface(authBridge, "LernSchatzAuthNative");
             scannerBridge = new ScannerBridge(this);
             getBridge().getWebView().addJavascriptInterface(scannerBridge, "LernSchatzScanner");
+            // Native Text-to-Speech for "Anhören" / Tap-to-Listen / read-aloud (WebView speechSynthesis is unreliable)
+            ttsBridge = new TTSBridge(this);
+            getBridge().getWebView().addJavascriptInterface(ttsBridge, "LernSchatzTTSNative");
+            try {
+                getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+            } catch (Throwable ignored) {}
         }
 
         connectAndQuery();
@@ -256,6 +263,7 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
         billingHandler.removeCallbacksAndMessages(null);
         if (authBridge != null) authBridge.cancelPending();
         if (scannerBridge != null) scannerBridge.destroy();
+        if (ttsBridge != null) ttsBridge.shutdown();
         if (billingClient != null) {
             billingClient.endConnection();
         }

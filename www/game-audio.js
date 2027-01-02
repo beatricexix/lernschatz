@@ -64,8 +64,12 @@
     } catch (_) {}
     return null;
   }
+  function nativeBridgePresent() {
+    try { return !!(window.LernSchatzTTSNative && typeof window.LernSchatzTTSNative.speak === "function"); } catch (_) { return false; }
+  }
   function stopSpeech() {
     gen++;
+    try { if (window.LernSchatzTTS && window.LernSchatzTTS.__ls) window.LernSchatzTTS.stop(); } catch (_) {}
     var n = nativeTTS();
     if (n) { try { var p = n.stop(); if (p && p.catch) p.catch(function () {}); } catch (_) {} }
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
@@ -87,6 +91,12 @@
     });
   }
   function speakOne(text, lang) {
+    var L = window.LernSchatzTTS;
+    if (L && L.__ls && L.engine() !== "none" && (nativeBridgePresent() || nativeTTS())) {
+      return Promise.resolve().then(function () { return L.speak(text, lang, RATE); })
+        .then(function (ok) { log("tts " + L.engine() + (ok ? " ok" : " failed") + " [" + lang + "] " + text); return !!ok; })
+        .catch(function (e) { log("tts helper failed: " + e); return false; });
+    }
     var n = nativeTTS();
     if (n) {
       var attempt = function (l) {
@@ -428,7 +438,7 @@
     stop: stopSpeech,
     questionSegments: questionSegments,
     optionSegment: optionSegment,
-    engine: function () { return nativeTTS() ? "native" : (window.speechSynthesis ? "web" : "none"); }
+    engine: function () { if (window.LernSchatzTTS && window.LernSchatzTTS.__ls) return window.LernSchatzTTS.engine(); return nativeTTS() ? "native" : (window.speechSynthesis ? "web" : "none"); }
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

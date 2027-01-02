@@ -47,7 +47,26 @@
     sr: { title: "Pretplata za razred", sub: "Otkaži kad god želiš na Google Play", kids: "Koliko dece?", grades: "Izaberi razrede (1–4)", grade: "Razred", child: ["dete", "deteta", "dece"], single: "Pojedinačna", family: "Porodični paket", big: "Velika porodica", covers: "Svi razredi 1–4 uključeni", coversSel: "Otključano: {g}", perChild: "samo {p} / dete", save: "Popust za braću i sestre {p}", saveGrades: "Porodična pogodnost {p}", note: "2+ razreda → Porodični paket", ben: ["Radni listovi", "Igre", "Testovi", "PDF"], trust: ["🛡️ Bez reklama", "🏫 Osnovna škola", "✨ Otkaži bilo kada"], ueber: "🎯 Idealno za pripremu prelaska posle 4. razreda", cta: "Pretplati se sada", free: "Nastavi besplatno", legal: "Mesečna pretplata sa automatskim obnavljanjem, otkažite bilo kada u Google Play. Kupovina samo za roditelje.", month: "mesec", keepOne: "Najmanje jedan razred ostaje izabran.", close: "Zatvori" }
   };
 
+
+// ---- v2 review polish: extra localized strings (13 languages) ----
+var X = {
+  de: { titleOne: "Abo für dein Kind", titleMany: "Abo für deine Kinder", gradesOne: "Klasse wählen", gradesMany: "Klassen wählen", multiHint: "1–4 Klassen inklusive · Preis für das Familien-Paket", profile: "Jedes Kind: eigenes Profil", sibFrom: "Geschwister-Rabatt ab 2 Kindern", sibOn: "Geschwister-Rabatt aktiv", wissen: "Wissen", trust4: ["Ohne Werbung", "Orientiert am LehrplanPLUS", "Jederzeit kündbar", "PDF-Druck & Offline"], ban1: "Perfekt für den Schulstart: Zahlen bis 20 & erstes Lesen", ban2: "Ideal für Zahlenraum bis 100 & kleines Einmaleins", ban3: "Stark in Aufsätzen, Rechnen bis 1000 & Englisch", ban4: "Ideal für die Übertrittsvorbereitung in Klasse 4", banMany: "Ideal für Grundschule & Übertrittsvorbereitung (Kl. 1–4)", secure: "Sicher über Google Play", vat: "Alle Preise inkl. MwSt.", agb: "AGB", privacy: "Datenschutz", pgTitle: "Eltern-Check", pgSub: "Kauf nur durch Eltern", pgPrompt: "Bitte löse diese Aufgabe, um fortzufahren:", pgPh: "Ergebnis", pgCancel: "Abbrechen", pgGo: "Weiter", pgWrong: "Nicht ganz richtig – neue Aufgabe!" },
+  en: { titleOne: "Plan for your child", titleMany: "Plan for your children", gradesOne: "Choose a grade", gradesMany: "Choose grades", multiHint: "Grades 1–4 included · price is for the family pack", profile: "Each child: own profile", sibFrom: "Sibling discount from 2 children", sibOn: "Sibling discount active", wissen: "Knowledge", trust4: ["No ads", "Aligned with LehrplanPLUS", "Cancel anytime", "PDF print & offline"], ban1: "Perfect for starting school: numbers up to 20 & first reading", ban2: "Ideal for numbers up to 100 & the small times tables", ban3: "Strong in writing, arithmetic up to 1000 & English", ban4: "Ideal for Grade 4 transfer preparation", banMany: "Ideal for primary school & transfer preparation (Grades 1–4)", secure: "Secure via Google Play", vat: "All prices incl. VAT", agb: "Terms", privacy: "Privacy", pgTitle: "Parent check", pgSub: "Purchases by parents only", pgPrompt: "Please solve this question to continue:", pgPh: "Answer", pgCancel: "Cancel", pgGo: "Continue", pgWrong: "Not quite right – try a new question!" },
+  fr: { titleOne: "Abonnement pour votre enfant", titleMany: "Abonnement pour vos enfants", gradesOne: "Choisir la classe", gradesMany: "Choisir les classes", multiHint: "Classes 1–4 incluses · prix du Pack Famille", profile: "Chaque enfant : son propre profil", sibFrom: "Réduction fratrie dès 2 enfants", sibOn: "Réduction fratrie active", wissen: "Savoir", trust4: ["Sans publicité", "Inspiré du LehrplanPLUS", "Résiliable à tout moment", "PDF & hors ligne"], ban1: "Parfait pour la rentrée : nombres jusqu'à 20 & premières lectures", ban2: "Idéal pour les nombres jusqu'à 100 & les petites tables", ban3: "Fort en rédaction, calcul jusqu'à 1000 & anglais", ban4: "Idéal pour préparer le passage après la classe 4", banMany: "Idéal pour l'école primaire & le passage (classes 1–4)", secure: "Paiement sécurisé via Google Play", vat: "Tous les prix TTC", agb: "CGV", privacy: "Confidentialité", pgTitle: "Vérification parents", pgSub: "Achat réservé aux parents", pgPrompt: "Résous cette opération pour continuer :", pgPh: "Réponse", pgCancel: "Annuler", pgGo: "Continuer", pgWrong: "Incorrect – nouvelle question !" },
+  ro: { titleOne: "Abonament pentru copilul tău", titleMany: "Abonament pentru copiii tăi", gradesOne: "Alege clasa", gradesMany: "Alege clasele", multiHint: "Clasele 1–4 incluse · prețul Pachetului Familie", profile: "Fiecare copil: profil propriu", sibFrom: "Reducere frați de la 2 copii", sibOn: "Reducere frați activă", wissen: "Cunoștințe", trust4: ["Fără reclame", "Orientat după LehrplanPLUS", "Anulabil oricând", "PDF & offline"], ban1: "Perfect pentru începutul școlii: numere până la 20 & primele lecturi", ban2: "Ideal pentru numere până la 100 & tabla înmulțirii mică", ban3: "Puternic la compuneri, calcul până la 1000 & engleză", ban4: "Ideal pentru pregătirea trecerii din clasa a 4-a", banMany: "Ideal pentru școala primară & pregătirea trecerii (clasele 1–4)", secure: "Plată sigură prin Google Play", vat: "Toate prețurile includ TVA", agb: "Termeni", privacy: "Confidențialitate", pgTitle: "Verificare părinți", pgSub: "Achiziții doar pentru părinți", pgPrompt: "Rezolvă această operație pentru a continua:", pgPh: "Rezultat", pgCancel: "Anulează", pgGo: "Continuă", pgWrong: "Incorect – întrebare nouă!" },
+  tr: { titleOne: "Çocuğun için abonelik", titleMany: "Çocukların için abonelik", gradesOne: "Sınıf seç", gradesMany: "Sınıfları seç", multiHint: "1–4. sınıflar dahil · Aile Paketi fiyatı", profile: "Her çocuk: kendi profili", sibFrom: "2 çocuktan itibaren kardeş indirimi", sibOn: "Kardeş indirimi aktif", wissen: "Bilgi", trust4: ["Reklamsız", "LehrplanPLUS'a yönelik", "İstediğin zaman iptal", "PDF & çevrimdışı"], ban1: "Okula başlangıç için mükemmel: 20'ye kadar sayılar & ilk okuma", ban2: "100'e kadar sayılar & küçük çarpım tablosu için ideal", ban3: "Kompozisyon, 1000'e kadar işlem & İngilizcede güçlü", ban4: "4. sınıf geçiş sınavına hazırlık için ideal", banMany: "İlkokul & geçiş sınavı hazırlığı için ideal (1–4. sınıf)", secure: "Google Play ile güvenli ödeme", vat: "Tüm fiyatlara KDV dahildir", agb: "Koşullar", privacy: "Gizlilik", pgTitle: "Veli kontrolü", pgSub: "Satın alma yalnızca veliler içindir", pgPrompt: "Devam etmek için bu işlemi çöz:", pgPh: "Sonuç", pgCancel: "İptal", pgGo: "Devam", pgWrong: "Yanlış – yeni soru!" },
+  pl: { titleOne: "Subskrypcja dla twojego dziecka", titleMany: "Subskrypcja dla twoich dzieci", gradesOne: "Wybierz klasę", gradesMany: "Wybierz klasy", multiHint: "Klasy 1–4 w cenie · cena Pakietu Rodzinnego", profile: "Każde dziecko: własny profil", sibFrom: "Zniżka dla rodzeństwa od 2 dzieci", sibOn: "Zniżka dla rodzeństwa aktywna", wissen: "Wiedza", trust4: ["Bez reklam", "Zgodnie z LehrplanPLUS", "Anuluj w każdej chwili", "PDF & offline"], ban1: "Idealne na start szkoły: liczby do 20 i pierwsze czytanie", ban2: "Idealne dla liczb do 100 i małej tabliczki mnożenia", ban3: "Mocne w wypracowaniach, liczeniu do 1000 i angielskim", ban4: "Idealne do przygotowania do przejścia po klasie 4", banMany: "Idealne dla szkoły podstawowej i przygotowania do przejścia (kl. 1–4)", secure: "Bezpiecznie przez Google Play", vat: "Wszystkie ceny zawierają VAT", agb: "Regulamin", privacy: "Prywatność", pgTitle: "Kontrola rodzica", pgSub: "Zakupy tylko dla rodziców", pgPrompt: "Rozwiąż zadanie, aby kontynuować:", pgPh: "Wynik", pgCancel: "Anuluj", pgGo: "Dalej", pgWrong: "Niepoprawnie – nowe pytanie!" },
+  ru: { titleOne: "Подписка для вашего ребёнка", titleMany: "Подписка для ваших детей", gradesOne: "Выберите класс", gradesMany: "Выберите классы", multiHint: "Классы 1–4 включены · цена Семейного пакета", profile: "У каждого ребёнка свой профиль", sibFrom: "Скидка для братьев и сестёр от 2 детей", sibOn: "Скидка для братьев и сестёр активна", wissen: "Знания", trust4: ["Без рекламы", "По программе LehrplanPLUS", "Отмена в любое время", "PDF и офлайн"], ban1: "Отлично для начала школы: числа до 20 и первое чтение", ban2: "Идеально для чисел до 100 и таблицы умножения", ban3: "Сильно в сочинениях, счёте до 1000 и английском", ban4: "Идеально для подготовки к переходу после 4 класса", banMany: "Идеально для начальной школы и подготовки к переходу (1–4 кл.)", secure: "Безопасная оплата через Google Play", vat: "Все цены включают НДС", agb: "Условия", privacy: "Конфиденциальность", pgTitle: "Проверка для родителей", pgSub: "Покупки только для родителей", pgPrompt: "Решите задачу, чтобы продолжить:", pgPh: "Ответ", pgCancel: "Отмена", pgGo: "Далее", pgWrong: "Неверно — новая задача!" },
+  ar: { titleOne: "اشتراك لطفلك", titleMany: "اشتراك لأطفالك", gradesOne: "اختر الصف", gradesMany: "اختر الصفوف", multiHint: "الصفوف 1–4 مشمولة · سعر باقة العائلة", profile: "لكل طفل ملفه الخاص", sibFrom: "خصم الإخوة ابتداءً من طفلين", sibOn: "خصم الإخوة مفعّل", wissen: "المعرفة", trust4: ["بدون إعلانات", "وفق منهج LehrplanPLUS", "إلغاء في أي وقت", "PDF وبدون إنترنت"], ban1: "مثالي لبداية المدرسة: الأعداد حتى 20 والقراءة الأولى", ban2: "مثالي للأعداد حتى 100 وجدول الضرب الصغير", ban3: "قوي في التعبير والحساب حتى 1000 والإنجليزية", ban4: "مثالي للتحضير للانتقال بعد الصف الرابع", banMany: "مثالي للمدرسة الابتدائية والتحضير للانتقال (الصفوف 1–4)", secure: "دفع آمن عبر Google Play", vat: "جميع الأسعار شاملة ضريبة القيمة المضافة", agb: "الشروط", privacy: "الخصوصية", pgTitle: "تحقق الوالدين", pgSub: "الشراء للآباء فقط", pgPrompt: "حل هذه المسألة للمتابعة:", pgPh: "الناتج", pgCancel: "إلغاء", pgGo: "متابعة", pgWrong: "غير صحيح – سؤال جديد!" },
+  it: { titleOne: "Abbonamento per tuo figlio", titleMany: "Abbonamento per i tuoi figli", gradesOne: "Scegli la classe", gradesMany: "Scegli le classi", multiHint: "Classi 1–4 incluse · prezzo del Pacchetto Famiglia", profile: "Ogni bambino: il proprio profilo", sibFrom: "Sconto fratelli da 2 bambini", sibOn: "Sconto fratelli attivo", wissen: "Sapere", trust4: ["Senza pubblicità", "Orientato al LehrplanPLUS", "Disdici quando vuoi", "PDF & offline"], ban1: "Perfetto per l'inizio della scuola: numeri fino a 20 e prime letture", ban2: "Ideale per i numeri fino a 100 e le tabelline", ban3: "Forte nei temi, nel calcolo fino a 1000 e in inglese", ban4: "Ideale per preparare il passaggio dopo la classe 4", banMany: "Ideale per la scuola primaria e il passaggio (classi 1–4)", secure: "Pagamento sicuro con Google Play", vat: "Tutti i prezzi IVA inclusa", agb: "Termini", privacy: "Privacy", pgTitle: "Verifica genitori", pgSub: "Acquisto riservato ai genitori", pgPrompt: "Risolvi questa operazione per continuare:", pgPh: "Risultato", pgCancel: "Annulla", pgGo: "Continua", pgWrong: "Non corretto – nuova domanda!" },
+  es: { titleOne: "Suscripción para tu hijo", titleMany: "Suscripción para tus hijos", gradesOne: "Elige el curso", gradesMany: "Elige los cursos", multiHint: "Cursos 1–4 incluidos · precio del Pack Familiar", profile: "Cada niño: su propio perfil", sibFrom: "Descuento hermanos desde 2 niños", sibOn: "Descuento hermanos activo", wissen: "Saber", trust4: ["Sin anuncios", "Basado en LehrplanPLUS", "Cancela cuando quieras", "PDF y sin conexión"], ban1: "Perfecto para empezar el colegio: números hasta 20 y primeras lecturas", ban2: "Ideal para números hasta 100 y las tablas de multiplicar", ban3: "Fuerte en redacciones, cálculo hasta 1000 e inglés", ban4: "Ideal para preparar el paso tras 4.º curso", banMany: "Ideal para primaria y el paso de etapa (cursos 1–4)", secure: "Pago seguro con Google Play", vat: "Todos los precios incluyen IVA", agb: "Condiciones", privacy: "Privacidad", pgTitle: "Control parental", pgSub: "Compra solo para padres", pgPrompt: "Resuelve esta operación para continuar:", pgPh: "Resultado", pgCancel: "Cancelar", pgGo: "Continuar", pgWrong: "Incorrecto – ¡nueva pregunta!" },
+  uk: { titleOne: "Підписка для вашої дитини", titleMany: "Підписка для ваших дітей", gradesOne: "Оберіть клас", gradesMany: "Оберіть класи", multiHint: "Класи 1–4 включено · ціна Сімейного пакета", profile: "У кожної дитини свій профіль", sibFrom: "Знижка для братів і сестер від 2 дітей", sibOn: "Знижка для братів і сестер активна", wissen: "Знання", trust4: ["Без реклами", "За програмою LehrplanPLUS", "Скасування будь-коли", "PDF та офлайн"], ban1: "Чудово для початку школи: числа до 20 і перше читання", ban2: "Ідеально для чисел до 100 і таблиці множення", ban3: "Сильно в творах, лічбі до 1000 та англійській", ban4: "Ідеально для підготовки до переходу після 4 класу", banMany: "Ідеально для початкової школи та підготовки до переходу (1–4 кл.)", secure: "Безпечна оплата через Google Play", vat: "Усі ціни включають ПДВ", agb: "Умови", privacy: "Конфіденційність", pgTitle: "Перевірка для батьків", pgSub: "Покупки лише для батьків", pgPrompt: "Розв’яжіть задачу, щоб продовжити:", pgPh: "Відповідь", pgCancel: "Скасувати", pgGo: "Далі", pgWrong: "Неправильно — нове питання!" },
+  fa: { titleOne: "اشتراک برای فرزند شما", titleMany: "اشتراک برای فرزندان شما", gradesOne: "انتخاب پایه", gradesMany: "انتخاب پایه‌ها", multiHint: "پایه‌های ۱ تا ۴ شامل است · قیمت بسته خانواده", profile: "هر فرزند: نمایهٔ خودش", sibFrom: "تخفیف خواهر و برادر از ۲ فرزند", sibOn: "تخفیف خواهر و برادر فعال است", wissen: "دانش", trust4: ["بدون تبلیغ", "بر پایهٔ LehrplanPLUS", "لغو در هر زمان", "PDF و آفلاین"], ban1: "عالی برای شروع مدرسه: اعداد تا ۲۰ و اولین خواندن", ban2: "مناسب برای اعداد تا ۱۰۰ و جدول ضرب کوچک", ban3: "قوی در انشا، محاسبه تا ۱۰۰۰ و انگلیسی", ban4: "مناسب آمادگی برای انتقال پس از پایه چهارم", banMany: "مناسب دبستان و آمادگی انتقال (پایه‌های ۱ تا ۴)", secure: "پرداخت امن از طریق Google Play", vat: "همه قیمت‌ها شامل مالیات بر ارزش افزوده", agb: "شرایط", privacy: "حریم خصوصی", pgTitle: "بررسی والدین", pgSub: "خرید فقط توسط والدین", pgPrompt: "برای ادامه این مسئله را حل کنید:", pgPh: "پاسخ", pgCancel: "لغو", pgGo: "ادامه", pgWrong: "نادرست – سؤال جدید!" },
+  sr: { titleOne: "Pretplata za tvoje dete", titleMany: "Pretplata za tvoju decu", gradesOne: "Izaberi razred", gradesMany: "Izaberi razrede", multiHint: "Razredi 1–4 uključeni · cena Porodičnog paketa", profile: "Svako dete: sopstveni profil", sibFrom: "Popust za braću i sestre od 2 deteta", sibOn: "Popust za braću i sestre aktivan", wissen: "Znanje", trust4: ["Bez reklama", "U skladu sa LehrplanPLUS", "Otkaži bilo kada", "PDF i oflajn"], ban1: "Savršeno za polazak u školu: brojevi do 20 i prvo čitanje", ban2: "Idealno za brojeve do 100 i malu tablicu množenja", ban3: "Jako u sastavima, računanju do 1000 i engleskom", ban4: "Idealno za pripremu prelaska posle 4. razreda", banMany: "Idealno za osnovnu školu i pripremu prelaska (raz. 1–4)", secure: "Bezbedno preko Google Play", vat: "Sve cene uključuju PDV", agb: "Uslovi", privacy: "Privatnost", pgTitle: "Provera za roditelje", pgSub: "Kupovina samo za roditelje", pgPrompt: "Rešite ovaj zadatak da biste nastavili:", pgPh: "Rezultat", pgCancel: "Otkaži", pgGo: "Nastavi", pgWrong: "Netačno – novo pitanje!" }
+};
+
   var state = { children: 1, grades: {}, menuOpen: false, inited: false };
+  var gate = { open: false, a: 0, b: 0, op: "+", ans: 0, sku: "" };
 
   function lang() {
     var l = "de";
@@ -55,7 +74,15 @@
     l = String(l).slice(0, 2).toLowerCase();
     return LANGS.indexOf(l) >= 0 ? l : "de";
   }
-  function tx() { return T[lang()] || T.de; }
+  function tx() {
+    var l = lang();
+    var base = T[l] || T.de;
+    var more = X[l] || X.de;
+    var o = {}, k;
+    for (k in base) o[k] = base[k];
+    for (k in more) o[k] = more[k];
+    return o;
+  }
   // Like esc(), but keeps each € amount in its own <bdi> so RTL sentences (ar/fa) still show €10,00.
   function escM(s) {
     return String(s).split(/(€\s?[\d.,٫٬]+|[\d.,٫٬]+\s?€)/).map(function (part, i) {
@@ -68,7 +95,8 @@
     var n;
     try { n = new Intl.NumberFormat(LOCALES[lang()] || "de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v); }
     catch (_) { n = v.toFixed(2).replace(".", ","); }
-    return "€" + n;
+    // European format: amount first, then the € sign ("15,00 €"); English keeps "€15.00".
+    return lang() === "en" ? "€" + n : n + "\u00a0€";
   }
   function num(v) {
     try { return new Intl.NumberFormat(LOCALES[lang()] || "de-DE").format(v); } catch (_) { return String(v); }
@@ -126,6 +154,15 @@
     return gs.map(function (g) { return t.grade + " " + num(g); }).join(", ");
   }
 
+  var SVG = {
+    child: '<svg class="lsf-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="#f7b7cf" stroke="#c2557f" stroke-width="1.6"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6" fill="#fbd3e2" stroke="#c2557f" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    shield: '<svg class="lsf-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l7.5 2.8v5.6c0 4.6-3.1 8.3-7.5 9.9-4.4-1.6-7.5-5.3-7.5-9.9V5.6z" fill="#bfeee4" stroke="#0f8f80" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.6 12.2l2.3 2.3 4.6-4.8" fill="none" stroke="#0f8f80" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    book: '<svg class="lsf-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.2c2.8-1 5.6-.8 8.5 1 2.9-1.8 5.7-2 8.5-1v13.3c-2.8-1-5.6-.8-8.5 1-2.9-1.8-5.7-2-8.5-1z" fill="#e6d6fb" stroke="#7c55b8" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 6.2v13.3" stroke="#7c55b8" stroke-width="1.6"/></svg>',
+    cal: '<svg class="lsf-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="#ffe6b0" stroke="#c98a1c" stroke-width="1.7"/><path d="M3.5 9.6h17M8 3.2v3.4M16 3.2v3.4" stroke="#c98a1c" stroke-width="1.7" stroke-linecap="round"/><path d="M8.4 14.8l2.4 2.3 4.8-4.8" fill="none" stroke="#0f8f80" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    print: '<svg class="lsf-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3.8h10V8" fill="#fff" stroke="#4f7fb8" stroke-width="1.7" stroke-linejoin="round"/><rect x="3.2" y="8" width="17.6" height="8.6" rx="2.4" fill="#cfe3f8" stroke="#4f7fb8" stroke-width="1.7"/><rect x="7" y="13.4" width="10" height="6.8" rx="1.2" fill="#fff" stroke="#4f7fb8" stroke-width="1.6"/><circle cx="17.3" cy="11" r="1" fill="#4f7fb8"/></svg>',
+    lock: '<svg class="lsf-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="3" fill="#ffe6b0" stroke="#b7791f" stroke-width="1.7"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" fill="none" stroke="#b7791f" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="15.4" r="1.6" fill="#b7791f"/></svg>'
+  };
+
   var rendering = false;
   function setText(el, value) {
     if (el.textContent !== value || el.childElementCount) el.textContent = value;
@@ -155,7 +192,7 @@
     var t = tx();
 
     var tEl = m.querySelector("#subModalT"), sEl = m.querySelector("#subModalS");
-    if (tEl) setText(tEl, t.title);
+    if (tEl) setText(tEl, state.children >= 2 ? t.titleMany : t.titleOne);
     if (sEl) setText(sEl, t.sub);
     var x = m.querySelector("#subModalX");
     if (x && x.getAttribute("aria-label") !== t.close) x.setAttribute("aria-label", t.close);
@@ -174,28 +211,40 @@
     html += '<div class="lsf-col lsf-kids">' +
       '<div class="lsf-lbl" id="lsfKidsLbl">' + '<bdi>' + esc(t.kids) + '</bdi>' + '</div>' +
       '<button type="button" class="lsf-dd" id="lsfKidsBtn" aria-haspopup="listbox" aria-expanded="' + (state.menuOpen ? "true" : "false") + '" aria-labelledby="lsfKidsLbl lsfKidsBtn">' +
-        '<span class="lsf-dd-ico" aria-hidden="true">👧</span><span class="lsf-dd-txt">' + '<bdi>' + esc(childLabel(state.children)) + '</bdi>' + '</span><span class="lsf-dd-car" aria-hidden="true">▾</span>' +
+        '<span class="lsf-dd-ico" aria-hidden="true">' + SVG.child + '</span><span class="lsf-dd-txt">' + '<bdi>' + esc(childLabel(state.children)) + '</bdi>' + '</span><span class="lsf-dd-car" aria-hidden="true">▾</span>' +
       '</button>' +
       '<div class="lsf-menu" id="lsfKidsMenu" role="listbox"' + (state.menuOpen ? "" : " hidden") + '>';
     for (var n = 1; n <= 10; n++) {
       html += '<button type="button" class="lsf-opt" role="option" data-kids="' + n + '" aria-selected="' + (n === state.children ? "true" : "false") + '"><span>' + '<bdi>' + esc(childLabel(n)) + '</bdi>' + '</span>' + (n === state.children ? '<span aria-hidden="true">✓</span>' : "") + '</button>';
     }
     html += '</div>';
-    if (state.children === 1 && gs.length >= 2) html += '<p class="lsf-kids-hint">' + '<bdi>' + esc(t.note) + '</bdi>' + '</p>';
-    html += '<div class="lsf-kids-deco" aria-hidden="true"><img src="img/fluffy/avatar-bunny.webp" alt=""><img src="img/fluffy/avatar-bear.webp" alt=""><img src="img/fluffy/avatar-fox.webp" alt=""></div>';
+    var multi = state.children >= 2;
+    var sibActive = multi || plan.family;
+    html += '<div class="lsf-mini' + (sibActive ? " is-active" : "") + '">' +
+      '<span class="lsf-mini-a"><bdi>' + esc(t.profile) + '</bdi></span>' +
+      '<span class="lsf-mini-b"><bdi>' + esc(sibActive ? t.sibOn : t.sibFrom) + '</bdi></span>' +
+    '</div>';
+    var activeMascots = state.children === 1 ? 1 : (state.children === 2 ? 2 : 3);
+    var mascots = ["avatar-bunny", "avatar-bear", "avatar-fox"];
+    html += '<div class="lsf-kids-deco" aria-hidden="true">' + mascots.map(function (mname, mi) {
+      return '<img class="' + (mi < activeMascots ? "is-on" : "") + '" src="img/fluffy/' + mname + '.webp" alt="">';
+    }).join("") + '</div>';
     html += '</div>';
 
-    html += '<div class="lsf-col lsf-grades"><div class="lsf-lbl">' + '<bdi>' + esc(t.grades) + '</bdi>' + '</div><div class="lsf-grades-list" role="group" aria-label="' + esc(t.grades) + '">';
+        var gradesLbl = multi ? t.gradesMany : t.gradesOne;
+    html += '<div class="lsf-col lsf-grades"><div class="lsf-lbl">' + '<bdi>' + esc(gradesLbl) + '</bdi>' + '</div><div class="lsf-grades-list' + (multi ? " is-check" : " is-radio") + '" role="' + (multi ? "group" : "radiogroup") + '" aria-label="' + esc(gradesLbl) + '">';
     [1, 2, 3, 4].forEach(function (g) {
       var on = !!state.grades[g];
-      html += '<button type="button" class="lsf-grade" role="checkbox" aria-checked="' + (on ? "true" : "false") + '" data-grade="' + g + '">' +
+      html += '<button type="button" class="lsf-grade" role="' + (multi ? "checkbox" : "radio") + '" aria-checked="' + (on ? "true" : "false") + '" data-grade="' + g + '">' +
         '<span class="lsf-box" aria-hidden="true"><img src="img/fluffy/ui-check.webp" alt=""></span>' +
         '<img src="img/fluffy/test-grade-' + g + '.webp" alt="">' +
         '<span class="lsf-g-name">' + '<bdi>' + esc(t.grade + " " + num(g)) + '</bdi>' + '</span>' +
         '<span class="lsf-g-price">' + '<bdi>' + esc(money(GRADE_PRICE[g])) + '</bdi>' + '</span>' +
       '</button>';
     });
-    html += '</div></div></div>';
+    html += '</div>';
+    if (multi) html += '<p class="lsf-grades-hint"><bdi>' + esc(t.multiHint) + '</bdi></p>';
+    html += '</div></div>';
 
     // Price card
     var planName;
@@ -218,9 +267,11 @@
     html += '</div>';
 
     // Benefits + trust
-    html += '<div class="lsf-benefits">' + t.ben.map(function (b) { return '<span><i>✓</i>' + '<bdi>' + esc(b) + '</bdi>' + '</span>'; }).join("") + '</div>';
-    html += '<div class="lsf-trust">' + t.trust.map(function (b) { return '<span>' + '<bdi>' + esc(b) + '</bdi>' + '</span>'; }).join("") + '</div>';
-    html += '<div class="lsf-uebertritt"' + (state.grades[4] ? "" : " hidden") + '>' + '<bdi>' + esc(t.ueber) + '</bdi>' + '</div>';
+    var ben = [t.ben[0], t.ben[1], t.ben[2], t.wissen];
+    html += '<div class="lsf-benefits">' + ben.map(function (b) { return '<span><i>✓</i>' + '<bdi>' + esc(b) + '</bdi>' + '</span>'; }).join("") + '</div>';
+    var tIcons = [SVG.shield, SVG.book, SVG.cal, SVG.print];
+    html += '<div class="lsf-trust">' + t.trust4.map(function (b, bi) { return '<span>' + tIcons[bi] + '<bdi>' + esc(b) + '</bdi>' + '</span>'; }).join("") + '</div>';
+    html += '<div class="lsf-uebertritt"><bdi>' + esc(bannerText(t, gs)) + '</bdi></div>';
 
     // CTA — inside #subs with data-sub so parent gate + billing handler apply
     html += '<button type="button" class="lsf-cta" id="lsfCta" data-sub="' + esc(plan.sku) + '" data-grades="' + gs.join(",") + '" data-children="' + plan.kids + '">' +
@@ -244,7 +295,13 @@
     var foot = body.querySelector(".ls-sub-foot");
     if (!foot) { foot = document.createElement("div"); foot.className = "ls-sub-foot"; body.appendChild(foot); }
     if (!foot.classList.contains("lsf-foot")) foot.classList.add("lsf-foot");
-    setHtml(foot, '<p>' + '<bdi>' + esc(t.legal) + '</bdi>' + '</p>');
+    setHtml(foot,
+      '<p><bdi>' + esc(t.legal) + '</bdi></p>' +
+      '<p class="lsf-legal2"><bdi>' + esc(t.secure) + '</bdi> · <bdi>' + esc(t.vat) + '</bdi></p>' +
+      '<p class="lsf-links"><a href="https://beatricexix.github.io/lernschatz/agb" data-ext="1" target="_blank" rel="noopener">' + esc(t.agb) + '</a>' +
+      ' <span aria-hidden="true">·</span> ' +
+      '<a href="https://beatricexix.github.io/lernschatz/datenschutz" data-ext="1" target="_blank" rel="noopener">' + esc(t.privacy) + '</a></p>');
+    renderGate();
     if (foot.parentNode !== body || body.lastElementChild !== foot) body.appendChild(foot);
 
     bind(subs);
@@ -261,6 +318,12 @@
       b.onclick = function (e) {
         e.stopPropagation();
         state.children = Math.max(1, Math.min(10, Number(b.dataset.kids) || 1));
+        if (state.children === 1 && selectedGrades().length > 1) {
+          var keep = selectedGrades();
+          var k = keep.indexOf(currentGrade()) >= 0 ? currentGrade() : keep[keep.length - 1];
+          state.grades = {};
+          state.grades[k] = true;
+        }
         state.menuOpen = false;
         render();
       };
@@ -270,6 +333,13 @@
         e.stopPropagation();
         var g = Number(b.dataset.grade);
         var gs = selectedGrades();
+        if (state.children === 1) { // radio mode: exactly one grade
+          state.grades = {};
+          state.grades[g] = true;
+          state.menuOpen = false;
+          render();
+          return;
+        }
         if (state.grades[g]) {
           if (gs.length <= 1) { toast(tx().keepOne); return; } // keep at least one grade
           state.grades[g] = false;
@@ -281,6 +351,159 @@
       };
     });
   }
+
+  function bannerText(t, gs) {
+    if (state.children >= 2 || gs.length !== 1) return t.banMany;
+    return t["ban" + gs[0]] || t.banMany;
+  }
+
+  // ---------- Inline parental gate (before Google Play Billing) ----------
+  function newGateQuestion() {
+    if (Math.random() < 0.5) {
+      gate.a = 23 + Math.floor(Math.random() * 45); // 23..67
+      gate.b = 14 + Math.floor(Math.random() * 35); // 14..48
+      gate.op = "+";
+      gate.ans = gate.a + gate.b;
+    } else {
+      gate.a = 6 + Math.floor(Math.random() * 4); // 6..9
+      gate.b = 6 + Math.floor(Math.random() * 4); // 6..9
+      gate.op = "×";
+      gate.ans = gate.a * gate.b;
+    }
+  }
+  function gateQuestionText() {
+    return num(gate.a) + " " + gate.op + " " + num(gate.b) + " = ?";
+  }
+  function gateEl() {
+    var m = document.getElementById("subModal");
+    var card = m && m.querySelector(".ls-sub-card");
+    if (!card) return null;
+    var el = card.querySelector(".lsf-pg");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "lsf-pg";
+      el.setAttribute("role", "dialog");
+      el.setAttribute("aria-modal", "true");
+      el.hidden = true;
+      card.appendChild(el);
+      el.addEventListener("click", function (e) {
+        if (e.target === el || (e.target.closest && e.target.closest(".lsf-pg-cancel"))) { e.stopPropagation(); closeGate(); }
+      });
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); checkGate(); }
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeGate(); }
+      });
+    }
+    return el;
+  }
+  function renderGate() {
+    var el = gateEl();
+    if (!el) return;
+    if (!gate.open) { el.hidden = true; return; }
+    var t = tx();
+    var l = lang();
+    el.dir = (l === "ar" || l === "fa") ? "rtl" : "ltr";
+    var keepVal = "";
+    var oldInp = el.querySelector(".lsf-pg-inp");
+    if (oldInp) keepVal = oldInp.value;
+    var oldErr = el.querySelector(".lsf-pg-err");
+    var errShown = oldErr && !oldErr.hidden ? oldErr.textContent : "";
+    el.innerHTML =
+      '<div class="lsf-pg-box">' +
+        '<div class="lsf-pg-head">' + SVG.lock + '<div><strong>' + esc(t.pgTitle) + '</strong><span>' + esc(t.pgSub) + '</span></div></div>' +
+        '<p class="lsf-pg-prompt"><bdi>' + esc(t.pgPrompt) + '</bdi></p>' +
+        '<div class="lsf-pg-q"><bdi>' + esc(gateQuestionText()) + '</bdi></div>' +
+        '<input class="lsf-pg-inp" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="' + esc(t.pgPh) + '" placeholder="' + esc(t.pgPh) + '">' +
+        '<p class="lsf-pg-err" role="alert"' + (errShown ? "" : " hidden") + '>' + esc(errShown) + '</p>' +
+        '<div class="lsf-pg-actions">' +
+          '<button type="button" class="lsf-pg-cancel">' + esc(t.pgCancel) + '</button>' +
+          '<button type="button" class="lsf-pg-go">' + esc(t.pgGo) + '</button>' +
+        '</div>' +
+      '</div>';
+    el.querySelector(".lsf-pg-inp").value = keepVal;
+    el.querySelector(".lsf-pg-go").onclick = function (e) { e.stopPropagation(); checkGate(); };
+    el.hidden = false;
+  }
+  function openGate(sku) {
+    gate.open = true;
+    gate.sku = sku;
+    newGateQuestion();
+    var el = gateEl();
+    if (el) { var inp = el.querySelector(".lsf-pg-inp"); if (inp) inp.value = ""; var er = el.querySelector(".lsf-pg-err"); if (er) er.hidden = true; }
+    renderGate();
+    el = gateEl();
+    var i = el && el.querySelector(".lsf-pg-inp");
+    if (i) setTimeout(function () { try { i.focus(); } catch (_) {} }, 60);
+  }
+  function closeGate() {
+    gate.open = false;
+    gate.sku = "";
+    var el = gateEl();
+    if (el) el.hidden = true;
+  }
+  function checkGate() {
+    var el = gateEl();
+    if (!el) return;
+    var inp = el.querySelector(".lsf-pg-inp");
+    var raw = String(inp ? inp.value : "").trim()
+      .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+    if (raw !== "" && Number(raw) === gate.ans) {
+      var sku = gate.sku || computePlan().sku;
+      closeGate();
+      startPurchase(sku);
+    } else {
+      var err = el.querySelector(".lsf-pg-err");
+      if (err) { err.textContent = tx().pgWrong; err.hidden = false; }
+      newGateQuestion();
+      var q = el.querySelector(".lsf-pg-q");
+      if (q) q.innerHTML = "<bdi>" + esc(gateQuestionText()) + "</bdi>";
+      if (inp) { inp.value = ""; try { inp.focus(); } catch (_) {} }
+    }
+  }
+  function startPurchase(sku) {
+    var bridge = window.LernSchatzBilling;
+    if (bridge && typeof bridge.purchase === "function") { bridge.purchase(sku, "sub"); return; }
+    // Browser / no bridge: reuse the existing #subs handler (shows its normal notice).
+    var subs = document.getElementById("subs");
+    if (!subs) return;
+    var tmp = document.createElement("span");
+    tmp.setAttribute("data-sub", sku);
+    tmp.setAttribute("data-lsf-pass", "1");
+    tmp.style.display = "none";
+    subs.appendChild(tmp);
+    try { tmp.click(); } finally { if (tmp.parentNode) tmp.parentNode.removeChild(tmp); }
+  }
+  // Intercept the CTA BEFORE the document-level capture gate in onboarding-free.js,
+  // so only this inline Eltern-Check is shown; billing is called only after a correct answer.
+  window.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("#lsfCta") : null;
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    openGate(b.getAttribute("data-sub"));
+  }, true);
+  // Android Back closes the inline gate first.
+  (function wrapBack() {
+    function install() {
+      if (window.__lsfGateBackWrapped || typeof window.LernSchatzBack !== "function") return;
+      var prev = window.LernSchatzBack;
+      window.LernSchatzBack = function () {
+        if (gate.open) { closeGate(); return true; }
+        return prev.apply(this, arguments);
+      };
+      window.__lsfGateBackWrapped = true;
+    }
+    install();
+    window.addEventListener("load", install);
+    document.addEventListener("DOMContentLoaded", install);
+  })();
+  window.LSFluffySubGate = {
+    isOpen: function () { return gate.open; },
+    answer: function () { return gate.ans; },
+    close: closeGate
+  };
 
   function toast(msg) {
     var m = document.getElementById("subModal");
@@ -340,6 +563,7 @@
     var isOpen = m.classList.contains("open");
     if (!isOpen) {
       wasOpen = false;
+      if (gate.open) closeGate();
       return;
     }
     // A close and reopen before the observer callback are still a new opening.
