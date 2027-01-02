@@ -59,6 +59,7 @@ import org.json.JSONObject;
 public class MainActivity extends BridgeActivity implements PurchasesUpdatedListener {
     private BillingClient billingClient;
     private GoogleAuthBridge authBridge;
+    private ScannerBridge scannerBridge;
     private volatile boolean billingConnecting = false;
     private static final String BILLING_TAG = "LernSchatzBilling";
     private static final String BASE_PLAN_MONTHLY = "monatlich";
@@ -73,12 +74,20 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
 
     private static final Map<String, Integer> SUB_MAP = new HashMap<>();
     private static final Map<String, Integer> INAPP_MAP = new HashMap<>();
+    private static final Set<String> FAMILY_SUBS = new LinkedHashSet<>();
 
     static {
         SUB_MAP.put("sub_klasse_1", 1);
         SUB_MAP.put("sub_klasse_2", 2);
         SUB_MAP.put("sub_klasse_3", 3);
         SUB_MAP.put("sub_klasse_4", 4);
+
+        // Familien-Paket subscriptions: each one unlocks all grades 1-4
+        FAMILY_SUBS.add("sub_familie_2");
+        FAMILY_SUBS.add("sub_familie_3");
+        FAMILY_SUBS.add("sub_familie_4");
+        FAMILY_SUBS.add("sub_familie_5");
+        FAMILY_SUBS.add("sub_familie_6plus");
 
         INAPP_MAP.put("inapp_klasse_1", 1);
         INAPP_MAP.put("inapp_klasse_2", 2);
@@ -222,6 +231,8 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
             getBridge().getWebView().addJavascriptInterface(authBridge, "LernSchatzAuth");
             // stable alias: the JS wrapper replaces window.LernSchatzAuth with its own API object
             getBridge().getWebView().addJavascriptInterface(authBridge, "LernSchatzAuthNative");
+            scannerBridge = new ScannerBridge(this);
+            getBridge().getWebView().addJavascriptInterface(scannerBridge, "LernSchatzScanner");
         }
 
         connectAndQuery();
@@ -244,6 +255,7 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
         destroyed = true;
         billingHandler.removeCallbacksAndMessages(null);
         if (authBridge != null) authBridge.cancelPending();
+        if (scannerBridge != null) scannerBridge.destroy();
         if (billingClient != null) {
             billingClient.endConnection();
         }
@@ -346,6 +358,7 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
                         acknowledgeIfNeeded(p);
                         for (String sku : p.getProducts()) {
                             if (SUB_MAP.containsKey(sku)) activeSubs.add(SUB_MAP.get(sku));
+                            else if (FAMILY_SUBS.contains(sku)) { activeSubs.add(1); activeSubs.add(2); activeSubs.add(3); activeSubs.add(4); }
                         }
                     }
                 }
@@ -432,6 +445,10 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
         if (billingClient == null || !billingClient.isReady()) return;
         List<QueryProductDetailsParams.Product> subs = new ArrayList<>();
         for (String id : SUB_MAP.keySet()) {
+            subs.add(QueryProductDetailsParams.Product.newBuilder()
+                .setProductId(id).setProductType(BillingClient.ProductType.SUBS).build());
+        }
+        for (String id : FAMILY_SUBS) {
             subs.add(QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(id).setProductType(BillingClient.ProductType.SUBS).build());
         }
@@ -756,7 +773,9 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
             for (int i = 0; i < tasks.size(); i++) {
                 String itemText = (i + 1) + ". " + tasks.get(i).replace("\r\n", "\n").replace("\r", "\n");
                 List<String> wrapped = wrapText(itemText, taskPaint, maxTextW);
-                float neededH = wrapped.size() * 15f + 22f;
+                boolean shapes = itemText.contains("[[");
+                float lineH = shapes ? 24f : 15f;
+                float neededH = wrapped.size() * lineH + 22f;
 
                 if (y + neededH > pageH - 48) {
                     canvas.drawText("LernSchatz • Seite " + pageNum, marginX, pageH - 22, footerPaint);
@@ -771,8 +790,9 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
                 }
 
                 for (String ln : wrapped) {
-                    canvas.drawText(ln, marginX, y, taskPaint);
-                    y += 15f;
+                    if (shapes && ln.contains("[[")) drawShapeLine(canvas, ln, marginX, y, taskPaint);
+                    else canvas.drawText(ln, marginX, y, taskPaint);
+                    y += lineH;
                 }
                 y += 4f;
                 canvas.drawLine(marginX, y, pageW - marginX, y, linePaint);
@@ -782,6 +802,80 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
             canvas.drawText("LernSchatz • Seite " + pageNum, marginX, pageH - 22, footerPaint);
             doc.finishPage(page);
             return doc;
+        }
+
+        private void drawShapeLine(Canvas canvas, String ln, float x, float y, Paint paint) {
+            float cx = x;
+            int i = 0;
+            while (i < ln.length()) {
+                int start = ln.indexOf("[[", i);
+                if (start < 0) {
+                    canvas.drawText(ln.substring(i), cx, y, paint);
+                    return;
+                }
+                if (start > i) {
+                    String pre = ln.substring(i, start);
+                    canvas.drawText(pre, cx, y, paint);
+                    cx += paint.measureText(pre);
+                }
+                int end = ln.indexOf("]]", start);
+                if (end < 0) {
+                    canvas.drawText(ln.substring(start), cx, y, paint);
+                    return;
+                }
+                String kind = ln.substring(start + 2, end).trim().toLowerCase();
+                float size = 16f;
+                if (kind.equals("kreis") || kind.equals("dreieck") || kind.equals("quadrat") || kind.equals("rechteck")) {
+                    float w = drawShape(canvas, kind, cx + 1f, y - 13f, size);
+                    cx += w + 5f;
+                } else {
+                    String raw = ln.substring(start, end + 2);
+                    canvas.drawText(raw, cx, y, paint);
+                    cx += paint.measureText(raw);
+                }
+                i = end + 2;
+            }
+        }
+
+        private float drawShape(Canvas canvas, String kind, float x, float top, float size) {
+            Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+            fill.setStyle(Paint.Style.FILL);
+            Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+            stroke.setStyle(Paint.Style.STROKE);
+            stroke.setStrokeWidth(1.4f);
+            stroke.setStrokeJoin(Paint.Join.ROUND);
+            if (kind.equals("kreis")) {
+                fill.setColor(Color.parseColor("#3b82f6"));
+                stroke.setColor(Color.parseColor("#1d4ed8"));
+                canvas.drawCircle(x + size / 2f, top + size / 2f, size / 2f - 1f, fill);
+                canvas.drawCircle(x + size / 2f, top + size / 2f, size / 2f - 1f, stroke);
+                return size;
+            }
+            if (kind.equals("dreieck")) {
+                fill.setColor(Color.parseColor("#f97316"));
+                stroke.setColor(Color.parseColor("#c2410c"));
+                android.graphics.Path pth = new android.graphics.Path();
+                pth.moveTo(x + size / 2f, top + 1f);
+                pth.lineTo(x + size - 1f, top + size - 1f);
+                pth.lineTo(x + 1f, top + size - 1f);
+                pth.close();
+                canvas.drawPath(pth, fill);
+                canvas.drawPath(pth, stroke);
+                return size;
+            }
+            if (kind.equals("quadrat")) {
+                fill.setColor(Color.parseColor("#22c55e"));
+                stroke.setColor(Color.parseColor("#15803d"));
+                canvas.drawRect(x + 1f, top + 1f, x + size - 1f, top + size - 1f, fill);
+                canvas.drawRect(x + 1f, top + 1f, x + size - 1f, top + size - 1f, stroke);
+                return size;
+            }
+            float w = size * 1.5f;
+            fill.setColor(Color.parseColor("#a855f7"));
+            stroke.setColor(Color.parseColor("#7e22ce"));
+            canvas.drawRect(x + 1f, top + size * 0.25f, x + w - 1f, top + size * 0.8f, fill);
+            canvas.drawRect(x + 1f, top + size * 0.25f, x + w - 1f, top + size * 0.8f, stroke);
+            return w;
         }
 
         private List<String> wrapText(String text, Paint paint, float maxWidth) {

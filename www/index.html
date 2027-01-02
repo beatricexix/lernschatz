@@ -448,6 +448,7 @@
       });
       updateWsCloseAndHint(w);
     };
+    if(window.LSShapePicker)window.LSShapePicker.attach(w,specs);
     if(window.LSWorksheetsUI)window.LSWorksheetsUI.decorateModal(w.s);
     document.getElementById("mdl").classList.add("open");
     document.getElementById("mdlX").onclick = () => document.getElementById("mdl").classList.remove("open");
@@ -1123,6 +1124,7 @@ sr|Srpski|Početna|Radni listovi|Igre|Testovi|Pretplata za vaš razred|mesec|Rad
 })();
 </script>
 <script src="new-sheets.js"></script>
+<script src="grade1-sheets-fix.js"></script>
 <script src="account-progress.js"></script>
 <script>
 /* Review code for Google Play review (parents area on Start). Unlocks grades 1-4 locally for 30 days
@@ -1250,6 +1252,8 @@ sr|Srpski|Početna|Radni listovi|Igre|Testovi|Pretplata za vaš razred|mesec|Rad
 <script src="home-ny.js"></script>
 <script src="levels-profile.js"></script>
 <script src="onboarding-free.js"></script>
+<link rel="stylesheet" href="sub-modal-fluffy.css">
+<script src="sub-modal-fluffy.js"></script>
 <script src="tests-popup.js"></script>
 <script src="haptics-motion.js"></script>
 <script src="icon-life.js"></script>
@@ -1257,6 +1261,8 @@ sr|Srpski|Početna|Radni listovi|Igre|Testovi|Pretplata za vaš razred|mesec|Rad
 <script src="v14-polish.js"></script>
 <script src="home-scene.js"></script>
 <link rel="stylesheet" href="home-scene.css">
+<link rel="stylesheet" href="scan-agent.css">
+<script src="scan-agent.js"></script>
 
 <style id="ls-unified-selector-css">
 /* Unified 2-row Subject + Grade selector (same look as Worksheets) on Games, Tests, Knowledge */

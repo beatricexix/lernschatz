@@ -1,0 +1,425 @@
+/* LernSchatz — fluffy subscription modal (sub-modal-fluffy)
+   Scoped to #subModal.lsf-on so nothing else in the app is affected. */
+
+#subModal.lsf-on {
+  padding: 10px;
+  background: rgba(58, 38, 30, .55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+#subModal.lsf-on .ls-sub-card {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  max-height: calc(100vh - 20px);
+  max-height: calc(100dvh - 20px);
+  border-radius: 28px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fffdf8 0%, #fff6ea 100%);
+  box-shadow:
+    0 24px 50px rgba(80, 45, 20, .38),
+    0 0 0 3px rgba(255, 255, 255, .85),
+    inset 0 2px 0 rgba(255, 255, 255, .9);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", sans-serif;
+  color: #3b2a22;
+}
+
+/* ---------- Header ---------- */
+#subModal.lsf-on .ls-sub-h {
+  position: relative;
+  gap: 10px;
+  padding: 10px 12px 10px 14px;
+  color: #5a3410;
+  background:
+    radial-gradient(120% 160% at 0% 0%, rgba(255,255,255,.75) 0%, rgba(255,255,255,0) 55%),
+    linear-gradient(135deg, #ffe7b8 0%, #ffd28a 45%, #ffbfc9 100%);
+  box-shadow: inset 0 -3px 0 rgba(214, 140, 60, .22), inset 0 2px 0 rgba(255,255,255,.7);
+}
+#subModal.lsf-on .ls-sub-h img {
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  filter: drop-shadow(0 4px 5px rgba(120, 70, 10, .28));
+}
+#subModal.lsf-on .ls-sub-tt strong {
+  font-size: 1.08rem;
+  font-weight: 900;
+  letter-spacing: -.01em;
+  color: #5a3410;
+}
+#subModal.lsf-on .ls-sub-tt span {
+  font-size: .76rem;
+  font-weight: 700;
+  color: #8a5520;
+  opacity: 1;
+}
+#subModal.lsf-on .ls-sub-h button {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  font-size: 1.15rem;
+  color: #7a4a1a;
+  background: linear-gradient(180deg, #ffffff, #fff1dc);
+  box-shadow: 0 4px 0 #e9b877, 0 6px 10px rgba(140, 80, 20, .14), inset 0 1px 0 #fff;
+}
+
+/* ---------- Body ---------- */
+#subModal.lsf-on .ls-sub-b {
+  padding: 10px 12px 12px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#subModal.lsf-on .ls-sub-b #subs.lsf-root {
+  display: block;
+  grid-template-columns: none;
+  gap: 0;
+}
+#subModal.lsf-on .lsf-root,
+#subModal.lsf-on .lsf-root * { box-sizing: border-box; }
+#subModal.lsf-on .lsf-root button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+
+/* ---------- Configurator: two columns ---------- */
+#subModal.lsf-on .lsf-config {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  gap: 8px;
+  padding: 9px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #ffffff, #fff3e4);
+  box-shadow: 0 5px 0 #f3dcc0, 0 8px 16px rgba(160, 100, 40, .10), inset 0 1px 0 #fff;
+}
+#subModal.lsf-on .lsf-col { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+#subModal.lsf-on .lsf-lbl {
+  font-size: .72rem;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #8a5520;
+  padding: 0 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Children dropdown */
+#subModal.lsf-on .lsf-kids { position: relative; }
+#subModal.lsf-on .lsf-dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 16px;
+  cursor: pointer;
+  font-size: .9rem;
+  font-weight: 900;
+  color: #4a2c14;
+  text-align: start;
+  background: linear-gradient(180deg, #ffffff, #ffe9f0);
+  box-shadow: 0 4px 0 #f3a9c2, 0 6px 10px rgba(190, 80, 120, .12), inset 0 1px 0 #fff;
+}
+#subModal.lsf-on .lsf-dd:active { transform: translateY(2px); box-shadow: 0 2px 0 #f3a9c2; }
+#subModal.lsf-on .lsf-dd .lsf-dd-ico { font-size: 1.15rem; line-height: 1; }
+#subModal.lsf-on .lsf-dd .lsf-dd-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#subModal.lsf-on .lsf-dd .lsf-dd-car { font-size: .8rem; color: #b4547a; transition: transform .15s ease; }
+#subModal.lsf-on .lsf-dd[aria-expanded="true"] .lsf-dd-car { transform: rotate(180deg); }
+#subModal.lsf-on .lsf-menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  inset-inline-start: 0;
+  width: max(100%, 150px);
+  max-height: 250px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 18px;
+  background: #fffdf9;
+  box-shadow: 0 14px 28px rgba(90, 50, 20, .26), 0 0 0 2px #f6dcc4, inset 0 1px 0 #fff;
+}
+#subModal.lsf-on .lsf-menu[hidden] { display: none; }
+#subModal.lsf-on .lsf-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: .86rem;
+  font-weight: 800;
+  color: #4a2c14;
+  background: transparent;
+  text-align: start;
+}
+#subModal.lsf-on .lsf-opt + .lsf-opt { margin-top: 2px; }
+#subModal.lsf-on .lsf-opt[aria-selected="true"] {
+  color: #6b2a45;
+  background: linear-gradient(180deg, #ffe3ee, #ffd0e1);
+  box-shadow: inset 0 -2px 0 rgba(214, 110, 150, .25);
+}
+#subModal.lsf-on .lsf-kids-hint {
+  margin: 2px 2px 0;
+  font-size: .68rem;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #9a6a3a;
+}
+#subModal.lsf-on .lsf-kids-deco {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+#subModal.lsf-on .lsf-kids-deco img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 3px rgba(120, 70, 10, .18));
+}
+
+/* Grades checklist */
+#subModal.lsf-on .lsf-grades-list { display: flex; flex-direction: column; gap: 5px; }
+#subModal.lsf-on .lsf-grade {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 40px;
+  padding: 3px 7px 3px 6px;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: .84rem;
+  font-weight: 900;
+  color: #4a3a30;
+  text-align: start;
+  background: linear-gradient(180deg, #ffffff, #f6efe6);
+  box-shadow: 0 3px 0 #e3d3c0, inset 0 1px 0 #fff;
+  transition: transform .08s ease;
+}
+#subModal.lsf-on .lsf-grade:active { transform: translateY(1px); }
+#subModal.lsf-on .lsf-grade img { width: 32px; height: 32px; object-fit: contain; flex: 0 0 auto; }
+#subModal.lsf-on .lsf-grade .lsf-g-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#subModal.lsf-on .lsf-grade .lsf-g-price { display: none; font-size: .68rem; font-weight: 800; color: #9a8068; white-space: nowrap; }
+#subModal.lsf-on .lsf-box {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #ffffff, #efe6da);
+  box-shadow: inset 0 0 0 2px #d9c7b2, inset 0 2px 3px rgba(120, 80, 40, .10);
+}
+#subModal.lsf-on .lsf-box img { width: 20px; height: 20px; display: none; }
+#subModal.lsf-on .lsf-grade[aria-checked="true"] {
+  color: #0f4f49;
+  background: linear-gradient(180deg, #f0fffb, #d3f6ee);
+  box-shadow: 0 3px 0 #6fd3c3, inset 0 1px 0 #fff;
+}
+#subModal.lsf-on .lsf-grade[aria-checked="true"] .lsf-box {
+  background: linear-gradient(180deg, #2dd4bf, #0f9488);
+  box-shadow: inset 0 0 0 2px #0d7f74, 0 2px 0 rgba(13, 110, 100, .35);
+}
+#subModal.lsf-on .lsf-grade[aria-checked="true"] .lsf-box img { display: block; }
+#subModal.lsf-on .lsf-grade[aria-checked="true"] .lsf-g-price { color: #3b8a80; }
+
+/* ---------- Price card ---------- */
+#subModal.lsf-on .lsf-price {
+  position: relative;
+  margin-top: 9px;
+  padding: 9px 12px 9px;
+  border-radius: 22px;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(255, 214, 120, .55) 0%, rgba(255, 214, 120, 0) 60%),
+    linear-gradient(180deg, #fffbea, #fff0c2);
+  box-shadow: 0 5px 0 #f2c35e, 0 8px 16px rgba(190, 130, 20, .14), inset 0 1px 0 #fff;
+}
+#subModal.lsf-on .lsf-price-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#subModal.lsf-on .lsf-plan {
+  font-size: .8rem;
+  font-weight: 900;
+  color: #7a4a08;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#subModal.lsf-on .lsf-price-top { flex-wrap: wrap; row-gap: 3px; }
+#subModal.lsf-on .lsf-save {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 900;
+  color: #fff;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #fb7aa8, #e0447f);
+  box-shadow: 0 3px 0 #b82a60, inset 0 1px 0 rgba(255,255,255,.45);
+}
+#subModal.lsf-on .lsf-save[hidden] { display: none; }
+#subModal.lsf-on .lsf-price-main { display: flex; align-items: baseline; gap: 6px; margin-top: 1px; flex-wrap: wrap; }
+#subModal.lsf-on .lsf-amt {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  color: #5a3410;
+}
+#subModal.lsf-on .lsf-per { font-size: .82rem; font-weight: 800; color: #8a5a18; }
+#subModal.lsf-on .lsf-each {
+  margin-inline-start: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 900;
+  color: #7a4a08;
+  background: rgba(255, 255, 255, .75);
+  box-shadow: inset 0 0 0 1.5px #f3d48a;
+  white-space: nowrap;
+}
+#subModal.lsf-on .lsf-each[hidden] { display: none; }
+#subModal.lsf-on .lsf-covers {
+  margin-top: 3px;
+  font-size: .72rem;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #8a6230;
+}
+#subModal.lsf-on .lsf-note {
+  margin-top: 4px;
+  font-size: .7rem;
+  line-height: 1.3;
+  font-weight: 800;
+  color: #b0446f;
+}
+#subModal.lsf-on .lsf-note[hidden] { display: none; }
+
+/* ---------- Benefits + trust ---------- */
+#subModal.lsf-on .lsf-benefits {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px #f1e2cf, 0 3px 0 #f1e2cf;
+}
+#subModal.lsf-on .lsf-benefits span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: .68rem;
+  font-weight: 900;
+  color: #3f5f58;
+  white-space: nowrap;
+}
+#subModal.lsf-on .lsf-benefits i {
+  font-style: normal;
+  color: #0f9488;
+  font-weight: 900;
+}
+#subModal.lsf-on .lsf-trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 8px;
+}
+#subModal.lsf-on .lsf-trust span {
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: .66rem;
+  font-weight: 800;
+  color: #5b4636;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #ffffff, #f7ecdf);
+  box-shadow: 0 2px 0 #e6d3bd;
+}
+#subModal.lsf-on .lsf-uebertritt {
+  margin-top: 6px;
+  padding: 5px 10px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: .72rem;
+  line-height: 1.3;
+  font-weight: 900;
+  color: #5b3a86;
+  background: linear-gradient(180deg, #faf5ff, #efe3ff);
+  box-shadow: 0 3px 0 #d3bdf3;
+}
+#subModal.lsf-on .lsf-uebertritt[hidden] { display: none; }
+
+/* ---------- Buttons ---------- */
+#subModal.lsf-on .lsf-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 9px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 18px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 0 rgba(0, 60, 55, .25);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.35) 0%, rgba(255,255,255,0) 60%),
+    linear-gradient(180deg, #2dd4bf 0%, #14b8a6 45%, #0f8f80 100%);
+  box-shadow: 0 6px 0 #0b5f56, 0 10px 18px rgba(15, 118, 110, .26), inset 0 2px 0 rgba(255,255,255,.35);
+}
+#subModal.lsf-on .lsf-cta:active { transform: translateY(3px); box-shadow: 0 3px 0 #0b5f56; }
+#subModal.lsf-on .lsf-cta img { width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0,0,0,.18)); }
+#subModal.lsf-on .ls-sub-b #lsSubFreeBtn.lsf-free {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 16px;
+  font-size: .92rem;
+  font-weight: 900;
+  color: #8a2a52;
+  background: linear-gradient(180deg, #fff5f9, #ffd9e8);
+  box-shadow: 0 5px 0 #f29cbe, 0 7px 12px rgba(219, 39, 119, .10), inset 0 1px 0 #fff;
+}
+#subModal.lsf-on .ls-sub-b #lsSubFreeBtn.lsf-free:active { transform: translateY(3px); box-shadow: 0 2px 0 #f29cbe; }
+
+/* ---------- Legal footer (fully visible) ---------- */
+#subModal.lsf-on .ls-sub-foot.lsf-foot {
+  margin-top: 8px;
+  padding: 6px 6px 2px;
+  border-top: 1.5px dashed #ecd9c2;
+  text-align: center;
+}
+#subModal.lsf-on .ls-sub-foot.lsf-foot p {
+  margin: 0;
+  font-size: .68rem;
+  line-height: 1.35;
+  font-weight: 600;
+  color: #7a6656;
+}
+
+/* Very small screens */
+@media (max-height: 720px) {
+  #subModal.lsf-on .lsf-kids-deco { display: none; }
+}
+@media (max-width: 340px) {
+  #subModal.lsf-on .lsf-config { grid-template-columns: 1fr; }
+  #subModal.lsf-on .lsf-benefits { flex-wrap: wrap; justify-content: center; }
+}

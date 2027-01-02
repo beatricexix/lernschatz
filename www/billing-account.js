@@ -8,6 +8,21 @@
     { grade: 4, subId: "sub_klasse_4", oneTimeId: "inapp_klasse_4", priceSub: "15,00 € / Monat", priceOne: "39,99 € einmalig" }
   ];
 
+  // Familien-Paket SKUs: any active family subscription unlocks all grades 1-4
+  const FAMILY_SUB_IDS = ["sub_familie_2", "sub_familie_3", "sub_familie_4", "sub_familie_5", "sub_familie_6plus"];
+  function isFamilySub(x) { return FAMILY_SUB_IDS.indexOf(String(x)) !== -1; }
+  // Accepts grade numbers (from MainActivity) and, defensively, family SKU strings.
+  function normalizeSubs(list) {
+    const out = [];
+    let family = false;
+    (Array.isArray(list) ? list : []).forEach(x => {
+      if (isFamilySub(x)) { family = true; return; }
+      const n = Number(x);
+      if (n >= 1 && n <= 4 && !out.includes(n)) out.push(n);
+    });
+    if (family) [1, 2, 3, 4].forEach(g => { if (!out.includes(g)) out.push(g); });
+    return out;
+  }
   const defaultState = {
     email: "",
     signedIn: false,
@@ -29,7 +44,7 @@
   // Review access (Google Play review): separate expiry in localStorage; merged into acc.ownedGrades in memory only.
   const REVIEW_UNTIL_KEY = "lernschatz_review_until_v1";
   const REVIEW_GRADES = [1, 2, 3, 4];
-  let playSubs = (acc.activeSubs || []).map(Number);
+  let playSubs = normalizeSubs(acc.activeSubs);
   let playOwned = (acc.ownedGrades || []).map(Number);
 
   function reviewUntil() {
@@ -60,7 +75,7 @@
 
   function hasGradeAccess(grade) {
     const g = Number(grade);
-    return acc.activeSubs.includes(g) || acc.ownedGrades.includes(g);
+    return acc.activeSubs.includes(g) || acc.ownedGrades.includes(g) || acc.activeSubs.some(isFamilySub);
   }
 
   function triggerNativeBilling(productId, type, grade) {
@@ -74,7 +89,7 @@
       return;
     }
     // Fallback local pentru testare în emulator/browser (până legi Google Play BillingClient)
-    playSubs = (acc.activeSubs || []).map(Number);
+    playSubs = normalizeSubs(acc.activeSubs);
     playOwned = (acc.ownedGrades || []).map(Number).filter(g => playOwned.includes(g) || !reviewUntil() || !REVIEW_GRADES.includes(g));
     if (type === "sub") {
       if (acc.activeSubs.includes(grade)) {
@@ -88,7 +103,7 @@
       }
       if (!playOwned.includes(grade)) playOwned.push(grade);
     }
-    playSubs = (acc.activeSubs || []).map(Number);
+    playSubs = normalizeSubs(acc.activeSubs);
     applyReviewGrant();
     saveState();
     renderBillingUI();
@@ -247,7 +262,7 @@
     setEntitlementsFromPlay: (activeSubs, ownedGrades) => {
       // Not arrays = Play query failed: keep the last known entitlements.
       if (!Array.isArray(activeSubs) || !Array.isArray(ownedGrades)) return;
-      playSubs = Array.isArray(activeSubs) ? activeSubs.map(Number) : [];
+      playSubs = normalizeSubs(activeSubs);
       playOwned = Array.isArray(ownedGrades) ? ownedGrades.map(Number) : [];
       applyReviewGrant(); // keep a valid review grant across Play refreshes
       saveState();
