@@ -513,3 +513,48 @@ html body.ls-scene-home > header .badges,
 html body.ls-scene-home > header .badges *{
  -webkit-text-fill-color:currentColor;
 }
+
+/* ---------- Show the complete Mars image on portrait phones ---------- */
+@media (orientation: portrait) {
+ html body.ls-scene-home::before,
+ html body.ls-scene-home.ny-theme::before,
+ html body.home-scene-active::before,
+ html body.home-scene-active.ny-theme::before,
+ body.ls-scene-home::before,
+ body.home-scene-active::before {
+   background-image: url('img/home-bg-mars.jpg') !important;
+   background-size: 100% auto !important;
+   background-position: center bottom !important;
+   background-repeat: no-repeat !important;
+   background-color: #06080f !important;
+ }
+ html body.ls-scene-home,
+ html body.ls-scene-home.ny-theme {
+   background-image: url('img/home-bg-mars.jpg') !important;
+   background-size: 100% auto !important;
+   background-position: center bottom !important;
+   background-repeat: no-repeat !important;
+   background-color: #06080f !important;
+ }
+}
+
+/* Tablets and wider screens */
+@media (orientation: landscape), ((min-aspect-ratio: 9/16) and (min-width: 600px)) {
+ html body.ls-scene-home::before,
+ html body.ls-scene-home.ny-theme::before,
+ html body.home-scene-active::before,
+ html body.home-scene-active.ny-theme::before,
+ body.ls-scene-home::before,
+ body.home-scene-active::before {
+   background-size: cover !important;
+   background-position: center center !important;
+ }
+}
+
+@media (orientation: landscape) {
+ html body.ls-scene-home,
+ html body.ls-scene-home.ny-theme {
+   background-size: cover !important;
+   background-position: center center !important;
+ }
+}
