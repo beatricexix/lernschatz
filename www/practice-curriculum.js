@@ -244,6 +244,19 @@
     Q("Strategie-Check (Merkwort): Welches Wort hat ein Dehnungs-h?", ["fahren (ich fahre)", "faren", "farren"], 0, "‚fahren‘ gehört zu den Merkwörtern mit Dehnungs-h: es macht das a lang.", { strategy: "Merkwort" })
   ];
 
+  var DE_GWS_K4 = [
+    Q("Strategie-Check: Warum ist „Melone“ ein Mitsprechwort?", ["Du hörst jede Silbe genau so, wie du sie schreibst (Me-lo-ne)", "Es hat ein Dehnungs-h", "Es hat einen Doppelkonsonanten"], 0, "Melone ist ein Mitsprechwort: Sprich Me-lo-ne in Silben und schreibe die Laute, die du hörst.", {"strategy":"Mitsprechwort"}),
+    Q("Strategie-Check (Nachdenkwort – verlängern): „Wal_“ → d oder t?", ["d (weil: der Wald → die Wälder)", "t (weil: Wälter)", "dt"], 0, "Verlängere ‚der Wald‘ zu ‚die Wälder‘: Dort hörst du das d deutlich.", {"strategy":"Nachdenkwort (verlängern)"}),
+    Q("Strategie-Check (Nachdenkwort – ableiten): „Gl_ser“ → ä oder e?", ["ä (weil es von ‚Glas‘ kommt)", "e (weil es von ‚lesen‘ kommt)", "ee"], 0, "Leite ‚die Gläser‘ von ‚das Glas‘ ab: Aus a wird ä.", {"strategy":"Nachdenkwort (ableiten)"}),
+    Q("Strategie-Check (Nachdenkwort – ableiten): „B_ume“ → äu oder eu?", ["äu (weil es von ‚der Baum‘ kommt)", "eu (weil es von ‚neu‘ kommt)", "au"], 0, "Leite ‚die Bäume‘ von ‚der Baum‘ ab: Aus au wird äu.", {"strategy":"Nachdenkwort (ableiten)"}),
+    Q("Strategie-Check (Nachdenkwort – verlängern): „Ber_“ → g oder k?", ["g (weil: der Berg → die Berge)", "k (weil: Berke)", "ck"], 0, "Verlängere ‚der Berg‘ zu ‚die Berge‘ – dann hörst du das g.", {"strategy":"Nachdenkwort (verlängern)"}),
+    Q("Strategie-Check (Merkwort): Welches Wort schreibst du mit V am Anfang?", ["der Vater (Plural: die Väter)", "der Fahrradhelm", "das Fenster"], 0, "‚der Vater‘ ist ein Merkwort mit V. Fahrradhelm und Fenster schreibt man mit F.", {"strategy":"Merkwort"}),
+    Q("Strategie-Check (Merkwort): Wie schreibt man dieses Wort richtig?", ["vielleicht (Merkwort mit v und ie)", "vileicht", "fielleicht"], 0, "‚vielleicht‘ ist ein Merkwort: Es beginnt mit ‚viel‘, geschrieben mit v und ie.", {"strategy":"Merkwort"}),
+    Q("Strategie-Check (Nachdenkwort – verlängern): „Die_“ → b oder p?", ["b (weil: der Dieb → die Diebe)", "p (weil: Diepe)", "pp"], 0, "Verlängere ‚der Dieb‘ zu ‚die Diebe‘ – dann hörst du das b.", {"strategy":"Nachdenkwort (verlängern)"}),
+    Q("Strategie-Check (Mitsprechwort): Welches dieser Wörter ist ein klassisches Mitsprechwort?", ["die Rose (Ro-se, Plural: die Rosen)", "das Kohlblatt", "das Haar"], 0, "Bei ‚die Rose‘ hörst du jeden Laut beim Sprechen in Silben genau so, wie er geschrieben wird.", {"strategy":"Mitsprechwort"}),
+    Q("Strategie-Check (Merkwort): Welches dieser Wörter wird mit Dehnungs-h geschrieben?", ["wohnen (ich wohne)", "wonen", "wonnen"], 0, "In ‚wohnen‘ macht das h das o lang. Merke dir die Schreibweise von ‚wohnen‘.", {"strategy":"Merkwort"})
+  ];
+
   var DE_ARTIKEL_PLURAL = [
     Q("Artikel + Plural: Welcher Artikel und Plural passen zu „Apfel“?", ["der Apfel → die Äpfel", "das Apfel → die Apfels", "die Apfel → die Äpfeln"], 0, "Blau = der Apfel, gelb (Plural) = die Äpfel. Aus a wird im Plural ä!"),
     Q("Artikel + Plural: Welcher Artikel und Plural passen zu „Buch“?", ["das Buch → die Bücher", "der Buch → die Buche", "die Buch → die Büchers"], 0, "Grün = das Buch, Plural = die Bücher (mit Umlaut ü + er)."),
@@ -453,7 +466,7 @@
         { title: "Artikel (der/die/das) & Plural", get: function (lv) { return detPick(DE_ARTIKEL_PLURAL, lv); } }
       ],
       4: [
-        { title: "Grundwortschatz: Strategien", get: function (lv) { return detPick(DE_GWS, lv); } },
+        { title: "Grundwortschatz: Strategien", get: function (lv) { return detPick(DE_GWS_K4, lv); } },
         { title: "Zeiten & Satzproben", get: function (lv) { return detPick(DE_ZEITEN_PROBEN, lv); } }
       ]
     },
@@ -529,13 +542,21 @@
           id: "ct-mathe-3-11",
           title: "Mathe Check-Test 3K: Abziehverfahren mit Entbündeln (Kl. 3)",
           badge: "Zyklus 3/4 · Bayern",
-          questions: genEntbuendeln(3, 1).concat(genEntbuendeln(3, 4)).slice(0, 10)
+          questions: genEntbuendeln(3, 1).concat(genEntbuendeln(3, 4)).slice(0, 8).concat([
+            Q("Abziehverfahren mit Entbündeln: 431 − 265 = ?", ["166", "176", "266"], 0, "Entbündle bei den Einern (11 − 5 = 6) und bei den Zehnern (12 − 6 = 6), dann 3 − 2 = 1 → 166."),
+            Q("Abziehverfahren mit Entbündeln: 902 − 347 = ?", ["555", "565", "655"], 0, "Aus 90 Z werden 89 Z und 12 E: 12 − 7 = 5, 9 − 4 = 5, 8 − 3 = 5 → 555.")
+          ])
         },
         {
           id: "ct-mathe-3-12",
           title: "Mathe Check-Test 3L: Schriftlich Teilen (bis 10 & mit Rest) (Kl. 3)",
           badge: "Fortgeschritten / Ende Klasse 3",
-          questions: genDivRest(3, 1).concat(genDivRest(3, 4)).slice(0, 10)
+          questions: genDivRest(3, 1).concat(genDivRest(3, 4)).slice(0, 6).concat([
+            Q("Teilen mit Rest (≤ 10): 29 : 3 = ?", ["9 Rest 2", "9 Rest 1", "8 Rest 5"], 0, "3 × 9 = 27. 29 − 27 = 2 → 9 Rest 2.", {"badge":"Fortgeschritten / Ende Klasse 3"}),
+            Q("Teilen mit Rest (≤ 10): 44 : 6 = ?", ["7 Rest 2", "7 Rest 3", "6 Rest 6"], 0, "6 × 7 = 42. 44 − 42 = 2 → 7 Rest 2.", {"badge":"Fortgeschritten / Ende Klasse 3"}),
+            Q("Teilen mit Rest (≤ 10): 62 : 7 = ?", ["8 Rest 6", "8 Rest 5", "7 Rest 7"], 0, "7 × 8 = 56. 62 − 56 = 6 → 8 Rest 6.", {"badge":"Fortgeschritten / Ende Klasse 3"}),
+            Q("Schriftlich Teilen: 88 : 4 = ?", ["22", "21", "24"], 0, "8 : 4 = 2 (Zehner) und 8 : 4 = 2 (Einer) → 22.", {"badge":"Fortgeschritten / Ende Klasse 3"})
+          ])
         }
       ],
       "4": [
@@ -549,7 +570,12 @@
           id: "ct-mathe-4-12",
           title: "Mathe Check-Test 4L: Schriftlich Teilen (Teiler bis 10 & mit Rest) (Kl. 4)",
           badge: "Zyklus 3/4",
-          questions: genDivRest(4, 1).concat(genDivRest(4, 4)).slice(0, 10)
+          questions: genDivRest(4, 1).concat(genDivRest(4, 4)).slice(0, 6).concat([
+            Q("Schriftlich Teilen (Teiler ≤ 10): 936 : 3 = ?", ["312", "302", "322"], 0, "9 : 3 = 3, 3 : 3 = 1, 6 : 3 = 2 → 312."),
+            Q("Schriftlich Teilen (Teiler ≤ 10): 864 : 4 = ?", ["216", "206", "226"], 0, "8 : 4 = 2, 6 : 4 = 1 (Rest 2), 24 : 4 = 6 → 216."),
+            Q("Schriftlich Teilen mit Rest: 635 : 6 = ?", ["105 Rest 5", "15 Rest 5", "105 Rest 4"], 0, "6 : 6 = 1, 3 : 6 = 0, 35 : 6 = 5 Rest 5 → 105 Rest 5."),
+            Q("Schriftlich Teilen mit Rest: 746 : 7 = ?", ["106 Rest 4", "16 Rest 4", "106 Rest 3"], 0, "7 : 7 = 1, 4 : 7 = 0, 46 : 7 = 6 Rest 4 → 106 Rest 4.")
+          ])
         }
       ]
     },

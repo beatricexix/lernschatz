@@ -169,11 +169,12 @@
 
     function stopTts() { try { if (window.LernSchatzTTS && window.LernSchatzTTS.stop) window.LernSchatzTTS.stop(); } catch (_) {} }
     function cleanForSpeech(txt, subj) {
-      var s = String(txt || "").replace(/[🔊🎵🔴🔵🟢🟡🐶🐱🍎🥛☀️🌧️👟🧥❄️🍞🧢🍌👏🧍🪑👃🚪👋🙏🕷️🏊🕒🚉⬅️🚲🕔🌍3️⃣5️⃣]/g, "");
+      var s = String(txt || "").replace(/<[^>]*>/g, " ").replace(/[0-9#*]️?⃣/g, " ");
+      try { s = s.replace(/[\p{Extended_Pictographic}︎️‍]/gu, " "); } catch (_) {}
       if (subj === "Mathe") {
-        s = s.replace(/\+/g, " plus ").replace(/[−–]/g, " minus ").replace(/[×·]/g, " mal ").replace(/(\d)\s*:\s*(\d)/g, "$1 geteilt durch $2").replace(/___/g, " wie viel ").replace(/=\s*\?/g, " ist gleich?");
+        s = s.replace(/≤/g, " kleiner oder gleich ").replace(/≥/g, " größer oder gleich ").replace(/\+/g, " plus ").replace(/[−–]/g, " minus ").replace(/[×·]/g, " mal ").replace(/÷/g, " geteilt durch ").replace(/(\d)\s*:\s*(\d)/g, "$1 geteilt durch $2").replace(/_{2,}|[▢□]/g, " wie viel ").replace(/=\s*\?/g, " ist gleich?").replace(/=/g, " ist gleich ");
       } else {
-        s = s.replace(/___/g, subj === "Englisch" ? " blank " : " Lücke ");
+        s = s.replace(/_{2,}|[▢□]/g, subj === "Englisch" ? " blank " : " Lücke ");
       }
       return s.replace(/\s+/g, " ").trim();
     }
@@ -185,8 +186,11 @@
       }
     }
     var isEn = state.subj === "Englisch";
-    var qLang = q.audioLang || (isEn ? "en-GB" : "de-DE");
-    var qSpeak = q.audioText || (isEn ? ((q.q.match(/„([^“]+)“/) && q.q.match(/„([^“]+)“/)[1]) || cleanForSpeech(q.q, state.subj)) : cleanForSpeech(q.q, state.subj));
+    var isDeToEnQ = isEn && /auf Englisch|ins Englische/i.test(q.q || "");
+    var isEnToDeQ = isEn && /auf Deutsch|Was bedeutet|Welche Zahl/i.test(q.q || "");
+    var quotedEn = (q.q || "").match(/„([^“]+)“/);
+    var qLang = q.audioLang || (isEn ? (isDeToEnQ ? "de-DE" : "en-GB") : "de-DE");
+    var qSpeak = q.audioText || (isEn ? (isDeToEnQ ? cleanForSpeech(q.q, "Deutsch") : ((quotedEn && quotedEn[1]) || cleanForSpeech(q.q, state.subj))) : cleanForSpeech(q.q, state.subj));
     var qTag = q.strategy || q.tier || q.badge || "";
     var chosen = state.pick[idx];
     body.innerHTML =
@@ -211,7 +215,7 @@
       sb.addEventListener("click", function (ev) {
         ev.stopPropagation();
         var oi = Number(sb.dataset.spkOpt);
-        speakNow(String(q.opts[oi] || ""), "en-GB", sb);
+        var optTxt = String(q.opts[oi] || ""); var optLang = (isEnToDeQ || /\bUhr\b|[äöüßÄÖÜ]/.test(optTxt)) ? "de-DE" : "en-GB"; speakNow(optTxt, optLang, sb);
       });
     });
 

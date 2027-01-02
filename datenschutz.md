@@ -62,3 +62,13 @@ Wir betreiben keine eigenen Server und übermitteln Profil-, Lern- und Fortschri
 Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung Ihrer gespeicherten Daten. Außerdem haben Sie im Rahmen der gesetzlichen Voraussetzungen das Recht auf Datenübertragbarkeit und ein Widerspruchsrecht. Eine erteilte Einwilligung können Sie jederzeit mit Wirkung für die Zukunft widerrufen. Sie haben das Recht, sich bei einer Datenschutzaufsichtsbehörde zu beschweren (Art. 77 DSGVO). Eltern und Erziehungsberechtigte können diese Rechte auch für ihr Kind ausüben.
 
 Die Google-Anmeldedaten, das Kinderprofil, die XP und die gespeicherten Antworten in Arbeitsblättern können Sie direkt im **Elternbereich** mit **„Abmelden“** und **„Lokales Profil löschen“** löschen (siehe Abschnitte 3 und 4). Da wir weder auf die lokal gespeicherten Daten noch auf die von Google verarbeiteten Diagnosedaten Zugriff haben, können wir diese nicht aus der Ferne auslesen oder löschen. Wenden Sie sich bei Fragen oder zur Ausübung Ihrer Rechte jederzeit an die oben genannte E-Mail-Adresse.
+
+## 7. Foto-Hilfe (lokale Texterkennung) & optionale Offline-KI (AICore / Gemma 4)
+
+Die **Foto-Hilfe** nutzt Google ML Kit Text Recognition ausschließlich **100 % lokal auf Ihrem Gerät**, um abfotografierte Schulaufgaben zu erkennen. Es werden keine Fotos, Texte oder Fragen an externe Server übertragen und keine Kinderfotos dauerhaft gespeichert.
+
+Optional können Eltern im geschützten **Elternbereich** (hinter dem Eltern-Gate) eine lokale Offline-KI aktivieren:
+- Auf kompatiblen Android-Geräten wird bevorzugt **Gemini Nano über Android AICore** ohne zusätzlichen Download genutzt.
+- Alternativ können Eltern nach ausdrücklicher Einwilligung ein Open-Source-Sprachmodell (**Google Gemma 4 E2B / E4B**, Apache 2.0) einmalig über **WLAN** lokal in den App-Speicher herunterladen (mit SHA-256-Integritätsprüfung).
+- Die gesamte Verarbeitung (Umformulierung von Foto-Hilfe-Texten und mehrsprachige Eltern-Erklärungen auf Deutsch, Rumänisch, Englisch und Türkisch) erfolgt **100 % offline auf dem Gerät**. Es fließen keine Lern-, Foto- oder Sprachdaten an Dritte ab.
+- Ein heruntergeladenes Modell kann jederzeit im **Elternbereich** mit einem Klick auf **„Modell löschen“** vollständig vom Gerät entfernt werden. Die App funktioniert auch ohne heruntergeladenes KI-Modell vollständig.

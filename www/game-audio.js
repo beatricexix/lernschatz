@@ -165,16 +165,16 @@
     if (en && /^(Tap & Listen|Songs & Gesten|Basis-Wortschatz|Extra-Wörter)/.test(t)) {
       var mq = q.match(/„([^“]+)“/);
       if (mq && mq[1]) return [{ t: mq[1].replace(/___/g, " blank "), l: "en-GB" }];
-      return [{ t: q.replace(/[🔊🎵🔴🔵🟢🟡🐶🐱🍎🥛☀️🌧️👟🧥❄️🍞🧢🍌👏🧍🪑👃🚪👋🙏🕷️🏊🕒🚉⬅️🚲🕔🌍3️⃣5️⃣]/g, "").replace(/___/g, " blank ").trim(), l: "en-GB" }];
+      return [{ t: q.replace(/[0-9#*]️?⃣/g, "").replace(/[\p{Extended_Pictographic}︎️‍]/gu, "").replace(/___/g, " blank ").trim(), l: "en-GB" }];
     }
     var segs = [];
     var m;
-    if (/^(Plus|Minus|Einmaleins|Geteilt)/.test(t) || /^Vergleichen/.test(t) || /^Ergänzen/.test(t)) {
+    if (subj === "Mathe" || /^(Plus|Minus|Einmaleins|Geteilt|Vergleichen|Ergänzen|Verliebte Zahlen|Zehnerübergang|Abziehverfahren|Schriftlich|Teilen)/i.test(t)) {
       var s = q.replace(/^Welches Zeichen\?\s*/, "Welches Zeichen passt? ")
         .replace(/○/g, " … ")
         .replace(/\+/g, " plus ")
         .replace(/−|–/g, " minus ")
-        .replace(/×/g, " mal ")
+        .replace(/[×·]/g, " mal ").replace(/÷/g, " geteilt durch ").replace(/≤/g, " kleiner oder gleich ").replace(/≥/g, " größer oder gleich ")
         .replace(/(\d)\s*:\s*(\d)/g, "$1 geteilt durch $2")
         .replace(/___/g, " wie viel ")
         .replace(/=\s*\?/g, " ist gleich?")

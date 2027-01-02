@@ -1,12 +1,16 @@
 package com.lernschatz.app;
 
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.pdf.PdfDocument;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -61,6 +65,11 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
     private GoogleAuthBridge authBridge;
     private ScannerBridge scannerBridge;
     private TTSBridge ttsBridge;
+    private OfflineAiBridge offlineAiBridge;
+    // 7-day offline subscription grace (signed, no-backup, Keystore HMAC)
+    private OfflineGraceStore graceStore;
+    private ConnectivityManager.NetworkCallback graceNetworkCallback;
+    private volatile boolean lastGraceOnline = false;
     private volatile boolean billingConnecting = false;
     private static final String BILLING_TAG = "LernSchatzBilling";
     private static final String BASE_PLAN_MONTHLY = "monatlich";
@@ -264,6 +273,10 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
             // Native Text-to-Speech for "Anhören" / Tap-to-Listen / read-aloud (WebView speechSynthesis is unreliable)
             ttsBridge = new TTSBridge(this, getBridge().getWebView());
             getBridge().getWebView().addJavascriptInterface(ttsBridge, "LernSchatzTTSNative");
+            offlineAiBridge = new OfflineAiBridge(this, getBridge().getWebView());
+            getBridge().getWebView().addJavascriptInterface(offlineAiBridge, "LernSchatzOfflineAI");
+            graceStore = new OfflineGraceStore(this);
+            registerGraceNetworkCallback();
             try {
                 getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
             } catch (Throwable ignored) {}
@@ -275,6 +288,7 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
     @Override
     public void onResume() {
         super.onResume();
+        pushGraceStatusToWeb();
         if (billingClient != null) {
             if (billingClient.isReady()) {
                 queryActivePurchases();
@@ -298,6 +312,8 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
         if (authBridge != null) authBridge.cancelPending();
         if (scannerBridge != null) scannerBridge.destroy();
         if (ttsBridge != null) ttsBridge.shutdown();
+        if (offlineAiBridge != null) offlineAiBridge.destroy();
+        unregisterGraceNetworkCallback();
         if (billingClient != null) {
             billingClient.endConnection();
         }
@@ -320,6 +336,8 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
                     onBillingReady();
                 } else {
                     Log.w(BILLING_TAG, "Billing setup failed, code=" + result.getResponseCode());
+                    // Transient / offline: never revoke here, keep grace window evaluation.
+                    pushGraceStatusToWeb();
                     scheduleReconnect();
                 }
             }
@@ -433,21 +451,150 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
                         }
                     }
                 }
-                if (subsOk) {
-                    publishActiveSubscriptions(foundActiveSubs);
+                final boolean validatedOnline = OfflineGraceStore.isValidatedOnline(MainActivity.this);
+                boolean pendingSeen = false;
+                if (subsOk && list != null) {
+                    for (Purchase p : list) {
+                        if (p.getPurchaseState() == Purchase.PurchaseState.PENDING) pendingSeen = true;
+                    }
                 }
-                if (subsOk && inappOk) {
-                    pushEntitlementsToWeb(new ArrayList<>(activeSubs), new ArrayList<>(ownedGrades), new ArrayList<>(activeSubSkus));
+                if (graceStore != null) graceStore.setPending(pendingSeen);
+
+                if (validatedOnline && subsOk) {
+                    publishActiveSubscriptions(foundActiveSubs);
+                    if (!activeSubSkus.isEmpty()) {
+                        // Live online confirmation of at least one PURCHASED subscription: restart the 7-day window.
+                        if (graceStore != null) {
+                            List<String> skus = new ArrayList<>(activeSubSkus);
+                            graceStore.recordOnlineVerified(skus, skus.get(0));
+                        }
+                        if (inappOk) {
+                            pushEntitlementsToWeb(new ArrayList<>(activeSubs), new ArrayList<>(ownedGrades), new ArrayList<>(activeSubSkus));
+                        }
+                        pushGraceStatusToWeb();
+                    } else {
+                        // Online + OK + 0 active PURCHASED subscriptions: revoke subscription access to Demo now.
+                        if (graceStore != null) graceStore.revokeToDemo();
+                        // Subscriptions are gone; keep one-time purchases as last known if the INAPP query failed.
+                        pushEntitlementsToWeb(new ArrayList<Integer>(), new ArrayList<>(ownedGrades), new ArrayList<String>());
+                        notifyGraceRevokedToWeb();
+                        pushGraceStatusToWeb();
+                    }
+                } else if (!validatedOnline && subsOk && inappOk) {
+                    // Offline: queryPurchasesAsync only reads the Play cache. Never refresh the grace
+                    // timestamp and never revoke from it; decide from the signed grace state instead.
+                    JSONObject st = graceStore != null ? graceStore.evaluate(false) : null;
+                    String status = st != null ? st.optString("status", OfflineGraceStore.STATUS_FREE) : OfflineGraceStore.STATUS_FREE;
+                    boolean unlocked = OfflineGraceStore.STATUS_ACTIVE.equals(status) || OfflineGraceStore.STATUS_GRACE_WARNING.equals(status);
+                    if (unlocked) {
+                        publishActiveSubscriptions(foundActiveSubs);
+                        if (!activeSubSkus.isEmpty()) {
+                            pushEntitlementsToWeb(new ArrayList<>(activeSubs), new ArrayList<>(ownedGrades), new ArrayList<>(activeSubSkus));
+                        }
+                        // else: cached list empty but signed grace still valid -> keep / restore from signed state in JS.
+                    } else {
+                        // Grace expired / clock tampered / no signed state: subscription flags -> Demo, one-time purchases kept.
+                        pushEntitlementsToWeb(new ArrayList<Integer>(), new ArrayList<>(ownedGrades), new ArrayList<String>());
+                    }
+                    pushGraceJsonToWeb(st);
                 } else {
-                    // Query failed: keep the last known entitlements instead of clearing them.
-                    Log.w(BILLING_TAG, "Purchase query failed (subs ok=" + subsOk + ", inapp ok=" + inappOk
-                        + ", codes " + res.getResponseCode() + "/" + res2.getResponseCode() + "); keeping last known entitlements");
+                    // Query failed (NETWORK_ERROR, SERVICE_UNAVAILABLE, SERVICE_DISCONNECTED, SERVICE_TIMEOUT ...):
+                    // keep the last known entitlements, but still enforce the offline grace window.
+                    Log.w(BILLING_TAG, "Purchase query failed or not validated online (subs ok=" + subsOk + ", inapp ok=" + inappOk
+                        + ", online=" + validatedOnline
+                        + ", codes " + res.getResponseCode() + "/" + res2.getResponseCode() + "); keeping last known entitlements within grace");
+                    if (!validatedOnline || !subsOk) {
+                        JSONObject st = graceStore != null ? graceStore.evaluate(validatedOnline) : null;
+                        String status = st != null ? st.optString("status", OfflineGraceStore.STATUS_FREE) : OfflineGraceStore.STATUS_FREE;
+                        boolean unlocked = OfflineGraceStore.STATUS_ACTIVE.equals(status) || OfflineGraceStore.STATUS_GRACE_WARNING.equals(status);
+                        if (!unlocked && graceStore != null) {
+                            // Grace over / tampered / no signed state: drop cached subscription flags to Demo (progress untouched).
+                            notifyGraceRevokedToWeb();
+                        }
+                        pushGraceJsonToWeb(st);
+                    }
                     if (isDisconnectedCode(res.getResponseCode()) || isDisconnectedCode(res2.getResponseCode())) {
                         scheduleReconnect();
                     }
                 }
             });
         });
+    }
+
+    private void pushGraceStatusToWeb() {
+        if (graceStore == null) return;
+        boolean online = OfflineGraceStore.isValidatedOnline(this);
+        pushGraceJsonToWeb(graceStore.evaluate(online));
+    }
+
+    private void pushGraceJsonToWeb(JSONObject st) {
+        if (st == null) return;
+        final String js = "(function(){try{if(typeof window.__lsOnOfflineGrace==='function'){window.__lsOnOfflineGrace("
+            + JSONObject.quote(st.toString()) + ");}}catch(e){}})()";
+        runOnUiThread(() -> {
+            try {
+                if (getBridge() != null && getBridge().getWebView() != null) {
+                    getBridge().getWebView().evaluateJavascript(js, null);
+                }
+            } catch (Throwable ignored) {}
+        });
+    }
+
+    private void notifyGraceRevokedToWeb() {
+        final String js = "(function(){try{if(typeof window.__lsOnGraceRevoked==='function'){window.__lsOnGraceRevoked();}}catch(e){}})()";
+        runOnUiThread(() -> {
+            try {
+                if (getBridge() != null && getBridge().getWebView() != null) {
+                    getBridge().getWebView().evaluateJavascript(js, null);
+                }
+            } catch (Throwable ignored) {}
+        });
+    }
+
+    /** Reconnect to validated internet -> live Play re-verification. */
+    private void registerGraceNetworkCallback() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            lastGraceOnline = OfflineGraceStore.isValidatedOnline(this);
+            graceNetworkCallback = new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities caps) {
+                    boolean online = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                        && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+                    boolean was = lastGraceOnline;
+                    lastGraceOnline = online;
+                    if (online && !was) {
+                        billingHandler.post(() -> {
+                            if (destroyed) return;
+                            if (billingClient != null && billingClient.isReady()) queryActivePurchases();
+                            else connectAndQuery();
+                        });
+                    } else if (!online && was) {
+                        billingHandler.post(() -> pushGraceStatusToWeb());
+                    }
+                }
+
+                @Override
+                public void onLost(@NonNull Network network) {
+                    lastGraceOnline = OfflineGraceStore.isValidatedOnline(MainActivity.this);
+                    billingHandler.post(() -> pushGraceStatusToWeb());
+                }
+            };
+            cm.registerDefaultNetworkCallback(graceNetworkCallback);
+        } catch (Throwable t) {
+            Log.w(BILLING_TAG, "grace network callback not registered: " + t);
+            graceNetworkCallback = null;
+        }
+    }
+
+    private void unregisterGraceNetworkCallback() {
+        if (graceNetworkCallback == null) return;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null) cm.unregisterNetworkCallback(graceNetworkCallback);
+        } catch (Throwable ignored) {}
+        graceNetworkCallback = null;
     }
 
     private void acknowledgeIfNeeded(Purchase purchase) {
@@ -1239,6 +1386,29 @@ public class MainActivity extends BridgeActivity implements PurchasesUpdatedList
                 startActivity(Intent.createChooser(send, safeName));
             } catch (Exception ignored) {
             }
+        }
+
+        /** JSON: status, daysOffline, daysRemaining, isOnline, skus, pending, ... */
+        @JavascriptInterface
+        public String getOfflineGraceStatus() {
+            try {
+                if (graceStore == null) graceStore = new OfflineGraceStore(MainActivity.this);
+                boolean online = OfflineGraceStore.isValidatedOnline(MainActivity.this);
+                return graceStore.evaluate(online).toString();
+            } catch (Throwable t) {
+                return "{\"status\":\"FREE\",\"unlocked\":false}";
+            }
+        }
+
+        /** Ask Play again (e.g. parent tapped "Jetzt prüfen"). */
+        @JavascriptInterface
+        public void recheckOfflineGrace() {
+            billingHandler.post(() -> {
+                if (destroyed) return;
+                if (billingClient != null && billingClient.isReady()) queryActivePurchases();
+                else connectAndQuery();
+                pushGraceStatusToWeb();
+            });
         }
 
         @JavascriptInterface

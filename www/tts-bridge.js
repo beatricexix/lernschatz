@@ -192,8 +192,32 @@
   }
 
   /** speak(text, lang, rate, sourceEl?) -> Promise<boolean>. Returns false when a re-tap stopped the audio. */
+  function sanitizeForSpeech(raw, lang) {
+    var isEn = /^en/i.test(String(lang || ""));
+    var s = String(raw == null ? "" : raw);
+    s = s.replace(/<[^>]*>/g, " ");
+    s = s.replace(/[0-9#*]️?⃣/g, " ");
+    try { s = s.replace(/[\p{Extended_Pictographic}︎️‍]/gu, " "); } catch (_) {
+      s = s.replace(/[☀-➿︎️‍]/g, " ");
+    }
+    s = s.replace(/\s*≤\s*/g, isEn ? " less than or equal to " : " kleiner oder gleich ");
+    s = s.replace(/\s*≥\s*/g, isEn ? " greater than or equal to " : " größer oder gleich ");
+    s = s.replace(/\s*×\s*/g, isEn ? " times " : " mal ");
+    s = s.replace(/(\d)\s*·\s*(\d)/g, isEn ? "$1 times $2" : "$1 mal $2");
+    s = s.replace(/\s*÷\s*/g, isEn ? " divided by " : " geteilt durch ");
+    s = s.replace(/(\d)\s+:\s+(\d)/g, isEn ? "$1 divided by $2" : "$1 geteilt durch $2");
+    s = s.replace(/\s*−\s*/g, " minus ");
+    s = s.replace(/(\d)\s*-\s*(\d)/g, "$1 minus $2");
+    s = s.replace(/(\d)\s*\+\s*(\d)/g, "$1 plus $2");
+    s = s.replace(/=\s*\?/g, isEn ? " equals? " : " ist gleich? ");
+    s = s.replace(/\s*=\s*/g, isEn ? " equals " : " ist gleich ");
+    s = s.replace(/[→➡]/g, ", ");
+    s = s.replace(/_{2,}|[▢□]/g, isEn ? " blank " : " Lücke ");
+    return s.replace(/\s+/g, " ").trim();
+  }
   function speak(text, lang, rate, sourceEl) {
-    text = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+    lang = lang || "de-DE";
+    text = sanitizeForSpeech(text, lang);
     lang = lang || "de-DE";
     rate = (typeof rate === "number" && rate > 0.3 && rate < 2) ? rate : 0.9;
     if (!text) return Promise.resolve(false);

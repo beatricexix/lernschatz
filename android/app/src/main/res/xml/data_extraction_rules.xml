@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android 12+ (API 31+): do not back up or transfer the locally stored Google sign-in (email/name). -->
+<!-- ls_sub_grace.json (signed offline subscription grace) lives in getNoBackupFilesDir(), which is never backed up; every domain is excluded below anyway. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="lernschatz_google_auth.xml" />

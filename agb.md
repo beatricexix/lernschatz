@@ -19,4 +19,4 @@ Ein Abonnement schaltet ausschließlich die gewählte Klasse frei, nicht alle Kl
 - **Kündigung & Erstattung:** Die Verwaltung, Kündigung und eventuelle Erstattungsanfragen erfolgen direkt über Ihr Google Play-Konto gemäß den Bedingungen von Google Play.
 
 ## 4. Haftung & Änderungen
-Wir bemühen uns um fehlerfreie und aktuelle Lerninhalte, übernehmen jedoch keine Gewähr für die ununterbrochene Verfügbarkeit der App. Änderungen dieser Bedingungen werden in der App oder über die hinterlegte URL bekannt gegeben.
+Wir bemühen uns um fehlerfreie und aktuelle Lerninhalte, übernehmen jedoch keine Gewähr für die ununterbrochene Verfügbarkeit der App. Offline bis zu 7 Tage nutzbar; danach kurze Internetverbindung zur Abo-Bestätigung nötig. Änderungen dieser Bedingungen werden in der App oder über die hinterlegte URL bekannt gegeben.

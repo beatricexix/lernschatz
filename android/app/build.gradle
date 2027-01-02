@@ -7,8 +7,8 @@ android {
         applicationId "com.lernschatz.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 28
-        versionName "1.0.12"
+        versionCode 29
+        versionName "1.0.13"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -35,6 +35,9 @@ dependencies {
     // Google ML Kit Text Recognition v2 (100% offline on-device OCR)
     implementation "com.google.mlkit:text-recognition:16.0.1"
     implementation "com.google.mlkit:language-id:17.0.6"
+    // Offline Hybrid AI: Priority 0 Gemini Nano (AICore, guarded API >= 26) + Priority 1 LiteRT-LM (Gemma 4, API >= 24)
+    implementation "com.google.mlkit:genai-prompt:1.0.0"
+    implementation "com.google.ai.edge.litertlm:litertlm-android:0.20.0"
     // Google Sign-In (Credential Manager + Sign in with Google)
     implementation "androidx.credentials:credentials:1.3.0"
     implementation "androidx.credentials:credentials-play-services-auth:1.3.0"
